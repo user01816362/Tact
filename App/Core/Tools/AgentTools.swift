@@ -3,7 +3,7 @@ import Foundation
 enum Access: String, Codable, CaseIterable {
     case off = "Chat only"
     case ask = "Ask each time"
-    case automatic = "YOLO · agent files"
+    case automatic = "YOLO · tools"
 }
 
 struct AgentTools: Sendable {
@@ -13,6 +13,7 @@ struct AgentTools: Sendable {
 
     static var definitions: [[String: Any]] {
         let specs: [(String, String, [String])] = [
+        ("delegate", "Ask up to three independent assistants at once. Separate self-contained assignments with a line containing --- . Once per turn. They have no tools.", ["tasks"]),
         ("list_files", "List files in this agent's workspace", []),
         ("read_file", "Read a UTF-8 workspace file", ["name"]),
         ("write_file", "Create or replace a UTF-8 workspace file", ["name", "text"]),

@@ -15,6 +15,7 @@ extension Workspace {
         let session = URLSession(configuration: .ephemeral, delegate: DirectConnection(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         var messages: [[String: Any]] = history
+        var delegated = false
         for _ in 0..<10 {
             try Task.checkCancellation()
             var request = URLRequest(url: url)
@@ -53,7 +54,24 @@ extension Workspace {
                     }
                 }
                 try Task.checkCancellation()
-                let result = allowed ? try tools.execute(name, args: args) : "Denied by user."
+                let result: String
+                if !allowed {
+                    result = "Denied by user."
+                } else if name == "delegate" {
+                    let tasks = (args["tasks"] ?? "").components(separatedBy: "\n---\n").filter { !$0.isEmpty }
+                    if !delegated, (1...3).contains(tasks.count) {
+                        delegated = true
+                        if let i = data.chats.firstIndex(where: { $0.id == conversation }),
+                           let j = data.chats[i].turns.indices.last {
+                            data.chats[i].turns[j].events = (data.chats[i].turns[j].events ?? []) + tasks.map { "Assigned · " + String($0.prefix(100)) }
+                        }
+                        result = try await provider.delegate(tasks)
+                    } else {
+                        result = "One delegation per turn, with one to three assignments."
+                    }
+                } else {
+                    result = try tools.execute(name, args: args)
+                }
                 if let i = data.chats.firstIndex(where: { $0.id == conversation }),
                    let j = data.chats[i].turns.indices.last {
                     data.chats[i].turns[j].events = (data.chats[i].turns[j].events ?? []) + [name + (allowed ? " · allowed" : " · denied")]

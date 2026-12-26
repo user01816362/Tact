@@ -5,6 +5,7 @@ struct TelegramBot: View {
     @Environment(Workspace.self) private var workspace
     @State private var token = ""
     @State private var chat = ""
+    @State private var groupID = ""
     @State private var listening = false
     @State private var status = ""
 
@@ -13,14 +14,15 @@ struct TelegramBot: View {
             Section("Telegram Bot API") {
                 SecureField("Bot token", text: $token)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
-                TextField("Allowed private chat ID", text: $chat).keyboardType(.numberPad)
+                TextField("Allowed sender ID", text: $chat).keyboardType(.numberPad)
+                TextField("Optional group ID (negative)", text: $groupID).keyboardType(.numbersAndPunctuation)
             }.disabled(listening)
             Section {
                 Toggle("Listen while open", isOn: $listening)
-                    .disabled(!listening && (token.isEmpty || (Int64(chat) ?? 0) <= 0 || workspace.running != nil))
+                    .disabled(!listening && (token.isEmpty || (!groupID.isEmpty && (Int64(groupID) ?? 0) >= 0) || (Int64(chat) ?? 0) <= 0 || workspace.running != nil))
                 Text(status).foregroundStyle(.secondary)
             } footer: {
-                Text("Use a dedicated bot without a webhook. Only new private messages from this ID are forwarded to your model. Answers are sent back automatically. Other updates are discarded. This session uses the agent’s current tool grants. Leave this screen to stop listening.")
+                Text("Use a dedicated bot without a webhook. Leave group ID empty for private messages. In a group only /tact messages from the allowed sender are forwarded. Answers are visible to the group. Answers are sent back automatically. Other updates are discarded. This session uses the agent’s current tool grants. Leave this screen to stop listening.")
             }
         }
         .navigationTitle("Telegram")
@@ -36,14 +38,23 @@ struct TelegramBot: View {
                     for update in updates.result {
                         try Task.checkCancellation()
                         offset = update.update_id + 1
-                        guard let message = update.message, message.chat.id == owner,
-                              message.chat.type == "private", message.date >= started,
-                              let prompt = message.text else { continue }
+                        guard let message = update.message, message.from?.id == owner, message.date >= started,
+                              let text = message.text else { continue }
+                        let prompt: String
+                        if groupID.isEmpty {
+                            guard message.chat.type == "private", message.chat.id == owner else { continue }
+                            prompt = text
+                        } else {
+                            guard message.chat.id == Int64(groupID), ["group", "supergroup"].contains(message.chat.type),
+                                  text.hasPrefix("/tact ") else { continue }
+                            prompt = String(text.dropFirst(6))
+                        }
+                        guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
                         guard workspace.running == nil else { throw TelegramAPI.Error.busy }
                         status = "Working"
                         let reply = try await workspace.botReply(prompt, agent: agent)
                         try Task.checkCancellation()
-                        let _: TelegramAPI.Receipt = try await api.request("sendMessage", ["chat_id": String(owner), "text": String(reply.prefix(4000))])
+                        let _: TelegramAPI.Receipt = try await api.request("sendMessage", ["chat_id": String(message.chat.id), "text": String(reply.prefix(4000))])
                     }
                 }
             } catch {
@@ -63,6 +74,8 @@ private struct TelegramAPI {
         struct Update: Decodable {
             struct Message: Decodable {
                 struct Chat: Decodable { let id: Int64; let type: String }
+                struct Sender: Decodable { let id: Int64 }
+                let from: Sender?
                 let chat: Chat
                 let text: String?
                 let date: Int

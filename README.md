@@ -22,7 +22,7 @@ The separate Tact iOS compiler workflow builds Swift, Clang and LLD for ARM64 iO
 
 ## Tool permissions
 
-Use the agent options menu to edit tool access. Start a new chat after editing. Each chat keeps its original instructions and tool grants. Ask prompts for each call. YOLO allows reading and overwriting that agent’s text files and memory across its chats. The provider receives tool results. Browser cookies and Library imports are outside this tool set. Use a Chat Completions model supporting function calls. Tool runs use nonstreaming responses for up to ten rounds.
+Use the agent options menu to edit tool access. Start a new chat after editing. Each chat keeps its original instructions and tool grants. Ask prompts for each call. Delegation runs up to three independent model calls once per turn, using only the assignments and no tools. YOLO automatically allows delegation and reading and overwriting that agent’s text files and memory across its chats. The provider receives tool results. Browser cookies and Library imports are outside this tool set. Use a Chat Completions model supporting function calls. Tool runs use nonstreaming responses for up to ten rounds.
 
 ## Start a conversation
 
@@ -36,4 +36,4 @@ See [development rules](AGENTS.md) and the [implementation plan](plan.md).
 
 ## Telegram
 
-Open Agents and choose Workspace and Telegram from the agent menu. Enter a dedicated Bot API token and the numeric private chat ID. Start listening and send a new message. Each message starts a fresh conversation using that profile. The token stays in view state. The listener consumes updates for the entire bot, so avoid sharing it with another service. Replies are limited to the first 4,000 characters. Delivery can fail or repeat during interruptions. This foreground feature has no persistent server.
+Open Agents and choose Workspace and Telegram from the agent menu. Enter a dedicated Bot API token and the numeric sender ID. For groups also enter the negative group ID and send `/tact your message` from the authorized account. Replies are visible to the entire group. Start listening and send a new message. Each message starts a fresh conversation using that profile. The token stays in view state. The listener consumes updates for the entire bot, so avoid sharing it with another service. Replies are limited to the first 4,000 characters. Delivery can fail or repeat during interruptions. This foreground feature has no persistent server.
