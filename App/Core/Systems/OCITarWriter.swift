@@ -28,7 +28,9 @@ actor OCITarWriter {
             try handle.write(contentsOf: chunk)
             written += Int64(chunk.count)
         }
-        guard try input.read(upToCount: 1)?.isEmpty == true else { throw CocoaError(.fileReadCorruptFile) }
+        if let extra = try input.read(upToCount: 1), !extra.isEmpty {
+            throw CocoaError(.fileReadCorruptFile)
+        }
         try pad(size)
     }
 

@@ -1,7 +1,7 @@
 ---
 title: "Tact product plan"
 date: 2026-12-26
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 version: 1.0.0
 status: development
 audience: [product, design, engineering]
@@ -14,6 +14,7 @@ audience: [product, design, engineering]
 **Contents**
 
 - [Product contract](#product-contract)
+- [Implementation status](#implementation-status)
 - [Navigation and user flow](#navigation-and-user-flow)
 - [Core records and trust](#core-records-and-trust)
 - [1.0 implementation gates](#10-implementation-gates)
@@ -39,9 +40,21 @@ There is no static operating-system distribution list. Source names, description
 
 “YOLO” is a permission policy, not an execution boundary. A client-side setting cannot sandbox shell, file, or network access. The runtime must enforce resource scopes and must stop if it cannot establish the requested isolation or policy.
 
+## Implementation status
+
+| Area | Available in the client | Remaining work for 1.0 |
+| --- | --- | --- |
+| Conversations | Streaming, attachments, branches, Markdown, charts and per-thread drafts in memory | Live speech and editable smart send |
+| Agents | Instructions, symbols, colors, scoped files, memory, per-call approval and bounded text delegation | Independent child lifecycles and enforced resource policies |
+| Bots | Foreground connections, separate transcripts, group rounds, replies and retries | Persistent deployments with triggers and independent memory |
+| Activity | Local run details, task IDs, filters, local notifications and widget snapshots | Verified host identity, reconnect and durable events |
+| Accounts | Local profiles, HTTPS endpoints, key storage and model discovery | Supported provider sign-in flows |
+| Storage | Per-agent usage, preview, export, cache cleanup and history deletion | External folders, quotas and recovery |
+| Systems | Live repository search, tags, file URLs, catalogs and OCI archive export | Compatible execution runtime and compiler integration |
+
 ## Navigation and user flow
 
-Keep five adaptive destinations: **Chat**, **Agents**, **Bots**, **Activity**, and **Library**. The five-tab choice preserves the user's explicit request to keep Agents and Bots separate, superseding the earlier four-destination research sketch. Profile and storage settings remain reachable from the profile control in each destination.
+Keep **Chat**, **Agents**, **Bots**, **Activity** and **Library** available from the tab bar or sidebar. The profile menu opens Settings from each destination.
 
 ### First-run path
 
@@ -138,9 +151,9 @@ Complete these gates before calling the requested full product 1.0. Current code
 
 ## Visual identity
 
-The current app icon is a blue square with a white geometric T. Keep that restrained direction unless small-size and appearance tests show it is hard to recognize. The asset file is currently 1254×1254 pixels even though the asset catalog declares 1024×1024; normalize and verify it with the production icon workflow before the stable release.
+The app icon uses a white geometric T on blue. The [archive script](../Scripts/archive.sh) resizes the source PNG to 1024×1024 on GitHub Actions before generating the Xcode project. Check the installed icon in each appearance before release.
 
-Do not generate a different mascot for each agent or bot. Provide an optional user-picked SF Symbol and accent, with a stable initials fallback; allow a user image where useful. Use SF Symbols for controls and status. Reserve the app mark for the app identity, not repeated decoration in chat.
+Agents use a selected SF Symbol or initials and an accent color. Bots inherit the agent mark. The app icon stays out of the transcript.
 
 Follow Apple’s [App Icon guidance](https://developer.apple.com/design/human-interface-guidelines/app-icons/): one simple recognizable mark, centered in an unmasked square, minimal fine detail, and consistent default/dark/tinted appearances. Check the icon at Home Screen size and in all supported icon appearances.
 
@@ -153,7 +166,6 @@ See [release operations](Releases.md), [interface design](Interface.md), and the
 ## Research basis
 
 - Fresh exact-name checks show **Tact is not a suitable public name**: the US and Saudi App Stores list apps with that exact title, an exact-name GitHub project is an AI coding agent, and `tact.com` / `tact.app` are registered. Keep Tact as the repository label only while choosing a replacement. Aqorune had fewer collisions in the previous screen, but trademark checks remain incomplete and it is not cleared.
-- The earlier research sketch used four destinations. The five destinations in this plan reflect the user's later request to keep Agents and Bots separate.
 - The complete research snapshot and validated batch results are kept in the local agent workspace and are not bundled in the public app repository.
 - [Tact US App Store listing](https://apps.apple.com/us/app/tact/id6757102139), [Saudi App Store listing](https://apps.apple.com/sa/app/tact/id6757102139), [Tact Chat listing](https://apps.apple.com/us/app/tact-chat/id1594176938), [Tact AI coding agent repository](https://github.com/rust-infra/tact), [TON compiler repository](https://github.com/tact-lang/tact), [Verisign RDAP for tact.com](https://rdap.verisign.com/com/v1/domain/tact.com), and [Google Registry RDAP for tact.app](https://pubapi.registry.google/rdap/domain/tact.app).
 - [Apple live speech recognition](https://developer.apple.com/documentation/speech/recognizing-speech-in-live-audio), [Background Tasks](https://developer.apple.com/documentation/backgroundtasks), [WidgetKit](https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date), and [App Intents](https://developer.apple.com/documentation/appintents).

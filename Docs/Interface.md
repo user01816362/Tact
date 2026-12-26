@@ -1,7 +1,7 @@
 ---
 title: "Interface design"
 date: 2026-12-26
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 version: 1.0.0
 status: development
 audience: [design, engineering]
@@ -39,7 +39,11 @@ accTitle: Tact screen navigation
 accDescr: Five primary tabs lead to focused agent, group, browser, source and settings screens.
 flowchart TD
     A[Profile menu] --> B[Switch profile]
-    A --> C[Profile and storage settings]
+    A --> C[Settings]
+    C --> P[Manage profiles]
+    C --> M[Provider and model]
+    C --> N[Notifications]
+    C --> S[Storage and usage]
     T[Adaptive tab view] --> CH[Chat]
     T --> AG[Agents]
     T --> BO[Bots]
@@ -49,6 +53,8 @@ flowchart TD
     AG --> AW[Agent files and browser]
     BO --> G[Group conversation]
     BO --> CN[Agent connections]
+    BO --> BT[Bot transcript]
+    AC --> R[Run details]
     C --> OS[Operating systems]
 ```
 
@@ -59,18 +65,18 @@ flowchart TD
 | Chat | Compose and follow a direct conversation | History, provider and model, new chat, message actions |
 | Agents | Start or configure an agent | Files, memory, browser and connections |
 | Bots | Manage groups and connected conversations | Select a group member or round count |
-| Activity | Reopen runs and group messages | Inspect current status and timestamps |
+| Activity | Inspect the selected run or group task | Filter recent work by agent, bot or group |
 | Library | Browse local files and the web | Import, preview, delete and export files |
 
 ## 2. Screen structure
 
 ### Chat
 
-Chat keeps the active agent name in the navigation title. The profile control stays at the leading edge, new chat stays available at the trailing edge, and history plus provider settings live in the toolbar overflow. This uses the iOS 27 toolbar APIs for pinned and secondary actions instead of placing every action beside the title.[^toolbar]
+A new chat shows the current agent and model as controls. A saved chat uses the agent name as its title. The profile control stays at the leading edge, new chat stays available at the trailing edge, and history plus provider settings live in the toolbar overflow. This uses the iOS 27 toolbar APIs for pinned and secondary actions instead of placing every action beside the title.[^toolbar]
 
 The conversation is a readable transcript: user prompts align to the trailing side, assistant replies use full-width reading space, tool activity can expand in place, and unfinished turns show a text status. Markdown, code blocks, charts, and copy actions remain in the reply view.
 
-The composer has a separate multiline writing area and an action footer. Attachment is below the writing area; permission state is informational; send or stop is the only primary action. Provider and model configuration stay in Settings, outside the text-entry cluster. This follows Apple’s guidance to use text views for longer passages and make each control’s purpose clear.[^text]
+The composer has a separate multiline writing area and an action footer. The footer holds attachment, permission state and Send. Stop appears only for the run in this conversation. If another conversation is running, a clock button opens Activity. Provider and model configuration stay in Settings, outside the text-entry cluster. This follows Apple’s guidance to use text views for longer passages and make each control’s purpose clear.[^text]
 
 ### System images
 
@@ -80,11 +86,13 @@ Open the catalog from the **Operating systems** section in profile and storage s
 
 ### Agent and group workspaces
 
-Agents use system list rows for starting a chat and a row menu for editing or opening files, memory and connections. Agent settings use a native form. Group messages show their speaker, time, parent and status; reply, regenerate and details are grouped in a message menu. Group recipients and round count sit above the message field.
+Agents use system list rows for starting a chat and a row menu for editing or opening files, memory and connections. Agent settings use a native form. Group messages show their speaker, time, parent and status; reply, regenerate and details are grouped in a message menu. The recipient menu below the group message field also sets the round count. The draft keeps its recipient, reply target and rounds when the group closes.
+
+Agent rows, group messages and bot connections share [AgentMark](../App/Design/AgentMark.swift). The editor offers initials, ten symbols and seven colors. Names remain visible. Bot conversations open a transcript within Bots. Activity shows one entry per task and keeps the current run above filtered history.
 
 ### Profile, provider and storage settings
 
-Profile selection is available from each primary tab. Profile settings use native form sections for profile management, operating systems, notifications and storage. The operating system row opens its own catalog screen with distribution, version, source and download controls. Provider settings separate endpoint credentials from model discovery. Tool approval presents the requested operation and arguments before the two explicit decisions, **Deny** and **Allow once**.
+Profile selection is available from each primary tab. Settings opens separate screens for profile management, provider and model, operating systems, notifications, and storage and usage. The operating system row opens its own catalog screen with distribution, version, source and download controls. Provider settings separate endpoint credentials from model discovery. Tool approval presents the requested operation and arguments before the two explicit decisions, **Deny** and **Allow once**.
 
 ## 3. Visual and interaction rules
 
@@ -107,12 +115,12 @@ Profile selection is available from each primary tab. Profile settings use nativ
 | Markdown, code and chart replies | [`ReplyView.swift`](../App/Features/Rendering/ReplyView.swift) |
 | Groups and message actions | [`GroupChat.swift`](../App/Features/Groups/GroupChat.swift) |
 | Profiles and storage | [`ProfileSettings.swift`](../App/Features/Profiles/ProfileSettings.swift) |
-| Operating system catalog and versions | [`OperatingSystemCatalog.swift`](../App/Features/Systems/OperatingSystemCatalog.swift) |
-| Verified OCI image download | [`OCIImageArchive.swift`](../App/Features/Systems/OCIImageArchive.swift) |
+| Operating system catalog | [`OperatingSystemCatalog.swift`](../App/Core/Systems/OperatingSystemCatalog.swift) |
+| Verified OCI image download | [`OCIImageArchive.swift`](../App/Core/Systems/OCIImageArchive.swift) |
 
 ## 5. Verification
 
-Run [`Scripts/check.sh`](../Scripts/check.sh) for Swift parser, workflow YAML and whitespace checks. Xcode type checking and device rendering run in GitHub Actions; a parser pass does not verify visual spacing, Dynamic Type, VoiceOver order or runtime presentation behavior. Review those states on iPhone and iPad before release.
+Run [`Scripts/check.sh`](../Scripts/check.sh) for Swift parser, workflow YAML and whitespace checks. GitHub Actions type-checks and archives the app. Device rendering requires a separate review, and a parser pass does not verify visual spacing, Dynamic Type, VoiceOver order or runtime presentation behavior. Review those states on iPhone and iPad before release.
 
 ## Glossary
 

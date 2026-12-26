@@ -1,123 +1,5 @@
 import Foundation
 
-extension ImageRegistry {
-    var host: String {
-        switch self {
-        case .dockerHub: "registry-1.docker.io"
-        case .ghcr: "ghcr.io"
-        }
-    }
-
-    func url(path: String) -> URL? {
-        var components = URLComponents()
-        components.scheme = "https"
-        components.host = host
-        components.path = path
-        return components.url
-    }
-}
-
-enum RegistryHTTP {
-    struct PageResponse<Value: Decodable> {
-        let value: Value
-        let next: String?
-    }
-
-    static func decode<Value: Decodable>(_ request: URLRequest, as type: Value.Type) async throws -> Value {
-        try await decodeWithLink(request, as: type).value
-    }
-
-    static func decodeWithLink<Value: Decodable>(
-        _ request: URLRequest,
-        as type: Value.Type
-    ) async throws -> PageResponse<Value> {
-        let (data, response) = try await URLSession.shared.data(for: request)
-        guard let http = response as? HTTPURLResponse,
-              (200...299).contains(http.statusCode), response.url?.scheme == "https",
-              response.url?.host == request.url?.host,
-              data.count <= 8_388_608 else {
-            throw URLError(.badServerResponse)
-        }
-        return PageResponse(value: try JSONDecoder().decode(type, from: data), next: nextLink(http.value(forHTTPHeaderField: "Link")))
-    }
-
-    static func validatedPageURL(_ value: String, relativeTo base: URL, host: String, path: String) -> URL? {
-        guard let candidate = URL(string: value, relativeTo: base)?.absoluteURL,
-              candidate.scheme == "https", candidate.host == host,
-              candidate.user == nil, candidate.password == nil, candidate.path == path else {
-            return nil
-        }
-        return candidate
-    }
-
-    private static func nextLink(_ header: String?) -> String? {
-        guard let header else { return nil }
-        for item in header.split(separator: ",") {
-            let parts = item.split(separator: ";", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
-            guard parts.count == 2, parts[1].contains("rel=\"next\"") else { continue }
-            let target = parts[0].trimmingCharacters(in: CharacterSet(charactersIn: "<>"))
-            return target.isEmpty ? nil : target
-        }
-        return nil
-    }
-}
-
-enum OperatingSystemRepositorySearch {
-    private static let pageLimit = 20
-
-    private struct Page: Decodable {
-        let results: [Repository]
-        let next: String?
-    }
-
-    private struct Repository: Decodable {
-        let repoName: String
-        let shortDescription: String?
-        let isOfficial: Bool
-
-        enum CodingKeys: String, CodingKey {
-            case repoName = "repo_name"
-            case shortDescription = "short_description"
-            case isOfficial = "is_official"
-        }
-    }
-
-    static func search(query: String) async throws -> [RegistryImageSource] {
-        let value = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !value.isEmpty else { return [] }
-        var components = URLComponents(string: "https://hub.docker.com/v2/search/repositories/")!
-        components.queryItems = [
-            URLQueryItem(name: "query", value: value),
-            URLQueryItem(name: "is_official", value: "true"),
-            URLQueryItem(name: "page_size", value: "100")
-        ]
-        guard let url = components.url else { throw URLError(.badURL) }
-        var pageURL = url
-        var discovered: [RegistryImageSource] = []
-        for _ in 0..<pageLimit {
-            var request = URLRequest(url: pageURL)
-            request.timeoutInterval = 20
-            request.setValue("Tact/1.0 (iOS; official image discovery)", forHTTPHeaderField: "User-Agent")
-            let page: Page = try await RegistryHTTP.decode(request, as: Page.self)
-            discovered.append(contentsOf: page.results.compactMap { item -> RegistryImageSource? in
-                guard item.isOfficial else { return nil }
-                return RegistryImageSource.create(
-                    registry: .dockerHub,
-                    repository: item.repoName,
-                    detail: item.shortDescription ?? "Official image repository"
-                )
-            })
-            guard let next = page.next else { break }
-            guard let nextURL = RegistryHTTP.validatedPageURL(next, relativeTo: pageURL, host: "hub.docker.com", path: pageURL.path) else {
-                throw URLError(.badURL)
-            }
-            pageURL = nextURL
-        }
-        var seen = Set<String>()
-        return discovered.filter { seen.insert($0.id).inserted }
-    }
-}
-
 struct RegistryVersion: Identifiable, Hashable, Sendable {
     let name: String
     let size: Int64?
@@ -166,18 +48,6 @@ enum RegistryVersionCatalog {
 
     private struct RegistryTagPage: Decodable {
         let tags: [String]?
-    }
-
-    private struct TokenResponse: Decodable {
-        let token: String?
-        let accessToken: String?
-
-        enum CodingKeys: String, CodingKey {
-            case token
-            case accessToken = "access_token"
-        }
-
-        var value: String? { token ?? accessToken }
     }
 
     static func fetch(for distribution: RegistryImageSource, search: String = "") async throws -> [RegistryVersion] {
@@ -231,7 +101,7 @@ enum RegistryVersionCatalog {
     }
 
     private static func fetchRegistry(_ distribution: RegistryImageSource, search: String) async throws -> [RegistryVersion] {
-        let token = try await bearerToken(for: distribution)
+        let token = try await RegistryHTTP.bearerToken(for: distribution)
         guard let endpoint = distribution.registry.url(path: "/v2/\(distribution.repository)/tags/list") else {
             throw URLError(.badURL)
         }
@@ -253,37 +123,12 @@ enum RegistryVersionCatalog {
             pageURL = nextURL
         }
         let filter = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        let versions = names.filter { usableTag($0) && (filter.isEmpty || $0.localizedCaseInsensitiveContains(filter)) }
+        let versions = Set(names).filter { usableTag($0) && (filter.isEmpty || $0.localizedCaseInsensitiveContains(filter)) }
             .map { RegistryVersion(name: $0, size: nil, updatedAt: nil) }
         return sorted(versions)
     }
 
-    static func bearerToken(for distribution: RegistryImageSource) async throws -> String {
-        var components: URLComponents
-        switch distribution.registry {
-        case .dockerHub:
-            components = URLComponents(string: "https://auth.docker.io/token")!
-            components.queryItems = [
-                URLQueryItem(name: "service", value: "registry.docker.io"),
-                URLQueryItem(name: "scope", value: "repository:\(distribution.repository):pull")
-            ]
-        case .ghcr:
-            guard let endpoint = distribution.registry.url(path: "/token") else { throw URLError(.badURL) }
-            components = URLComponents(url: endpoint, resolvingAgainstBaseURL: false)!
-            components.queryItems = [
-                URLQueryItem(name: "service", value: "ghcr.io"),
-                URLQueryItem(name: "scope", value: "repository:\(distribution.repository):pull")
-            ]
-        }
-        guard let url = components.url else { throw URLError(.badURL) }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 20
-        let result: TokenResponse = try await RegistryHTTP.decode(request, as: TokenResponse.self)
-        guard let token = result.value, !token.isEmpty else { throw URLError(.userAuthenticationRequired) }
-        return token
-    }
-
-    private static func usableTag(_ name: String) -> Bool {
+    static func usableTag(_ name: String) -> Bool {
         name.wholeMatch(of: #/[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}/#) != nil
     }
 

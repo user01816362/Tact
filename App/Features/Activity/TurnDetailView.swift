@@ -1,0 +1,89 @@
+import SwiftUI
+
+struct TurnDetailView: View {
+    @Environment(Workspace.self) private var workspace
+    @Environment(\.dismiss) private var dismiss
+    let chatID: UUID
+    let turnID: UUID
+
+    var body: some View {
+        if let chat = workspace.data.chats.first(where: { $0.id == chatID }),
+           let turn = chat.turns.first(where: { $0.id == turnID }) {
+            List {
+                Section {
+                    LabeledContent("Agent", value: chat.agent.name)
+                    LabeledContent("Model", value: turn.model)
+                    LabeledContent("Started", value: turn.date.formatted())
+                    LabeledContent("Status", value: turn.status)
+                    LabeledContent("Run ID", value: turn.id.uuidString)
+                        .textSelection(.enabled)
+                        .font(.footnote)
+                }
+                Section("Request") {
+                    Text(verbatim: turn.prompt).textSelection(.enabled)
+                }
+                Section("Response") {
+                    TurnResponse(turn: turn)
+                }
+                Section {
+                    if workspace.running == chatID && chat.turns.last?.id == turnID {
+                        Button("Stop", systemImage: "stop.fill") { workspace.stop() }
+                    }
+                    if chat.bot == true {
+                        NavigationLink("Open bot conversation") { BotTranscript(id: chatID) }
+                    } else {
+                        Button("Open chat", systemImage: "bubble.left") {
+                            dismiss()
+                            workspace.openChat(chatID)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Run details")
+            .navigationBarTitleDisplayMode(.inline)
+        } else {
+            ContentUnavailableView("Run unavailable", systemImage: "clock")
+        }
+    }
+}
+
+struct GroupTaskView: View {
+    @Environment(Workspace.self) private var workspace
+    let roomID: UUID
+    let taskID: UUID
+
+    var body: some View {
+        if let room = workspace.data.rooms?.first(where: { $0.id == roomID }),
+           room.messages.contains(where: { $0.task == taskID }) {
+            let messages = room.messages.filter { $0.task == taskID }
+            List {
+                Section {
+                    LabeledContent("Task ID", value: taskID.uuidString)
+                        .font(.footnote)
+                        .textSelection(.enabled)
+                    NavigationLink("Open group") { GroupChat(id: roomID) }
+                    if workspace.running == roomID && room.messages.last?.task == taskID {
+                        Button("Stop", systemImage: "stop.fill") { workspace.stop() }
+                    }
+                }
+                ForEach(messages) { message in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(message.speaker).font(.headline)
+                        Text("\(message.state) · \(message.date, style: .time)")
+                            .font(.caption).foregroundStyle(.secondary)
+                        if message.author == nil {
+                            Text(verbatim: message.body).textSelection(.enabled)
+                        } else {
+                            ReplyView(text: message.body)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+            .navigationTitle(room.name)
+            .navigationBarTitleDisplayMode(.inline)
+        } else {
+            ContentUnavailableView("Discussion unavailable", systemImage: "person.3")
+        }
+    }
+}

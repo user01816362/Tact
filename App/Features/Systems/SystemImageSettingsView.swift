@@ -12,7 +12,6 @@ struct SystemImageSettingsView: View {
     @State private var status = ""
     @State private var downloadedFile: URL?
     @State private var downloadTask: Task<Void, Never>?
-    @State private var requestID = UUID()
 
     var body: some View {
         List {
@@ -35,8 +34,9 @@ struct SystemImageSettingsView: View {
                         Task { await loadVersions() }
                     }
                     .labelStyle(.iconOnly)
-                    .disabled(loading)
+                    .buttonStyle(.borderless)
                 }
+                .disabled(loading || downloadTask != nil)
 
                 if loading {
                     ProgressView("Loading registry tags")
@@ -56,12 +56,12 @@ struct SystemImageSettingsView: View {
                     }
                     .pickerStyle(.menu)
                     .disabled(downloadTask != nil)
-                    LabeledContent("Platform", value: "Linux · ARM64")
+                    LabeledContent("Target platform", value: "Linux · ARM64")
                 }
             } header: {
                 Text("Available versions")
             } footer: {
-                Text("Tags are fetched from this registry. Tact confirms the selected image’s Linux ARM64 manifest before download.")
+                Text("Tact checks Linux ARM64 compatibility before saving the image.")
             }
 
             Section {
@@ -104,30 +104,31 @@ struct SystemImageSettingsView: View {
         .navigationTitle(source.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
+        .onChange(of: selectedVersion) {
+            downloadedFile = nil
+            status = ""
+            if !versions.isEmpty { failure = "" }
+        }
         .task { await loadVersions() }
         .refreshable { await loadVersions() }
         .onDisappear { downloadTask?.cancel() }
     }
 
     private func loadVersions() async {
-        guard !loading else { return }
-        let id = UUID()
-        requestID = id
+        guard !loading, downloadTask == nil else { return }
         loading = true
         failure = ""
-        defer {
-            if requestID == id { loading = false }
-        }
+        defer { loading = false }
         do {
             let found = try await RegistryVersionCatalog.fetch(for: source, search: versionSearch)
-            guard requestID == id else { return }
+            guard !Task.isCancelled else { return }
             versions = found
             if !found.contains(where: { $0.name == selectedVersion }) {
                 selectedVersion = found.first?.name ?? ""
             }
             if found.isEmpty { failure = "No matching tags were returned from this registry." }
         } catch {
-            guard requestID == id else { return }
+            guard !Task.isCancelled else { return }
             versions = []
             selectedVersion = ""
             failure = error.localizedDescription
@@ -135,7 +136,7 @@ struct SystemImageSettingsView: View {
     }
 
     private func startDownload() {
-        guard !selectedVersion.isEmpty, downloadTask == nil else { return }
+        guard !loading, !selectedVersion.isEmpty, downloadTask == nil else { return }
         let version = selectedVersion
         downloadedFile = nil
         failure = ""
@@ -149,6 +150,7 @@ struct SystemImageSettingsView: View {
                     to: workspace.documents,
                     progress: { status = $0 }
                 )
+                workspace.filesRevision += 1
                 downloadedFile = result.file
                 status = ""
             } catch {

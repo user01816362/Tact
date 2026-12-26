@@ -2,88 +2,54 @@ import SwiftUI
 
 struct ActivityView: View {
     @Environment(Workspace.self) private var workspace
-
-    private var chatActivity: [ChatActivity] {
-        workspace.data.chats.flatMap { chat in
-            chat.turns.reversed().map { ChatActivity(chat: chat, turn: $0) }
-        }
-    }
-
-    private var hasActivity: Bool {
-        !chatActivity.isEmpty || !(workspace.data.rooms ?? []).contains { !$0.messages.isEmpty }
-    }
+    @State private var filter: ActivityItem.Kind?
 
     var body: some View {
+        let items = workspace.data.activity(running: workspace.running, waiting: workspace.review != nil)
+        let recent = items.filter { !$0.isCurrent && (filter == nil || $0.kind == filter) }
+        let current = items.first(where: \.isCurrent)
+
         NavigationStack {
             List {
-                if let running = workspace.running {
+                if let current {
                     Section("In progress") {
-                        if let chat = workspace.data.chats.first(where: { $0.id == running }),
-                           let turn = chat.turns.last {
-                            ActivityTurnRow(chat: chat, turn: turn, isCurrent: true)
-                        } else if let room = workspace.data.rooms?.first(where: { $0.id == running }),
-                                  let message = room.messages.last {
-                            NavigationLink {
-                                GroupChat(id: room.id)
-                            } label: {
-                                GroupActivityRow(room: room, message: message)
-                            }
-                        }
+                        ActivityLink(item: current)
                     }
                 }
-
-                let rooms = workspace.data.rooms ?? []
-                if rooms.contains(where: { !$0.messages.isEmpty }) {
-                    Section("Groups") {
-                        ForEach(rooms.filter { !$0.messages.isEmpty }) { room in
-                            if let last = room.messages.last {
-                                NavigationLink {
-                                    GroupChat(id: room.id)
-                                } label: {
-                                    GroupActivityRow(room: room, message: last)
-                                }
-                            }
-                        }
+                if !recent.isEmpty {
+                    Section(filter?.rawValue ?? "Recent") {
+                        ForEach(recent) { item in ActivityLink(item: item) }
                     }
-                }
-
-                if !chatActivity.isEmpty {
-                    Section("Agent activity") {
-                        ForEach(chatActivity) { item in
-                            Button {
-                                workspace.selected = item.chat.id
-                                workspace.draft = ""
-                                workspace.tab = 0
-                            } label: {
-                                ActivityTurnRow(
-                                    chat: item.chat,
-                                    turn: item.turn,
-                                    isCurrent: workspace.running == item.chat.id && item.turn.id == item.chat.turns.last?.id
-                                )
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-
-                if !hasActivity {
-                    ContentUnavailableView(
-                        "No activity",
-                        systemImage: "clock",
-                        description: Text("Agent runs and group messages will appear here.")
-                    )
-                    .listRowBackground(Color.clear)
                 }
             }
-            .listStyle(.insetGrouped)
+            .overlay {
+                if current == nil && recent.isEmpty {
+                    if filter != nil {
+                        ContentUnavailableView {
+                            Label("No matching activity", systemImage: "line.3.horizontal.decrease.circle")
+                        } actions: {
+                            Button("Show all") { filter = nil }
+                        }
+                    } else {
+                        ContentUnavailableView("No activity", systemImage: "clock",
+                                               description: Text("Start a chat or group discussion to see it here."))
+                    }
+                }
+            }
             .navigationTitle("Activity")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    ProfileSwitcherButton()
-                }
-                ToolbarOverflowMenu {
-                    Button("Provider and model", systemImage: "cpu") {
-                        workspace.presentation = .providerSettings
+                ToolbarItem(placement: .topBarLeading) { ProfileSwitcherButton() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Picker("Recent activity", selection: $filter) {
+                            Text("All").tag(nil as ActivityItem.Kind?)
+                            ForEach(ActivityItem.Kind.allCases, id: \.self) { kind in
+                                Text(kind.rawValue).tag(Optional(kind))
+                            }
+                        }
+                    } label: {
+                        Label("Filter recent activity", systemImage: filter == nil
+                              ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
                     }
                 }
             }
@@ -92,57 +58,37 @@ struct ActivityView: View {
     }
 }
 
-private struct ChatActivity: Identifiable {
-    let chat: Conversation
-    let turn: Turn
-    var id: UUID { turn.id }
-}
+private struct ActivityLink: View {
+    let item: ActivityItem
 
-private struct ActivityTurnRow: View {
-    let chat: Conversation
-    let turn: Turn
-    var isCurrent = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(turn.prompt)
-                .font(.headline)
-                .foregroundStyle(.primary)
-                .lineLimit(2)
-            HStack(spacing: 6) {
-                Text(chat.agent.name)
-                Text("·")
-                Text(turn.model)
-                Text("·")
-                Text(turn.status)
-            }
-            .font(.caption)
-            .foregroundStyle(isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-            Text(turn.date, style: .relative)
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
+    private var symbol: String {
+        switch item.kind {
+        case .agent: "person"
+        case .bot: "antenna.radiowaves.left.and.right"
+        case .group: "person.3"
         }
-        .padding(.vertical, 5)
     }
-}
-
-private struct GroupActivityRow: View {
-    let room: BotRoom
-    let message: RoomMessage
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(room.name)
-                .font(.headline)
-                .foregroundStyle(.primary)
-            Text("\(message.speaker) · \(message.body)")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
-            Text("\(message.state) · \(message.date, style: .relative)")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
+        NavigationLink {
+            if item.kind == .group {
+                GroupTaskView(roomID: item.conversationID, taskID: item.id)
+            } else {
+                TurnDetailView(chatID: item.conversationID, turnID: item.id)
+            }
+        } label: {
+            Label {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.title).font(.headline).lineLimit(2)
+                    Text(item.detail).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                    Text("\(item.status) · \(item.date, style: .relative)")
+                        .font(.caption)
+                        .foregroundStyle(item.isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                }
+                .padding(.vertical, 4)
+            } icon: {
+                Image(systemName: symbol)
+            }
         }
-        .padding(.vertical, 5)
     }
 }

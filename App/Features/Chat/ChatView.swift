@@ -9,8 +9,8 @@ struct ChatView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 28) {
                     if workspace.chat?.turns.isEmpty ?? true {
-                        NewChatWelcome()
-                            .padding(.top, 44)
+                        NewChatOptions()
+                            .padding(.top, 16)
                     }
 
                     ForEach(workspace.chat?.turns ?? []) { turn in
@@ -27,7 +27,9 @@ struct ChatView: View {
                 .padding(.bottom, 18)
                 .tactContentWidth(880)
             }
+            .defaultScrollAnchor(.bottom, for: .initialOffset)
             .defaultScrollAnchor(.bottom, for: .sizeChanges)
+            .id(workspace.selected)
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 ChatComposer()
@@ -44,9 +46,12 @@ struct ChatView: View {
                 }
                 ToolbarItem(placement: .topBarPinnedTrailing) {
                     Button("New chat", systemImage: "square.and.pencil") {
-                        workspace.selected = nil
-                        workspace.draft = ""
+                        let id = workspace.chatAgent.id
+                        if let agent = workspace.data.agents.first(where: { $0.id == id }) {
+                            workspace.start(agent)
+                        }
                     }
+                    .disabled(workspace.chat == nil)
                 }
                 ToolbarOverflowMenu {
                     Button("Conversation history", systemImage: "clock.arrow.circlepath") {
@@ -62,200 +67,44 @@ struct ChatView: View {
     }
 }
 
-private struct NewChatWelcome: View {
+
+private struct NewChatOptions: View {
     @Environment(Workspace.self) private var workspace
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("What can we work on?")
-                .font(.largeTitle.weight(.semibold))
-                .tracking(-0.4)
-                .fixedSize(horizontal: false, vertical: true)
-            Text("Start a conversation with an agent in this profile.")
-                .font(.body)
-                .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 12) {
             Menu {
                 ForEach(workspace.data.agents) { agent in
-                    Button(agent.name, systemImage: "bubble.left") {
-                        let currentDraft = workspace.draft
-                        workspace.start(agent)
-                        workspace.draft = currentDraft
-                    }
-                }
-            } label: {
-                Label("Choose an agent", systemImage: "person.2")
-            }
-            .buttonStyle(.bordered)
-            .padding(.top, 4)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
-    }
-}
-
-private struct ConversationTurnView: View {
-    @Environment(Workspace.self) private var workspace
-    let turn: Turn
-    let onEdit: () -> Void
-    let onRetry: () -> Void
-    let canRetry: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            PromptMessageView(prompt: turn.prompt, onEdit: onEdit, onRetry: onRetry, canRetry: canRetry)
-
-            if let events = turn.events, !events.isEmpty {
-                ToolActivityDisclosure(events: events)
-            }
-
-            if !turn.reply.isEmpty {
-                ReplyView(text: turn.reply)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-
-            if turn.status != "Completed" {
-                TurnProgressView(status: turn.status)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private struct PromptMessageView: View {
-    let prompt: String
-    let onEdit: () -> Void
-    let onRetry: () -> Void
-    let canRetry: Bool
-
-    var body: some View {
-        HStack(alignment: .bottom) {
-            Spacer(minLength: 44)
-            Text(prompt)
-                .font(.body)
-                .foregroundStyle(.primary)
-                .textSelection(.enabled)
-                .frame(maxWidth: 680, alignment: .leading)
-                .padding(.horizontal, 15)
-                .padding(.vertical, 11)
-                .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20))
-                .contextMenu {
-                    Button("Copy message", systemImage: "doc.on.doc") {
-                        UIPasteboard.general.string = prompt
-                    }
-                    Button("Edit in new chat", systemImage: "pencil", action: onEdit)
-                    Button("Try again in new chat", systemImage: "arrow.clockwise", action: onRetry)
-                        .disabled(!canRetry)
-                }
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-private struct ToolActivityDisclosure: View {
-    let events: [String]
-
-    var body: some View {
-        DisclosureGroup {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(verbatim: events.map { "• " + $0 }.joined(separator: "\n"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
-            }
-            .padding(.top, 8)
-        } label: {
-            Label("Tool activity · \(events.count)", systemImage: "wrench.and.screwdriver")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
-        }
-    }
-}
-
-private struct TurnProgressView: View {
-    let status: String
-
-    var body: some View {
-        HStack(spacing: 9) {
-            if status == "Running" {
-                ProgressView()
-                    .controlSize(.small)
-            } else {
-                Image(systemName: status == "Completed" ? "checkmark.circle" : "exclamationmark.circle")
-                    .foregroundStyle(status == "Failed" ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
-            }
-            Text(status)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-    }
-}
-
-struct HistoryView: View {
-    @Environment(Workspace.self) private var workspace
-    @Environment(\.dismiss) private var dismiss
-    @State private var search = ""
-
-    private var matches: [Conversation] {
-        workspace.data.chats.filter { chat in
-            chat.bot != true && !chat.turns.isEmpty && (search.isEmpty || chat.agent.name.localizedCaseInsensitiveContains(search)
-                || chat.turns.contains { $0.prompt.localizedCaseInsensitiveContains(search) || $0.reply.localizedCaseInsensitiveContains(search) })
-        }
-    }
-
-    var body: some View {
-        NavigationStack {
-            List {
-                ForEach(matches) { chat in
                     Button {
-                        workspace.selected = chat.id
-                        workspace.draft = ""
-                        dismiss()
+                        workspace.start(agent)
                     } label: {
-                        HistoryRow(chat: chat)
-                    }
-                    .buttonStyle(.plain)
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        if workspace.running != chat.id {
-                            Button("Delete", systemImage: "trash", role: .destructive) {
-                                workspace.data.chats.removeAll { $0.id == chat.id }
-                                workspace.save()
-                            }
+                        if agent.id == workspace.chatAgent.id {
+                            Label(agent.name, systemImage: "checkmark")
+                        } else {
+                            Text(agent.name)
                         }
                     }
                 }
-                if matches.isEmpty {
-                    ContentUnavailableView.search(text: search)
-                        .listRowBackground(Color.clear)
+            } label: {
+                HStack(spacing: 10) {
+                    AgentMark(agent: workspace.chatAgent, size: 44)
+                    Text(workspace.chatAgent.name).font(.title2.weight(.semibold))
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 }
+                .foregroundStyle(.primary)
             }
-            .listStyle(.insetGrouped)
-            .searchable(text: $search, prompt: "Search conversations")
-            .navigationTitle("History")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-        }
-    }
-}
+            .accessibilityLabel("Choose agent, \(workspace.chatAgent.name)")
 
-private struct HistoryRow: View {
-    let chat: Conversation
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(chat.title)
-                .font(.headline)
-                .lineLimit(2)
-            HStack(spacing: 6) {
-                Text(chat.agent.name)
-                Text("·")
-                Text(chat.turns.last?.date ?? .now, style: .relative)
+            Button {
+                workspace.presentation = .providerSettings
+            } label: {
+                Label(workspace.data.provider.model, systemImage: "cpu")
+                    .font(.subheadline)
+                    .frame(minHeight: 44)
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .accessibilityHint("Change provider or model")
         }
-        .padding(.vertical, 3)
     }
 }

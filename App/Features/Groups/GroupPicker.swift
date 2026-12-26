@@ -2,6 +2,7 @@ import SwiftUI
 
 struct GroupPicker: View {
     @Environment(Workspace.self) private var workspace
+    @State private var editor: Agent?
     @State private var creating = false
     @State private var members: Set<UUID> = []
     @State private var name = ""
@@ -10,38 +11,33 @@ struct GroupPicker: View {
 
     var body: some View {
         Section {
-            if rooms.isEmpty {
-                ContentUnavailableView(
-                    "No groups yet",
-                    systemImage: "person.3",
-                    description: Text("Choose agents to create a shared conversation.")
-                )
-                .listRowBackground(Color.clear)
-            } else {
-                ForEach(rooms) { room in
-                    NavigationLink {
-                        GroupChat(id: room.id)
-                    } label: {
-                        GroupRow(room: room)
-                    }
+            ForEach(rooms) { room in
+                NavigationLink {
+                    GroupChat(id: room.id)
+                } label: {
+                    GroupRow(room: room)
                 }
             }
 
-            Button("Create group", systemImage: "person.2.badge.plus") {
-                name = ""
-                members.removeAll()
-                creating = true
+            if workspace.data.agents.count < 2 {
+                Button("Add another agent", systemImage: "person.badge.plus") {
+                    editor = Agent(name: "", instructions: "")
+                }
+            } else {
+                Button("Create group", systemImage: "person.2.badge.plus") {
+                    name = ""
+                    members.removeAll()
+                    creating = true
+                }
             }
-            .disabled(workspace.data.agents.count < 2)
         } header: {
             Text("Groups")
         } footer: {
             if workspace.data.agents.count < 2 {
-                Text("Create another agent before starting a group.")
-            } else {
-                Text("Messages and replies keep their speaker, order, and parent message.")
+                Text("A group needs at least two agents.")
             }
         }
+        .sheet(item: $editor) { AgentEditor(agent: $0) }
         .sheet(isPresented: $creating) {
             NavigationStack {
                 Form {
@@ -50,13 +46,19 @@ struct GroupPicker: View {
                     }
                     Section("Agents · choose 2 to 6") {
                         ForEach(workspace.data.agents) { agent in
-                            Toggle(agent.name, isOn: Binding(
+                            Toggle(isOn: Binding(
                                 get: { members.contains(agent.id) },
                                 set: { enabled in
                                     if enabled { members.insert(agent.id) }
                                     else { members.remove(agent.id) }
                                 }
-                            ))
+                            )) {
+                                HStack {
+                                    AgentMark(agent: agent, size: 30)
+                                    Text(agent.name)
+                                }
+                            }
+                            .disabled(members.count >= 6 && !members.contains(agent.id))
                         }
                     }
                 }
@@ -88,7 +90,7 @@ private struct GroupRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(room.name)
+            Label(room.name, systemImage: "person.3")
                 .font(.headline)
             if let last = room.messages.last {
                 Text("\(last.speaker) · \(last.body)")

@@ -1,7 +1,7 @@
 ---
 title: "System images"
 date: 2026-12-26
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 version: 1.0.0
 status: development
 audience: [users]
@@ -22,7 +22,7 @@ audience: [users]
 
 ## Choose a distribution and version
 
-Open **Profile and storage settings → Operating systems**. Tact searches Docker Hub’s official-image index and displays the repository names and descriptions returned by the provider. The initial query is `linux`; replace it with another search term to find more results. Open a repository to fetch its current tags, then choose a version from the menu. Search results can cover different image types; Tact confirms Linux ARM64 support in the selected image manifest before download.
+Open **Profile menu → Settings → Operating systems**. Tact searches Docker Hub’s official-image index and displays the repository names and descriptions returned by the provider. The initial query is `linux`; replace it with another search term to find more results. Open a repository to fetch its current tags, then choose a version from the menu. Search results can cover different image types; Tact confirms Linux ARM64 support in the selected image manifest before download.
 
 There is no global authoritative index for every operating system image across all registries. Add a public Docker Hub or GitHub Container Registry repository under **Saved registry sources** when it is not discoverable through Docker Hub search. When Docker Hub publishes platform metadata for a tag, Tact omits it if Linux ARM64 is absent; tags without platform metadata remain visible and are checked against the actual manifest when downloaded. Tags are publisher-controlled and may change over time.
 
@@ -34,7 +34,7 @@ The archive is saved in the active profile’s Library. Use **Export OCI archive
 
 ## Add a direct file
 
-Choose **Add source → Direct file**. Supply a name, HTTPS URL and the publisher’s 64-character SHA-256 value. Use a URL ending in a filename. Embedded credentials and query parameters are unsupported. Save, open the source and tap **Download and verify**.
+Choose **Add file or catalog → Direct file**. Supply a name, HTTPS URL and the publisher’s 64-character SHA-256 value. Use a URL ending in a filename. Embedded credentials and query parameters are unsupported. Save, open the source and tap **Download and verify**.
 
 ## Publish a custom catalog
 
@@ -56,7 +56,7 @@ Each catalog can contain 1–100 items with distinct digests and must fit in 1 M
 
 If a registry has no ARM64 tag, choose another version. If a digest changes, Tact stops the download. If the same manifest is already in the Library, the existing archive remains in place. Removing a custom source leaves downloaded files in the Library.
 
-The [registry catalog](../App/Features/Systems/OperatingSystemCatalog.swift), [OCI downloader](../App/Features/Systems/OCIImageArchive.swift), and [custom source reader](../App/Features/Systems/ImageSource.swift) define accepted inputs and verification.
+The [registry catalog](../App/Core/Systems/OperatingSystemCatalog.swift), [OCI downloader](../App/Core/Systems/OCIImageArchive.swift), and [custom source reader](../App/Core/Systems/ImageSource.swift) define accepted inputs and verification.
 
 ## References
 

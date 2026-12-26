@@ -10,59 +10,6 @@ struct OCIArchiveResult: Sendable {
 actor OCIImageArchiveDownloader {
     static let shared = OCIImageArchiveDownloader()
     private static let maximumImageSize: Int64 = 8_000_000_000
-    private static let manifestAccept = [
-        "application/vnd.oci.image.index.v1+json",
-        "application/vnd.docker.distribution.manifest.list.v2+json",
-        "application/vnd.oci.image.manifest.v1+json",
-        "application/vnd.docker.distribution.manifest.v2+json"
-    ].joined(separator: ", ")
-
-    private struct Descriptor: Decodable {
-        let mediaType: String
-        let digest: String
-        let size: Int64
-        let platform: Platform?
-    }
-
-    private struct Platform: Decodable {
-        let architecture: String
-        let os: String
-    }
-
-    private struct ImageIndex: Decodable {
-        let manifests: [Descriptor]
-    }
-
-    private struct ImageManifest: Decodable {
-        let schemaVersion: Int
-        let mediaType: String?
-        let config: Descriptor
-        let layers: [Descriptor]
-    }
-
-    private struct ImageConfiguration: Decodable {
-        let architecture: String
-        let os: String
-    }
-
-    private struct ExportIndex: Encodable {
-        let schemaVersion = 2
-        let mediaType = "application/vnd.oci.image.index.v1+json"
-        let manifests: [ExportDescriptor]
-    }
-
-    private struct ExportDescriptor: Encodable {
-        let mediaType: String
-        let size: Int64
-        let digest: String
-        let platform: ExportPlatform
-        let annotations: [String: String]
-    }
-
-    private struct ExportPlatform: Encodable {
-        let architecture: String
-        let os: String
-    }
 
     func download(
         distribution: RegistryImageSource,
@@ -70,13 +17,13 @@ actor OCIImageArchiveDownloader {
         to directory: URL,
         progress: @MainActor @Sendable (String) -> Void
     ) async throws -> OCIArchiveResult {
-        guard RegistryVersionCatalogTag.isValid(version),
+        guard RegistryVersionCatalog.usableTag(version),
               FileManager.default.fileExists(atPath: directory.path) else {
             throw URLError(.badURL)
         }
         try Task.checkCancellation()
         await progress("Authorizing image download")
-        let token = try await RegistryVersionCatalog.bearerToken(for: distribution)
+        let token = try await RegistryHTTP.bearerToken(for: distribution)
         await progress("Reading \(distribution.name) \(version) manifest")
         let initial = try await manifest(distribution: distribution, reference: version, token: token)
 
@@ -209,83 +156,6 @@ actor OCIImageArchiveDownloader {
         return OCIArchiveResult(file: destination, imageDigest: imageDigest, size: size)
     }
 
-    private func manifest(
-        distribution: RegistryImageSource,
-        reference: String,
-        token: String
-    ) async throws -> (data: Data, contentType: String) {
-        guard let url = distribution.registry.url(path: "/v2/\(distribution.repository)/manifests/\(reference)") else {
-            throw URLError(.badURL)
-        }
-        var activeToken = token
-        for attempt in 0..<2 {
-            var request = URLRequest(url: url)
-            request.timeoutInterval = 45
-            request.setValue("Bearer \(activeToken)", forHTTPHeaderField: "Authorization")
-            request.setValue(Self.manifestAccept, forHTTPHeaderField: "Accept")
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-            if http.statusCode == 401, attempt == 0 {
-                activeToken = try await RegistryVersionCatalog.bearerToken(for: distribution)
-                continue
-            }
-            guard http.statusCode == 200, response.url?.scheme == "https", data.count <= 4_194_304 else {
-                throw URLError(.badServerResponse)
-            }
-            let type = (http.value(forHTTPHeaderField: "Content-Type") ?? "")
-                .split(separator: ";", maxSplits: 1).first.map(String.init) ?? ""
-            return (data, type)
-        }
-        throw URLError(.userAuthenticationRequired)
-    }
-
-    private func downloadBlob(
-        _ descriptor: Descriptor,
-        distribution: RegistryImageSource,
-        token: String
-    ) async throws -> URL {
-        let digest = try digestPath(descriptor.digest)
-        guard let url = distribution.registry.url(path: "/v2/\(distribution.repository)/blobs/sha256:\(digest)") else {
-            throw URLError(.badURL)
-        }
-        var activeToken = token
-        for attempt in 0..<2 {
-            var request = URLRequest(url: url)
-            request.timeoutInterval = 900
-            request.setValue("Bearer \(activeToken)", forHTTPHeaderField: "Authorization")
-            let (file, response) = try await URLSession.shared.download(for: request)
-            guard let http = response as? HTTPURLResponse else {
-                try? FileManager.default.removeItem(at: file)
-                throw URLError(.badServerResponse)
-            }
-            if http.statusCode == 401, attempt == 0 {
-                try? FileManager.default.removeItem(at: file)
-                activeToken = try await RegistryVersionCatalog.bearerToken(for: distribution)
-                continue
-            }
-            guard http.statusCode == 200, response.url?.scheme == "https" else {
-                try? FileManager.default.removeItem(at: file)
-                throw URLError(.badServerResponse)
-            }
-            do {
-                try Task.checkCancellation()
-                return file
-            } catch {
-                try? FileManager.default.removeItem(at: file)
-                throw error
-            }
-        }
-        throw URLError(.userAuthenticationRequired)
-    }
-
-    private func digestPath(_ value: String) throws -> String {
-        guard value.hasPrefix("sha256:"),
-              String(value.dropFirst("sha256:".count)).wholeMatch(of: #/[A-Fa-f0-9]{64}/#) != nil else {
-            throw DownloadError.unsupportedDigest
-        }
-        return String(value.dropFirst("sha256:".count)).lowercased()
-    }
-
     private func checkAvailableSpace(in directory: URL, required: Int64) throws {
         guard let free = try FileManager.default.attributesOfFileSystem(forPath: directory.path)[.systemFreeSize] as? NSNumber else {
             throw DownloadError.storageUnavailable
@@ -312,35 +182,5 @@ actor OCIImageArchiveDownloader {
         let allowed = value.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) || "-_".unicodeScalars.contains($0) }
         let result = zip(value.unicodeScalars, allowed).map { $1 ? String($0) : "-" }.joined()
         return String(result.prefix(80)).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
-    }
-
-    private enum DownloadError: LocalizedError {
-        case alreadyExists
-        case digestMismatch
-        case imageTooLarge
-        case insufficientSpace
-        case invalidManifest
-        case noARM64Image
-        case storageUnavailable
-        case unsupportedDigest
-
-        var errorDescription: String? {
-            switch self {
-            case .alreadyExists: "This verified image version is already in the Library."
-            case .digestMismatch: "The registry content did not match its SHA-256 digest."
-            case .imageTooLarge: "This image exceeds Tact’s 8 GB download limit."
-            case .insufficientSpace: "There is not enough free storage to download and package this image."
-            case .invalidManifest: "The image registry returned an unsupported manifest."
-            case .noARM64Image: "This image does not publish a Linux ARM64 version."
-            case .storageUnavailable: "Tact could not check available storage for this image."
-            case .unsupportedDigest: "The image uses a digest algorithm Tact does not support."
-            }
-        }
-    }
-}
-
-private enum RegistryVersionCatalogTag {
-    static func isValid(_ value: String) -> Bool {
-        value.wholeMatch(of: #/[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}/#) != nil
     }
 }

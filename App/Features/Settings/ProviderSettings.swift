@@ -4,50 +4,56 @@ struct ProviderSettings: View {
     @Environment(Workspace.self) private var workspace
     @Environment(\.dismiss) private var dismiss
     @State var provider: Provider
+    var showsCancel = false
     @State private var models: [String] = []
     @State private var loading = false
     @State private var token = ""
     @State private var errorText = ""
 
     var body: some View {
-        NavigationStack {
-            Form {
-                ProviderFieldsSection(provider: $provider, token: $token)
-                ModelCatalogSection(
-                    provider: $provider,
-                    token: token,
-                    models: models,
-                    loading: loading,
-                    errorText: errorText,
-                    onFind: findModels
-                )
-                ProviderDataSection()
-            }
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .onChange(of: provider.endpoint, initial: true) {
-                models = []
-                token = (try? provider.key()) ?? ""
-            }
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
+        Form {
+            ProviderFieldsSection(provider: $provider, token: $token)
+            ModelCatalogSection(
+                provider: $provider,
+                token: token,
+                models: models,
+                loading: loading,
+                errorText: errorText,
+                onFind: findModels
+            )
+            ProviderDataSection()
+        }
+        .textInputAutocapitalization(.never)
+        .autocorrectionDisabled()
+        .onChange(of: provider.endpoint, initial: true) {
+            models = []
+            errorText = ""
+            token = (try? provider.key()) ?? ""
+        }
+        .onChange(of: token) {
+            models = []
+            errorText = ""
+        }
+        .navigationTitle("Provider and model")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if showsCancel {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        do {
-                            try provider.save(token)
-                            workspace.data.provider = provider
-                            workspace.save()
-                            dismiss()
-                        } catch {
-                            errorText = error.localizedDescription
-                        }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") {
+                    do {
+                        try provider.save(token)
+                        workspace.data.provider = provider
+                        workspace.save()
+                        dismiss()
+                    } catch {
+                        errorText = error.localizedDescription
                     }
-                    .disabled(provider.url == nil || provider.model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
+                .disabled(provider.url == nil || provider.model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
     }
@@ -63,8 +69,10 @@ struct ProviderSettings: View {
                 let result = try await account.models(token: key)
                 if account.endpoint == provider.endpoint && key == token {
                     models = result
+                    if result.isEmpty { errorText = "No models returned. Enter a model ID." }
                 }
             } catch {
+                guard account.endpoint == provider.endpoint && key == token else { return }
                 errorText = "Couldn’t list models. Enter the model ID manually."
             }
         }
@@ -136,6 +144,9 @@ private struct ModelCatalogSection: View {
 
             if !models.isEmpty {
                 Picker("Available model", selection: $provider.model) {
+                    if !models.contains(provider.model) {
+                        Text(provider.model.isEmpty ? "Choose a model" : provider.model).tag(provider.model)
+                    }
                     ForEach(models, id: \.self) { model in
                         Text(model).tag(model)
                     }

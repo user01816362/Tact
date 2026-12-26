@@ -16,6 +16,7 @@ extension Provider {
         let (body, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else { throw Failure.http(status) }
-        return try JSONDecoder().decode(ModelList.self, from: body).data.map(\.id).sorted()
+        let ids = try JSONDecoder().decode(ModelList.self, from: body).data.map(\.id)
+        return Set(ids.filter { !$0.isEmpty }).sorted()
     }
 }

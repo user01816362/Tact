@@ -5,23 +5,30 @@ struct ReplyView: View {
     let text: String
 
     var body: some View {
-        let sections = text.components(separatedBy: "```")
+        let blocks = ReplyBlock.parse(text)
         VStack(alignment: .leading, spacing: 10) {
-            ForEach(sections.indices, id: \.self) { index in
-                if index.isMultiple(of: 2) {
-                    MarkdownBody(source: sections[index])
-                } else {
-                    CodeBlock(source: sections[index])
+            ForEach(blocks) { block in
+                switch block.content {
+                case .prose(let source):
+                    MarkdownBody(source: source)
+                case let .heading(level, title):
+                    MarkdownBody(source: title)
+                        .font(level == 1 ? .title2.bold() : level == 2 ? .title3.bold() : .headline)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.top, block.id == blocks.first?.id ? 0 : 6)
+                case let .code(language, code):
+                    CodeBlock(language: language, code: code)
                 }
             }
-            if !text.isEmpty {
+            if !blocks.isEmpty {
                 HStack {
                     Spacer()
                     Button("Copy response", systemImage: "doc.on.doc") {
                         UIPasteboard.general.string = text
                     }
-                    .font(.caption)
-                    .labelStyle(.titleAndIcon)
+                    .font(.subheadline)
+                    .labelStyle(.iconOnly)
+                    .frame(minWidth: 44, minHeight: 44)
                     .buttonStyle(.borderless)
                 }
                 .padding(.top, 2)
@@ -34,24 +41,22 @@ private struct MarkdownBody: View {
     let source: String
 
     var body: some View {
-        let rendered = (try? AttributedString(markdown: source)) ?? AttributedString(source)
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        let rendered = (try? AttributedString(markdown: source, options: options)) ?? AttributedString(source)
         Text(rendered)
-            .font(.body)
             .textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 private struct CodeBlock: View {
-    let source: String
+    let language: String
+    let code: String
 
     var body: some View {
-        let parts = source.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false)
-        let language = String(parts.first ?? "")
-        let code = parts.count == 2 ? String(parts[1]) : source
         VStack(alignment: .leading) {
             HStack {
-                Text(language).font(.caption).foregroundStyle(.secondary)
+                Text(language.isEmpty ? "Code" : language).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 Spacer()
                 Button("Copy code", systemImage: "doc.on.doc") {
                     UIPasteboard.general.string = code
@@ -60,7 +65,7 @@ private struct CodeBlock: View {
                 .font(.caption)
                 .buttonStyle(.borderless)
             }
-            if language == "chart", let values = try? JSONDecoder().decode([String: Double].self, from: Data(code.utf8)),
+            if language.lowercased() == "chart", let values = try? JSONDecoder().decode([String: Double].self, from: Data(code.utf8)),
                (1...24).contains(values.count), values.values.allSatisfy({ abs($0) < 1e15 }) {
                 Chart(values.keys.sorted(), id: \.self) { label in
                     BarMark(x: .value("Value", values[label] ?? 0), y: .value("Category", label))

@@ -1,7 +1,7 @@
 ---
 title: "Conversations and agents"
 date: 2026-12-26
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 version: 1.0.0
 status: development
 audience: [users]
@@ -25,6 +25,7 @@ The presets use Chat Completions compatibility endpoints. Model availability and
 
 ## Work in a direct chat
 
+- In **New chat**, tap the agent name to switch agents. The model name opens provider settings. New chats use the latest saved agent settings. A draft stays in memory for the selected agent or conversation until it is sent, deleted or the app exits.
 - Choose **Add attachment** below the message field to insert plain text, source, JSON or a PDF with selectable text. Review the draft before sending. The file limit is 4 MiB and extracted text must fit in 64,000 UTF-8 bytes.
 - Open a prompt’s menu and choose **Edit in new chat** or **Try again in new chat**. The new conversation copies earlier turns. The original remains in History.
 - Open **Conversation history** from Chat’s overflow menu. Search by agent name, prompt or answer. Open **Activity** to revisit a run. A stopped or failed answer stays visible and is skipped when preparing future context.
@@ -32,7 +33,7 @@ The presets use Chat Completions compatibility endpoints. Model availability and
 
 ## Set tool access
 
-Create or edit an agent under **Agents**. A conversation keeps the agent configuration it started with. After changing permissions, start a new chat.
+Create or edit an agent under **Agents**. Choose an icon and color, or keep the name’s initials. The same mark identifies the agent in group discussions and bot connections. A conversation keeps the agent configuration it started with. After changing permissions, start a new chat.
 
 **Table 1. Choose the authority for a direct conversation.**
 
@@ -53,6 +54,6 @@ Agents can list, read and replace text files in their own folder. Each write acc
 
 ## Manage connections
 
-Open **Bots → Connections** and choose an agent. Use a dedicated account for a foreground listener. Configure the allowed sender and optional group. Replies can be visible to the whole group. Leaving the listener stops polling. A connection may consume updates intended for other clients.
+Open a bot conversation in **Bots** to read its incoming request and response. To set up a listener, open **Bots → Connections** and choose an agent. Use a dedicated account for a foreground listener. Configure the allowed sender and optional group. Replies can be visible to the whole group. Leaving the listener stops polling. A connection may consume updates intended for other clients.
 
-See [group routing](../App/Core/GroupRun.swift) and [tool execution](../App/Core/Tools/AgentRun.swift) for the implementation.
+See [group routing](../App/Core/Conversations/GroupRun.swift) and [tool execution](../App/Core/Tools/AgentRun.swift) for the implementation.

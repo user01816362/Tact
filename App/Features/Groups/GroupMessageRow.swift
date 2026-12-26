@@ -1,0 +1,102 @@
+import SwiftUI
+
+struct GroupMessageRow: View {
+    let agent: Agent?
+    let message: RoomMessage
+    let parent: RoomMessage?
+    let onReply: () -> Void
+    let onRetry: () -> Void
+    let canRetry: Bool
+    let onDetails: () -> Void
+    let onOpenParent: (UUID) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 8) {
+                if let agent { AgentMark(agent: agent, size: 30) }
+                Text(message.speaker)
+                    .font(.headline)
+                Text(message.date, style: .time)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                Menu {
+                    Button("Reply", systemImage: "arrowshape.turn.up.left", action: onReply)
+                    if message.author != nil {
+                        Button("Regenerate", systemImage: "arrow.clockwise", action: onRetry)
+                            .disabled(!canRetry || message.state == "Running")
+                    }
+                    Button("Message details", systemImage: "info.circle", action: onDetails)
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Actions for message from \(message.speaker)")
+            }
+
+            if let parent {
+                Button {
+                    onOpenParent(parent.id)
+                } label: {
+                    Label("\(parent.speaker) · \(parent.body)", systemImage: "arrowshape.turn.up.left")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+                .buttonStyle(.plain)
+            }
+
+            if message.state != "Completed" {
+                StatusLabel(
+                    title: message.state,
+                    symbol: message.state == "Running" ? "hourglass" : "exclamationmark.circle"
+                )
+            }
+
+            if message.author == nil {
+                Text(verbatim: message.body)
+                    .textSelection(.enabled)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            } else if !message.body.isEmpty {
+                ReplyView(text: message.body)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct GroupMessageDetailsView: View {
+    @Environment(\.dismiss) private var dismiss
+    let roomID: UUID
+    let message: RoomMessage
+
+    var body: some View {
+        NavigationStack {
+            List {
+                LabeledContent("Group", value: roomID.uuidString)
+                LabeledContent("Task", value: message.task.uuidString)
+                LabeledContent("Message", value: message.id.uuidString)
+                if let author = message.author { LabeledContent("Agent", value: author.uuidString) }
+                if let parent = message.parent { LabeledContent("Reply to", value: parent.uuidString) }
+                if let retry = message.retryOf { LabeledContent("Retry of", value: retry.uuidString) }
+                LabeledContent("Date", value: message.date.formatted(date: .abbreviated, time: .shortened))
+                LabeledContent("State", value: message.state)
+                if let model = message.model { LabeledContent("Model", value: model) }
+                if let endpoint = message.endpoint { LabeledContent("Endpoint", value: endpoint) }
+            }
+            .listStyle(.insetGrouped)
+            .textSelection(.enabled)
+            .navigationTitle("Message details")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+}

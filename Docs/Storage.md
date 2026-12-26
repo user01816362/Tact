@@ -1,7 +1,7 @@
 ---
 title: "Profiles and storage"
 date: 2026-12-26
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 version: 1.0.0
 status: development
 audience: [users]
@@ -20,7 +20,7 @@ audience: [users]
 
 ## Switch profiles
 
-Open the profile button at the leading edge of any main tab to switch profiles. Choose **Profile and storage settings** to create or rename a profile. Personal keeps the original history and credentials from earlier builds. A new profile starts with a separate Keychain namespace.
+Open the profile button at the leading edge of any main tab to switch profiles. Choose **Settings → Manage profiles** to create or rename a profile. Personal keeps the original history and credentials from earlier builds. A new profile starts with a separate Keychain namespace.
 
 Switching profiles keeps existing chat tasks in memory while the app can run. Return to the originating profile for a pending approval. iOS can suspend the process. Relaunching marks unfinished replies as interrupted. A remote action already performed may still have consequences.
 
@@ -32,12 +32,14 @@ Switching profiles keeps existing chat tasks in memory while the app can run. Re
 | --- | --- | --- |
 | Clear browser cache | WebKit disk and memory cache for the profile and its agents | Cookies, files, history and keys |
 | Clear browser cache on launch | Same cache when Tact starts | Other profiles’ preferences |
-| Clear conversation history | Direct and bot chats, group messages and current draft | Groups, agent files, memory, keys and library |
+| Clear conversation history | Direct and bot chats, group messages and all drafts in this profile | Groups, agent files, memory, keys and library |
 | Delete an agent file | The selected file, including memory if chosen | Other files and chat copies |
 | Clear the API key and save | The selected endpoint’s credential in this profile | Other endpoints and profiles |
 | Delete a Library item | The imported copy or downloaded archive | Original external document and text already sent |
 
-Storage shows file sizes and prompt counts. It cannot determine provider charges. Browser data and Keychain overhead are excluded from file totals. Inspect [the storage screen](../App/Features/Profiles/ProfileSettings.swift) for the exact counters.
+Open **Settings → Storage and usage** to see file sizes and counts for direct requests, bot requests and group replies. Expand an agent to see its counts and open its files. [Usage](../App/Core/Conversations/Usage.swift) counts saved attempts, including failed and stopped ones. Newly copied branch context is excluded. Older archives lack copy markers and can include duplicates.
+
+File sizes cover the history archive, Library and agent folders. Browser data and Keychain overhead are excluded. Provider tokens and charges are unavailable.
 
 ## Notifications and widget
 

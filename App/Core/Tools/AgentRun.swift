@@ -2,6 +2,7 @@ import Foundation
 
 struct ToolReview: Identifiable {
     let id = UUID()
+    let agentName: String
     let operation: String
     let arguments: String
 }
@@ -51,7 +52,7 @@ extension Workspace {
                     allowed = await withCheckedContinuation { continuation in
                         notify("Approval needed")
                         decision = continuation
-                        let request = ToolReview(operation: name, arguments: input)
+                        let request = ToolReview(agentName: agent.name, operation: name, arguments: input)
                         review = request
                         presentation = .toolReview(request)
                     }
@@ -74,6 +75,7 @@ extension Workspace {
                     }
                 } else {
                     result = try tools.execute(name, args: args)
+                    if name == "remember" || name == "write_file" { filesRevision += 1 }
                 }
                 if let i = data.chats.firstIndex(where: { $0.id == conversation }),
                    let j = data.chats[i].turns.indices.last {

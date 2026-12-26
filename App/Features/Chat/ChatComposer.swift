@@ -14,56 +14,33 @@ struct ChatComposer: View {
         @Bindable var workspace = workspace
 
         VStack(spacing: 8) {
-            TextField("Message", text: $workspace.draft, axis: .vertical)
-                .font(.body)
-                .lineLimit(1...8)
-                .textFieldStyle(.plain)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 11)
-                .accessibilityLabel("Message")
-                .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20))
+            MessageField(prompt: "Message", text: $workspace.draft)
 
             HStack(spacing: 14) {
                 Button("Add attachment", systemImage: "plus") {
                     importing = true
                 }
                 .labelStyle(.iconOnly)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
                 .buttonStyle(.borderless)
                 .accessibilityHint("Attach a text, source, JSON, or PDF file")
 
-                if let access = workspace.chat?.agent.access, access != .off {
+                if let access = workspace.chatAgent.access, access != .off {
                     StatusLabel(
                         title: access.rawValue,
                         symbol: access == .automatic ? "bolt.fill" : "hand.raised",
                         tint: access == .automatic ? .orange : .secondary
                     )
-                    .lineLimit(1)
                 }
 
                 Spacer(minLength: 8)
 
-                if workspace.running != nil {
-                    Button("Stop response", systemImage: "stop.fill") {
-                        workspace.stop()
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.regular)
-                } else {
-                    Button("Send", systemImage: "arrow.up") {
-                        workspace.send()
-                    }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.circle)
-                    .controlSize(.large)
-                    .disabled(!canSend)
-                    .accessibilityHint("Send this message")
-                }
+                RunAction(conversationID: workspace.selected, canSend: canSend, send: workspace.send)
             }
             .padding(.horizontal, 2)
         }
-        .padding(.vertical, 8)
-        .tactContentWidth(920)
+        .tactContentWidth(880)
         .fileImporter(isPresented: $importing, allowedContentTypes: [.plainText, .sourceCode, .json, .pdf]) { result in
             do {
                 let url = try result.get()

@@ -9,29 +9,29 @@ struct TactApp: App {
             @Bindable var workspace = profiles.active
 
             TabView(selection: $workspace.tab) {
-                Tab("Chat", systemImage: "bubble.left.and.bubble.right", value: 0) {
+                Tab("Chat", systemImage: "bubble.left", value: WorkspaceTab.chat) {
                     ChatView()
                 }
-                Tab("Agents", systemImage: "person.2", value: 1) {
+                Tab("Agents", systemImage: "person.2", value: WorkspaceTab.agents) {
                     AgentsView()
                 }
-                Tab("Bots", systemImage: "bubble.left.and.bubble.right", value: 4) {
+                Tab("Bots", systemImage: "antenna.radiowaves.left.and.right", value: WorkspaceTab.bots) {
                     BotsView()
                 }
-                Tab("Activity", systemImage: "clock", value: 2) {
+                Tab("Activity", systemImage: "clock", value: WorkspaceTab.activity) {
                     ActivityView()
                 }
-                Tab("Library", systemImage: "folder", value: 3) {
+                Tab("Library", systemImage: "folder", value: WorkspaceTab.library) {
                     LibraryView()
                 }
             }
             .tabViewStyle(.sidebarAdaptable)
-            .sheet(item: $workspace.presentation, onDismiss: {
-                if workspace.review != nil { workspace.decide(false) }
-            }) { presentation in
+            .sheet(item: $workspace.presentation) { presentation in
                 switch presentation {
                 case .providerSettings:
-                    ProviderSettings(provider: workspace.data.provider)
+                    NavigationStack {
+                        ProviderSettings(provider: workspace.data.provider, showsCancel: true)
+                    }
                 case .profileSettings:
                     NavigationStack {
                         ProfileSettings()
@@ -43,8 +43,9 @@ struct TactApp: App {
                     }
                 case .toolReview(let review):
                     ToolApprovalView(review: review) { allowed in
-                        workspace.decide(allowed)
+                        if workspace.review?.id == review.id { workspace.decide(allowed) }
                     }
+                    .interactiveDismissDisabled()
                 }
             }
             .alert("Tact", isPresented: Binding(
@@ -65,65 +66,5 @@ struct TactApp: App {
             .environment(profiles)
             .id(workspace.profile)
         }
-    }
-}
-
-private struct ToolApprovalView: View {
-    let review: ToolReview
-    let onDecision: (Bool) -> Void
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("Agent approval", systemImage: "hand.raised")
-                            .font(.headline)
-                        Text("Review the requested action before it runs.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    LabeledContent("Tool", value: review.operation)
-                        .font(.body.weight(.medium))
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Arguments")
-                            .font(.subheadline.weight(.semibold))
-                        Text(verbatim: review.arguments)
-                            .font(.callout.monospaced())
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(14)
-                            .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
-                    }
-                }
-                .padding(20)
-                .tactContentWidth(680)
-            }
-            .navigationTitle("Review action")
-            .navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                HStack(spacing: 12) {
-                    Button("Deny", role: .destructive) {
-                        onDecision(false)
-                    }
-                    .buttonStyle(.bordered)
-                    .frame(maxWidth: .infinity)
-
-                    Button("Allow once") {
-                        onDecision(true)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .frame(maxWidth: .infinity)
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
-                .background(.background)
-            }
-        }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
     }
 }

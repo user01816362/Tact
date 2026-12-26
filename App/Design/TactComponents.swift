@@ -11,21 +11,26 @@ struct ProfileSwitcherButton: View {
                     Button {
                         profiles.select(entry.id)
                     } label: {
-                        if entry.id == profiles.current {
-                            Label(entry.name, systemImage: "checkmark")
-                        } else {
-                            Text(entry.name)
+                        let status = profiles.status(entry.id)
+                        Label {
+                            if status.isEmpty { Text(entry.name) }
+                            else { Text("\(entry.name) · \(status)") }
+                        } icon: {
+                            if entry.id == profiles.current { Image(systemName: "checkmark") }
                         }
                     }
                 }
             }
-            Button("Profile and storage settings", systemImage: "gearshape") {
+            Button("Provider and model", systemImage: "cpu") {
+                workspace.presentation = .providerSettings
+            }
+            Button("Settings", systemImage: "gearshape") {
                 workspace.presentation = .profileSettings
             }
         } label: {
             Image(systemName: "person.crop.circle")
         }
-        .accessibilityLabel("Profile: \(profiles.name)")
+        .accessibilityLabel("Profile, \(profiles.name)")
         .accessibilityHint("Switch profile or open profile settings")
     }
 }
@@ -43,19 +48,6 @@ struct TactContentWidth: ViewModifier {
 extension View {
     func tactContentWidth(_ maximum: CGFloat = 920) -> some View {
         modifier(TactContentWidth(maximum: maximum))
-    }
-}
-
-struct AgentMark: View {
-    let name: String
-
-    var body: some View {
-        Image(systemName: "bubble.left")
-            .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(.tint)
-            .frame(width: 42, height: 42)
-            .background(.tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 13))
-            .accessibilityLabel(name)
     }
 }
 
