@@ -31,6 +31,7 @@ struct Archive: Codable {
     var provider = Provider()
     var notifications: Bool?
     var clearCache: Bool?
+    var rooms: [BotRoom]?
     var sources: [ImageSource]?
 }
 
@@ -44,7 +45,7 @@ struct Archive: Codable {
     var decision: CheckedContinuation<Bool, Never>?
     var settings = false
     var tab = 0
-    private var task: Task<Void, Never>?
+    var task: Task<Void, Never>?
     private var canSave = true
     let profile: UUID
     let documents: URL
@@ -67,7 +68,12 @@ struct Archive: Codable {
         do {
             data = try JSONDecoder().decode(Archive.self, from: Data(contentsOf: file))
             data.provider.namespace = legacy ? nil : profile
-            selected = data.chats.first?.id
+            selected = data.chats.first { $0.bot != true }?.id
+            for i in (data.rooms ?? []).indices {
+                if let j = data.rooms?[i].messages.indices.last, data.rooms?[i].messages[j].state == "Running" {
+                    data.rooms?[i].messages[j].state = "Interrupted"
+                }
+            }
             for i in data.chats.indices where data.chats[i].turns.last?.status == "Running" {
                 let j = data.chats[i].turns.count - 1
                 data.chats[i].turns[j].status = "Interrupted"
@@ -158,7 +164,7 @@ struct Archive: Codable {
         data.chats[i].turns[j].reply += text
     }
 
-    private func finish(_ status: String) {
+    func finish(_ status: String) {
         if let i = data.chats.firstIndex(where: { $0.id == running }),
            let j = data.chats[i].turns.indices.last {
             data.chats[i].turns[j].status = status

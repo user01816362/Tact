@@ -74,6 +74,7 @@ struct ProfileSettings: View {
         .confirmationDialog("Delete all chats in this profile?", isPresented: $clearing, titleVisibility: .visible) {
             Button("Delete chats", role: .destructive) {
                 workspace.data.chats.removeAll()
+                for i in (workspace.data.rooms ?? []).indices { workspace.data.rooms?[i].messages.removeAll() }
                 workspace.selected = nil
                 workspace.draft = ""
                 workspace.save()

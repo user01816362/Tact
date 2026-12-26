@@ -10,6 +10,7 @@ xcodebuild archive -project Tact.xcodeproj -scheme Tact -configuration Release \
 mkdir Payload
 ditto "$RUNNER_TEMP/Tact.xcarchive/Products/Applications/Tact.app" Payload/Tact.app
 test -x Payload/Tact.app/Tact
+test -x Payload/Tact.app/PlugIns/TactWidget.appex/TactWidget
 test "$(plutil -extract MinimumOSVersion raw Payload/Tact.app/Info.plist)" = 27.0
 output=Tact.ipa
 if [[ $# == 1 ]]; then

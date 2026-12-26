@@ -6,9 +6,10 @@ struct BotsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Telegram") {
+                GroupPicker()
+                Section("Connections") {
                     ForEach(workspace.data.agents) { agent in
-                        NavigationLink(agent.name) { TelegramBot(agent: agent) }
+                        NavigationLink(agent.name) { ConnectionsView(agent: agent) }
                     }
                 }
                 Section("Bot conversations") {
@@ -28,5 +29,14 @@ struct BotsView: View {
             }
             .navigationTitle("Bots")
         }
+    }
+}
+
+struct ConnectionsView: View {
+    let agent: Agent
+    var body: some View {
+        List {
+            NavigationLink("Telegram") { TelegramBot(agent: agent) }
+        }.navigationTitle("Connections")
     }
 }

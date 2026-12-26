@@ -12,7 +12,7 @@ struct AgentWorkspace: View {
 
     var body: some View {
         List {
-            NavigationLink("Telegram bot") { TelegramBot(agent: agent) }
+            NavigationLink("Connections") { ConnectionsView(agent: agent) }
             Section("Browser") {
                 TextField("https://", text: $address)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)

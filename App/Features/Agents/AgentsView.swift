@@ -20,7 +20,7 @@ struct AgentsView: View {
                         }.contentShape(Rectangle())
                     }.buttonStyle(.plain)
                     Menu {
-                        Button("Workspace and Telegram", systemImage: "folder") { profile = agent }
+                        Button("Workspace and connections", systemImage: "folder") { profile = agent }
                         Button("Edit agent", systemImage: "pencil") { editor = agent }
                     } label: { Image(systemName: "ellipsis.circle").font(.title2) }
                     .accessibilityLabel("Options for \(agent.name)")

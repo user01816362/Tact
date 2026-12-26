@@ -27,6 +27,12 @@ import SwiftUI
             .alert("Tact", isPresented: Binding(get: { workspace.issue != nil }, set: { if !$0 { workspace.issue = nil } })) {
                 Button("OK") { workspace.issue = nil }
             } message: { Text(workspace.issue ?? "") }
+            .onChange(of: [workspace.running, workspace.review?.id, workspace.profile], initial: true) {
+                workspace.publishSnapshot()
+            }
+            .onChange(of: workspace.data.chats.count + (workspace.data.rooms?.count ?? 0)) {
+                workspace.publishSnapshot()
+            }
             .environment(workspace)
             .environment(profiles)
             .id(workspace.profile)
