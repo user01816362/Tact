@@ -1,24 +1,38 @@
 ---
-title: "Tact delivery plan"
+title: "Tact release criteria"
 date: 2026-12-26
 last_updated: 2026-12-26
-version: 0.1.0
-status: proposed
+version: 1.0.0
+status: development
+audience: [engineering]
 ---
 
-# Tact delivery plan
+# Tact release criteria
 
-> **BLUF** Establish a working sideloaded chat client before adding autonomous actions. Each milestone requires a successful Actions build and the checks below.
+> **BLUF:** Target version 1.0.0 remains in development. Use nightlies for integration. Record the commit, device, signing configuration and observed result for each release check.
 
-## Delivery order
+**Contents**
 
-1. Verify streaming, cancellation, bad credentials, interrupted history, agent edits, file preview and browser navigation on a signed build. Inspect light and dark appearances, large text and right-to-left layouts. Add app artwork before stable release.
-2. Add provider-specific adapters and documented OAuth flows where third-party clients qualify. Confirm the destination before sharing existing history across providers. Add attachment previews and explicit send selection.
-3. Add live dictation with editable partial text. Make automatic sending opt-in with a cancel countdown. Check denied microphone access and interrupted audio on a physical device.
-4. Introduce a typed action registry shared by UI, agent and App Intents. Bind approvals to exact arguments. Start with scoped file reads, reversible edits and read-only IPA metadata. Show changes before committing. Keep guest execution outside the app.
-5. Pair a user-owned host for persistent runs, terminals, isolated browser sessions, OS environments and builds. Resume events by run ID and sequence. Verify reconnects never repeat a write. Bound child runs by tools and budget. Return generated projects and plugin manifests for review.
-6. Deploy agent profiles as Telegram bots with per-channel grants, group threads, schedules and editable isolated memory. Verify revocation and duplicate-event handling. Add widget summaries, Live Activities and notifications when the signing profile supports them. Keep Activity authoritative.
+- [Verify the current app](#verify-the-current-app)
+- [Complete the remaining systems](#complete-the-remaining-systems)
+- [Release evidence](#release-evidence)
 
-## Evidence
+## Verify the current app
 
-Use the [research synthesis](/Users/user/ios-agent-workspace/ResearchReport.md) and its linked reports for platform constraints. Follow [Apple’s speech sample](https://developer.apple.com/documentation/speech/recognizing-speech-in-live-audio) for device checks.
+- Sign a nightly, retain its widget and verify the shared App Group. Repeat without shared access and confirm the app still opens.
+- Check light and dark appearance, larger text, right-to-left layout, VoiceOver and keyboard dismissal on both phone and tablet.
+- Switch profiles during streaming and approval. Confirm keys, files, bot messages and browser data stay in their original profiles.
+- Stop a group halfway through a round. Retry an earlier reply and confirm the old branch, task IDs and author IDs remain visible after relaunch.
+- Try a corrupted download, duplicate filename and malformed catalog. Confirm existing files survive.
+- Confirm denied tools do not modify memory. Check the three-child delegation limit and cancellation.
+
+## Complete the remaining systems
+
+- Add native provider adapters, supported sign-in flows, model fallback, voice transcription and optional delayed sending.
+- Add durable host jobs for schedules, network pairing, isolated operating systems and persistent browser automation. Verify reconnects cannot repeat external writes.
+- Connect the compiler to an editor, diagnostics and project export. Verify a sample project on hardware. Treat additional language runtimes as separate packages.
+- Add usage accounting, data export, storage quotas and recovery checkpoints. Verify schema upgrades against prior archives.
+
+## Release evidence
+
+Keep device results separate from [Actions runs](https://github.com/user01816362/Tact/actions). Follow [release operations](Docs/Releases.md) to verify artifacts before tagging.

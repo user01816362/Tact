@@ -1,0 +1,68 @@
+---
+title: "Tact architecture"
+date: 2026-12-26
+last_updated: 2026-12-26
+version: 1.0.0
+status: development
+audience: [engineering]
+---
+
+# Tact architecture
+
+> **BLUF:** The selected profile supplies the workspace for five tabs. Each workspace owns its archive, draft, active task and pending approval. A profile switch replaces the visible view hierarchy and keeps the previous workspace alive.
+
+**Contents**
+
+- [Follow a request](#follow-a-request)
+- [Trace a group reply](#trace-a-group-reply)
+- [Keep credentials and data separate](#keep-credentials-and-data-separate)
+
+## Follow a request
+
+Figure 1 shows which path can invoke a tool.
+
+```mermaid
+flowchart TD
+    accTitle: Request paths by conversation type
+    accDescr: Groups use text responses. Direct requests can call tools when the saved policy permits it.
+    A[Workspace] --> B{Conversation}
+    B -->|Group| C[Select branch and speaker]
+    C --> D[Stream reply]
+    B -->|Direct| E{Tool policy}
+    E -->|Chat only| D
+    E -->|Ask| F{Approval}
+    F -->|Denied| G[Return denial]
+    F -->|Granted| H[Run tool]
+    E -->|Automatic| H
+    H --> I[Return result to model]
+    G --> I
+    I --> J[Record outcome]
+    D --> J
+```
+
+*Figure 1. Each profile runs one parent task at a time. Delegated requests are children of that task.*
+
+Direct tasks accept up to eight tool calls per model response and ten rounds. A cancellation prevents subsequent work. Completed writes remain in place. See [AgentRun.swift](../App/Core/Tools/AgentRun.swift) and [Delegation.swift](../App/Core/Tools/Delegation.swift).
+
+## Trace a group reply
+
+**Table 1. Local group record identifiers in [GroupRun.swift](../App/Core/GroupRun.swift).**
+
+| Field | Meaning |
+| --- | --- |
+| Room ID | Stable conversation identity within the profile |
+| Task ID | One submitted request or regeneration, shared by its replies |
+| Message ID | One stored entry, including stopped and failed replies |
+| Author ID | Agent profile that generated the message, absent for the user |
+| Parent ID | Previous entry on this branch |
+| Retry ID | Original answer when regenerating |
+
+The app walks at most 24 completed ancestors and takes up to 8,000 characters per entry. A retry follows the original parent. It uses the current model and agent configuration, so results can differ. A local UUID identifies a record. It does not authenticate a remote author.
+
+The model draws on [A2A task and context semantics](https://a2a-protocol.org/latest/specification/), [Codync groups](https://github.com/leepokai/Codync/blob/main/docs/features/groups-and-replies.md) and [OpenBot shared conversations](https://github.com/CopilotKit/OpenBot/blob/main/docs/architecture.md). Tact does not implement A2A network interoperability.
+
+## Keep credentials and data separate
+
+[Profiles.swift](../App/Core/Profiles.swift) manages local identities. [Workspace.swift](../App/Core/Workspace.swift) persists conversation state. [Provider.swift](../App/Core/Provider.swift) scopes Keychain accounts to the profile and endpoint. Browser stores use profile or agent identifiers. Only [RunSummary.swift](../Shared/RunSummary.swift) crosses the widget boundary.
+
+Keep transcripts out of diagnostics. User-supplied prompts and model output may contain sensitive text. Protect the archive even if a provider is disconnected.

@@ -1,0 +1,58 @@
+---
+title: "Conversations and agents"
+date: 2026-12-26
+last_updated: 2026-12-26
+version: 1.0.0
+status: development
+audience: [users]
+---
+
+# Conversations and agents
+
+> **BLUF:** Use Chat for direct requests and Bots for shared discussions. Choose who should answer and how many rounds to allow before sending. Group members see the conversation branch you select.
+
+**Contents**
+
+- [Choose a model](#choose-a-model)
+- [Work in a direct chat](#work-in-a-direct-chat)
+- [Set tool access](#set-tool-access)
+- [Run a discussion](#run-a-discussion)
+- [Manage connections](#manage-connections)
+
+## Choose a model
+
+The presets use Chat Completions compatibility endpoints. Model availability and tool support vary by account. If **Find models** fails, enter a model ID from the provider. An HTTP 401 usually means the key needs attention. If a model rejects a tool request, try **Chat only** in a new conversation.
+
+## Work in a direct chat
+
+- Use the paperclip to insert text from plain text, source, JSON or a PDF with selectable text. Review the draft before sending. The file limit is 4 MiB and extracted text must fit in 64,000 UTF-8 bytes.
+- Hold a prompt and choose **Edit in new branch** or **Regenerate in new branch**. The new conversation copies earlier turns. The original remains in History.
+- Search History by agent name, prompt or answer. Open **Activity** to revisit a run. A stopped or failed answer stays visible and is skipped when preparing future context.
+- Ask for a fenced `chart` block containing a JSON object such as `{"Mon":3,"Tue":5}`. Tact displays up to 24 numeric entries as bars. Other fenced blocks display as copyable text.
+
+## Set tool access
+
+Create or edit an agent under **Agents**. A conversation keeps the agent configuration it started with. After changing permissions, start a new chat.
+
+**Table 1. Choose the authority for a direct conversation.**
+
+| Setting | Effect |
+| --- | --- |
+| Chat only | Streams text without tools. |
+| Ask each time | Displays each operation and its arguments. Denial returns a refusal to the model. |
+| YOLO | Allows the registered tools automatically, including file replacement, memory updates and additional model calls. |
+
+Agents can list, read and replace text files in their own folder. Each write accepts up to 64 KiB. Memory occupies `memory.md`. Tool results go to the selected provider. Delegation permits one batch of up to three independent requests per turn. Each child receives its assignment and has no tools.
+
+## Run a discussion
+
+1. Create two to six agents with distinct instructions. For example, ask one to propose a plan and another to identify omissions.
+2. Open **Bots → Create group**, name the group and select members.
+3. Choose one recipient or **Everyone**. One round gives each selected member a turn in the order shown. Three rounds with six members can make 18 provider requests. Group turns use text only.
+4. Open a message menu. **Reply** selects its branch. **Regenerate** asks the same agent to answer the original parent again. **Details** shows identifiers and the recorded model. Tap the quoted parent to return to it.
+
+## Manage connections
+
+Open **Bots → Connections** and choose an agent. Use a dedicated account for a foreground listener. Configure the allowed sender and optional group. Replies can be visible to the whole group. Leaving the listener stops polling. A connection may consume updates intended for other clients.
+
+See [group routing](../App/Core/GroupRun.swift) and [tool execution](../App/Core/Tools/AgentRun.swift) for the implementation.

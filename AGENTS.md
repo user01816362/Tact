@@ -1,15 +1,28 @@
 ---
-title: "Working on Tact"
+title: "Tact contributor instructions"
 date: 2026-12-26
 last_updated: 2026-12-26
 version: 1.0.0
-status: active
+status: development
+audience: [engineering]
 ---
 
-# Working on Tact
+# Tact contributor instructions
 
-> **BLUF** Run only lightweight checks on this Mac. GitHub Actions owns every build.
+> **BLUF:** Build exclusively on GitHub Actions. Keep this Mac free of build products and downloads. Run only lightweight checks locally.
 
-Run `bash Scripts/check.sh` before pushing. Never generate the project, resolve packages, build, archive, start simulators or download build artifacts locally. Inspect remote diagnostics through GitHub Actions.
+**Contents**
 
-Use Swift 6 and public iOS 27 APIs. Keep views in their feature and move shared state or transport into Core. Use system appearance, native controls and clear action labels. Keep credentials out of logs, history and source. Update the plan and user documentation when behavior changes.
+- [Before pushing](#before-pushing)
+- [After pushing](#after-pushing)
+
+## Before pushing
+
+1. Read the [architecture](Docs/Architecture.md) and [release criteria](plan.md).
+2. Keep views in feature folders and shared logic in Core. Use Swift 6 and public iOS 27 APIs. Preserve existing archive decoding.
+3. Update the relevant guide with the behavior change. Explain unusual decisions in source comments. Keep secrets out of source, logs and shared widget data.
+4. Run `bash Scripts/check.sh` and inspect `git diff --cached`. This checks syntax, workflow YAML and whitespace. Type checking belongs to CI.
+
+## After pushing
+
+Use [release operations](Docs/Releases.md) to follow the run through publication. Do not generate Xcode projects, install dependencies, resolve packages, archive, launch simulators or download artifacts on this Mac. Report any unverified behavior explicitly.
