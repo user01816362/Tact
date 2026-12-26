@@ -40,7 +40,6 @@ accDescr: Five primary tabs lead to focused agent, group, browser, source and se
 flowchart TD
     A[Profile menu] --> B[Switch profile]
     A --> C[Profile and storage settings]
-    C --> OS[Operating systems]
     T[Adaptive tab view] --> CH[Chat]
     T --> AG[Agents]
     T --> BO[Bots]
@@ -50,7 +49,7 @@ flowchart TD
     AG --> AW[Agent files and browser]
     BO --> G[Group conversation]
     BO --> CN[Agent connections]
-    LI --> SY[System images and sources]
+    C --> OS[Operating systems]
 ```
 
 *Figure 1. Main destinations and their deeper tasks.*
@@ -75,7 +74,7 @@ The composer has a separate multiline writing area and an action footer. Attachm
 
 ### System images
 
-The operating system screen begins with a live official-image search; repository names and descriptions come from the provider response. Each result opens a registry-backed version menu, then download progress and export controls. Saved registry sources and direct archive/catalog sources remain in separate sections.
+The operating system screen begins with a live official-image search; repository names and descriptions come from the provider response. Each result opens a registry-backed version menu, then download progress and export controls. Saved registry sources and direct archive/catalog sources remain in separate sections. The current catalog downloads verified OCI images; it does not install or boot an operating system.
 
 Open the catalog from the **Operating systems** section in profile and storage settings. This keeps source and version controls together instead of adding a systems destination to Library.
 

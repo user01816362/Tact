@@ -9,12 +9,13 @@ audience: [engineering]
 
 # Tact release criteria
 
-> **BLUF:** Target version 1.0.0 remains in development. Use nightlies for integration. Record the commit, device, signing configuration and observed result for each release check.
+> **BLUF:** Target version 1.0.0 remains in development. The native client is in place; durable host execution, bot deployment, live voice, and several release requirements are still outstanding. Use nightlies for integration. Record the commit, device, signing configuration and observed result for each release check.
 
 **Contents**
 
 - [Verify the current app](#verify-the-current-app)
 - [Complete the remaining systems](#complete-the-remaining-systems)
+- [Product plan](#product-plan)
 - [Release evidence](#release-evidence)
 
 ## Verify the current app
@@ -28,10 +29,15 @@ audience: [engineering]
 
 ## Complete the remaining systems
 
-- Add native provider adapters, supported sign-in flows, model fallback, voice transcription and optional delayed sending.
-- Add durable host jobs for schedules, network pairing, isolated operating systems and persistent browser automation. Verify reconnects cannot repeat external writes.
+- Deliver the implementation gates in the [product plan](Docs/ProductPlan.md): runtime pairing and durable events, scoped host-enforced tools, persisted bot deployments, provider sign-in, live voice, App Intents, workspace access, storage controls, and a compatible OS runtime.
+- Add bounded read-only IPA inspection and typed host jobs for heavy firmware/repository analysis. Do not promise arbitrary IPA installation in the general app.
 - Connect the compiler to an editor, diagnostics and project export. Verify a sample project on hardware. Treat additional language runtimes as separate packages.
-- Add usage accounting, data export, storage quotas and recovery checkpoints. Verify schema upgrades against prior archives.
+
+The current app is a native control surface with local chat, agent/group features, a foreground connector, and a dynamic registry image downloader. It is not yet the durable remote agent and OS workspace described in the product goal.
+
+## Product plan
+
+Use [Docs/ProductPlan.md](Docs/ProductPlan.md) as the source for the target UX flow, host boundary, 1.0 implementation gates, icon direction, and research basis. Keep the five requested destinations: Chat, Agents, Bots, Activity, and Library.
 
 ## Release evidence
 

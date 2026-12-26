@@ -9,7 +9,7 @@ audience: [users]
 
 # Tact
 
-> **BLUF:** Tact is a native iPhone and iPad app for chatting with models, running agents and following group discussions. It targets iOS and iPadOS 27. Nightlies are unsigned development builds. Bring a provider API key and a signing tool.
+> **BLUF:** Tact is a native iPhone and iPad app for model chat, local agent tools, and group discussions. It targets iOS and iPadOS 27. Durable host execution and operating-system runtime support remain in development. Nightlies are unsigned development builds. Bring a provider API key and a signing tool.
 
 **Contents**
 
@@ -40,6 +40,7 @@ Tact sends the current agent instructions and completed conversation turns to th
 | Add a system image catalog or verify a download | [System images](Docs/Images.md) |
 | Follow a task through the app | [Architecture](Docs/Architecture.md) |
 | Understand navigation, chat layout and iOS 27 UI choices | [Interface design](Docs/Interface.md) |
+| Review the target UX, runtime boundary and 1.0 implementation gates | [Product plan](Docs/ProductPlan.md) |
 | Build and publish through GitHub Actions | [Release operations](Docs/Releases.md) |
 | Check outstanding release requirements | [Delivery plan](plan.md) |
 | Change the source | [Contributor instructions](AGENTS.md) |
