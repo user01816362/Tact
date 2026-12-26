@@ -4,7 +4,7 @@ on:
     inputs:
       base:
         type: choice
-        options: ['alpine:latest', 'debian:stable-slim']
+        options: ['ubuntu:26.04', 'alpine:latest', 'debian:stable-slim']
       python:
         type: boolean
         default: true
@@ -16,14 +16,14 @@ on:
         type: boolean
         default: true
 permissions:
-  contents: write
+  contents: read
 jobs:
   package:
     strategy:
       matrix:
         include:
-          - {runner: ubuntu-latest, arch: amd64}
-          - {runner: ubuntu-24.04-arm, arch: arm64}
+          - {runner: ubuntu-26.04, arch: amd64}
+          - {runner: ubuntu-26.04-arm, arch: arm64}
     runs-on: ${{ matrix.runner }}
     env:
       BASE: ${{ inputs.base }}
@@ -38,6 +38,11 @@ jobs:
           docker build --pull --build-arg BASE="$BASE" --build-arg PYTHON=${{ inputs.python }} \
             --build-arg NODE=${{ inputs.node }} --build-arg NATIVE=${{ inputs.native }} -t "$image" Tools
           docker run --rm "$image" cat /packages.txt > "$ARCH-packages.txt"
+          docker run --rm "$image" cat /etc/os-release
+          docker image inspect "$image" --format '{{.Architecture}}' | grep -Fx "$ARCH"
+          if [[ "${{ inputs.python }}" == true ]]; then docker run --rm "$image" python3 --version; fi
+          if [[ "${{ inputs.node }}" == true ]]; then docker run --rm "$image" node --version; fi
+          if [[ "${{ inputs.native }}" == true ]]; then docker run --rm "$image" clang --version; fi
           docker save "$image" | gzip > "$ARCH.tar.gz"
           sha256sum "$ARCH.tar.gz" > "$ARCH.sha256"
       - uses: actions/upload-artifact@v7.0.2
@@ -45,13 +50,16 @@ jobs:
           name: tools-${{ matrix.arch }}
           path: ${{ matrix.arch }}*
   release:
+    permissions:
+      contents: write
     needs: package
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v8.0.2
         with:
           pattern: tools-*
           merge-multiple: true
+      - run: sha256sum --check *.sha256
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
