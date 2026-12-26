@@ -13,24 +13,23 @@ struct ChatComposer: View {
     var body: some View {
         @Bindable var workspace = workspace
 
-        VStack(spacing: 0) {
+        VStack(spacing: 8) {
             TextField("Message", text: $workspace.draft, axis: .vertical)
                 .font(.body)
                 .lineLimit(1...8)
                 .textFieldStyle(.plain)
-                .padding(.horizontal, 4)
-                .padding(.vertical, 5)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 11)
                 .accessibilityLabel("Message")
-
-            Divider()
-                .padding(.top, 8)
+                .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20))
 
             HStack(spacing: 14) {
                 Button("Add attachment", systemImage: "plus") {
                     importing = true
                 }
-                .labelStyle(.titleAndIcon)
+                .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
+                .accessibilityHint("Attach a text, source, JSON, or PDF file")
 
                 if let access = workspace.chat?.agent.access, access != .off {
                     StatusLabel(
@@ -61,14 +60,9 @@ struct ChatComposer: View {
                     .accessibilityHint("Send this message")
                 }
             }
-            .padding(.top, 9)
+            .padding(.horizontal, 2)
         }
-        .padding(13)
-        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 22))
-        .overlay {
-            RoundedRectangle(cornerRadius: 22)
-                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
-        }
+        .padding(.vertical, 8)
         .tactContentWidth(920)
         .fileImporter(isPresented: $importing, allowedContentTypes: [.plainText, .sourceCode, .json, .pdf]) { result in
             do {
