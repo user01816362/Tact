@@ -1,0 +1,59 @@
+name: Linux workspace toolchain
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        type: choice
+        options: ['alpine:latest', 'debian:stable-slim']
+      python:
+        type: boolean
+        default: true
+      node:
+        type: boolean
+        default: false
+      native:
+        description: C and C++ with Clang and LLD
+        type: boolean
+        default: true
+permissions:
+  contents: write
+jobs:
+  package:
+    strategy:
+      matrix:
+        include:
+          - {runner: ubuntu-latest, arch: amd64}
+          - {runner: ubuntu-24.04-arm, arch: arm64}
+    runs-on: ${{ matrix.runner }}
+    env:
+      BASE: ${{ inputs.base }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          image="tact:$GITHUB_RUN_ID-$ARCH"
+          docker build --pull --build-arg BASE="$BASE" --build-arg PYTHON=${{ inputs.python }} \
+            --build-arg NODE=${{ inputs.node }} --build-arg NATIVE=${{ inputs.native }} -t "$image" Tools
+          docker run --rm "$image" cat /packages.txt > "$ARCH-packages.txt"
+          docker save "$image" | gzip > "$ARCH.tar.gz"
+          sha256sum "$ARCH.tar.gz" > "$ARCH.sha256"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: tools-${{ matrix.arch }}
+          path: ${{ matrix.arch }}*
+  release:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: tools-*
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BASE: ${{ inputs.base }}
+        run: gh release create "tools-$GITHUB_RUN_ID" --target "$GITHUB_SHA" --prerelease --notes "$BASE Linux workspace images for Docker" *.gz *.txt *.sha256

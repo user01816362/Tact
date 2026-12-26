@@ -1,0 +1,128 @@
+import SwiftUI
+
+struct Agent: Identifiable, Codable {
+    var id = UUID()
+    var name = "Tact"
+    var instructions = "Answer directly. Distinguish facts from guesses. Never claim to have performed an action you cannot perform."
+}
+
+struct Turn: Identifiable, Codable {
+    var id = UUID()
+    let prompt: String
+    let model: String
+    var date = Date()
+    var reply = ""
+    var status = "Running"
+}
+
+struct Conversation: Identifiable, Codable {
+    var id = UUID()
+    var agent: Agent
+    var turns: [Turn] = []
+    var title: String { turns.first.map { String($0.prompt.prefix(60)) } ?? "New chat" }
+}
+
+struct Archive: Codable {
+    var agents = [Agent()]
+    var chats: [Conversation] = []
+    var provider = Provider()
+}
+
+@MainActor @Observable final class Workspace {
+    var data = Archive()
+    var selected: UUID?
+    var draft = ""
+    var issue: String?
+    var running: UUID?
+    var settings = false
+    var tab = 0
+    private var task: Task<Void, Never>?
+    private var canSave = true
+    private let file = URL.applicationSupportDirectory.appending(path: "Workspace.json")
+
+    init() {
+        guard FileManager.default.fileExists(atPath: file.path) else { return }
+        do {
+            data = try JSONDecoder().decode(Archive.self, from: Data(contentsOf: file))
+            selected = data.chats.first?.id
+            for i in data.chats.indices where data.chats[i].turns.last?.status == "Running" {
+                let j = data.chats[i].turns.count - 1
+                data.chats[i].turns[j].status = "Interrupted"
+            }
+        } catch {
+            canSave = false
+            issue = "History could not be opened. Changes will be temporary to preserve the original."
+        }
+    }
+
+    var chat: Conversation? { data.chats.first { $0.id == selected } }
+
+    func save() {
+        guard canSave else { return }
+        do {
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try JSONEncoder().encode(data).write(to: file, options: [.atomic, .completeFileProtection])
+        } catch { issue = error.localizedDescription }
+    }
+
+    func start(_ agent: Agent) {
+        let chat = Conversation(agent: agent)
+        data.chats.insert(chat, at: 0)
+        selected = chat.id
+        tab = 0
+        draft = ""
+    }
+
+    func send() {
+        let prompt = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !prompt.isEmpty, running == nil else { return }
+        let provider = data.provider
+        guard let key = try? provider.key(), !key.isEmpty else { settings = true; return }
+        if chat == nil { start(data.agents[0]) }
+        guard let index = data.chats.firstIndex(where: { $0.id == selected }) else { return }
+        var current = data.chats.remove(at: index)
+        var messages = [["role": "system", "content": current.agent.instructions]]
+        for turn in current.turns where turn.status == "Completed" {
+            messages.append(["role": "user", "content": turn.prompt])
+            messages.append(["role": "assistant", "content": turn.reply])
+        }
+        messages.append(["role": "user", "content": prompt])
+        let turn = Turn(prompt: prompt, model: provider.model)
+        current.turns.append(turn)
+        data.chats.insert(current, at: 0)
+        draft = ""
+        running = current.id
+        save()
+        let id = current.id
+        let history = messages
+        task = Task {
+            do {
+                try await provider.stream(history) { text in
+                    await self.append(text, to: id)
+                }
+                finish(Task.isCancelled ? "Stopped" : "Completed")
+            } catch {
+                finish(Task.isCancelled ? "Stopped" : "Failed")
+                if !Task.isCancelled { issue = error.localizedDescription }
+            }
+        }
+    }
+
+    private func append(_ text: String, to id: UUID) {
+        guard let i = data.chats.firstIndex(where: { $0.id == id }),
+              let j = data.chats[i].turns.indices.last else { return }
+        data.chats[i].turns[j].reply += text
+    }
+
+    private func finish(_ status: String) {
+        if let i = data.chats.firstIndex(where: { $0.id == running }),
+           let j = data.chats[i].turns.indices.last {
+            data.chats[i].turns[j].status = status
+        }
+        running = nil
+        task = nil
+        save()
+    }
+
+    func stop() { task?.cancel() }
+}

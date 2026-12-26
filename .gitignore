@@ -1,0 +1,9 @@
+.DS_Store
+.build/
+DerivedData/
+*.xcodeproj/
+*.xcarchive/
+*.ipa
+*.ipa.sha256
+Payload/
+.env*
