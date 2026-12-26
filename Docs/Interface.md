@@ -109,7 +109,7 @@ Profile selection is available from each primary tab. Settings opens separate sc
 | Concern | Source |
 |---|---|
 | Shared width and profile controls | [`TactComponents.swift`](../App/Design/TactComponents.swift) |
-| Tab and presentation structure | [`TactApp.swift`](../App/TactApp.swift) |
+| Tab and presentation structure | [`WorkspaceView.swift`](../App/WorkspaceView.swift) |
 | Chat transcript and history | [`ChatView.swift`](../App/Features/Chat/ChatView.swift) |
 | Chat entry and attachments | [`ChatComposer.swift`](../App/Features/Chat/ChatComposer.swift) |
 | Markdown, code and chart replies | [`ReplyView.swift`](../App/Features/Rendering/ReplyView.swift) |
@@ -119,6 +119,8 @@ Profile selection is available from each primary tab. Settings opens separate sc
 | Verified OCI image download | [`OCIImageArchive.swift`](../App/Core/Systems/OCIImageArchive.swift) |
 
 ## 5. Verification
+
+Run [Interface review](../.github/workflows/interface.yml) in GitHub Actions and select iPhone or iPad. It captures all five tabs, New chat and Settings in both appearances. The simulator uses [sample conversations](../Scripts/Interface/PreviewApp.swift) with the app’s real views. Only this job replaces the entry point in its disposable checkout. Sample credentials and external services are unnecessary. The workflow keeps the PNGs for seven days. Optional log previews are reduced JPEGs encoded as Base64.
 
 Run [`Scripts/check.sh`](../Scripts/check.sh) for Swift parser, workflow YAML and whitespace checks. GitHub Actions type-checks and archives the app. Device rendering requires a separate review, and a parser pass does not verify visual spacing, Dynamic Type, VoiceOver order or runtime presentation behavior. Review those states on iPhone and iPad before release.
 
