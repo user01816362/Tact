@@ -56,7 +56,8 @@ else:
     if env["STUDIO"] == "true":
         names["Tact+Studio.ipa"] = "Tact+Studio.ipa"
     title = "Tact Compiler"
-    detail = f"{swift} · Swift, Clang and LLD for ARM64 iOS 27."
+    origin = "Reused published framework" if env["REUSE_COMPILER"] == "true" else "Built from source"
+    detail = f"{swift} · Swift, Clang and LLD for ARM64 iOS 27. {origin}."
 
 notes = (f"{detail}\n\nBuild [{identity}](https://github.com/{repo}/actions/runs/{run}/attempts/{attempt})"
          f" · [Commit {sha[:8]}](https://github.com/{repo}/commit/{sha})")
@@ -74,6 +75,9 @@ for source, name in names.items():
     files[name] = digest
     files[check.name] = hashlib.sha256(check.read_bytes()).hexdigest()
 
+if channel == "compiler":
+    notes += f"\n\nFramework SHA-256 {files['LCToolchain.framework.zip']}"
+
 tags = json.loads(gh("release", "list", "--limit", "1000", "--json", "tagName"))
 if channel not in {item["tagName"] for item in tags}:
     gh("release", "create", channel, "--target", sha, "--prerelease", "--latest=false",
@@ -88,6 +92,10 @@ old_sha = api(f"git/ref/tags/{channel}")["object"]["sha"]
 if old_sha != sha and api(f"compare/{old_sha}...{sha}")["status"] != "ahead":
     raise RuntimeError("Refusing to move the channel backwards")
 previous = assets()
+if channel == "compiler" and env["REUSE_COMPILER"] == "true":
+    framework = "LCToolchain.framework.zip"
+    if previous[framework]["digest"] != "sha256:" + files[framework]:
+        raise RuntimeError("Compiler changed during packaging. Run again with the current release.")
 pending = f"pending-{identity}-"
 backup = f"previous-{identity}-"
 saved, promoted = {}, {}

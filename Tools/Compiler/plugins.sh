@@ -15,34 +15,6 @@ VARIANT_SYM='_$ss042_stdlib_isOSVersionAtLeastOrVariantVersiondE0yBi1_Bw_BwBwBwB
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
-# Write Appwright's MacroOSCompat.c verbatim
-cat <<'EOF' > "$TOOLCHAIN_WORK/MacroOSCompat.c"
-// libMacroOSCompat.dylib: re-exports the OS libswiftCore (linked with
-// -reexport_library) and adds the one libswiftCore entry point that Xcode's
-// zippered macOS host swift-syntax dylibs import but iOS's libswiftCore lacks.
-#include <stdbool.h>
-#include <stdint.h>
-
-#define SWIFTCALL __attribute__((swiftcall))
-#define EXPORT __attribute__((visibility("default")))
-
-extern SWIFTCALL bool stdlib_isOSVersionAtLeast(intptr_t major, intptr_t minor, intptr_t patch)
-    __asm("_$ss26_stdlib_isOSVersionAtLeastyBi1_Bw_BwBwtF");
-
-EXPORT SWIFTCALL bool stdlib_isOSVersionAtLeastOrVariantVersionAtLeast(
-    intptr_t major, intptr_t minor, intptr_t patch,
-    intptr_t variantMajor, intptr_t variantMinor, intptr_t variantPatch)
-    __asm("_$ss042_stdlib_isOSVersionAtLeastOrVariantVersiondE0yBi1_Bw_BwBwBwBwBwtF");
-
-bool stdlib_isOSVersionAtLeastOrVariantVersionAtLeast(
-    intptr_t major, intptr_t minor, intptr_t patch,
-    intptr_t variantMajor, intptr_t variantMinor, intptr_t variantPatch) {
-  if (major == 9999) return true;
-  if (variantMajor == 0) return stdlib_isOSVersionAtLeast(major, minor, patch);
-  return stdlib_isOSVersionAtLeast(variantMajor, variantMinor, variantPatch);
-}
-EOF
-
 # 1. Copy every platform plugin, testing plugins, libAppIntentSchemas,
 #    libSwiftInProcPluginServer, and resolve full @rpath swift-syntax closure.
 shopt -s nullglob
@@ -78,7 +50,7 @@ chmod u+w "$OUT"/*.dylib
 xcrun clang -target "$TRIPLE" -isysroot "$SDK" -dynamiclib -O2 \
   -install_name @rpath/libMacroOSCompat.dylib \
   -Wl,-reexport_library,"$SDK/usr/lib/swift/libswiftCore.tbd" \
-  -o "$OUT/libMacroOSCompat.dylib" "$TOOLCHAIN_WORK/MacroOSCompat.c"
+  -o "$OUT/libMacroOSCompat.dylib" Tools/Compiler/Bridge/MacroOSCompat.c
 
 # 3. Thin to arm64, rewrite load paths, and retag build version to iOS
 for f in "$OUT"/*.dylib; do

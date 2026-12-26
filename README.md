@@ -38,6 +38,7 @@ Tact sends the current agent instructions and completed conversation turns to th
 | Start a group, reply to a particular bot or understand a tool request | [Conversations and agents](Docs/Conversations.md) |
 | Switch accounts, clear cache or remove saved data | [Profiles and storage](Docs/Storage.md) |
 | Add a system image catalog or verify a download | [System images](Docs/Images.md) |
+| Edit Swift files and test Studio | [Swift files and Tact Studio](Docs/Compiler.md) |
 | Follow a task through the app | [Architecture](Docs/Architecture.md) |
 | Understand navigation, chat layout and iOS 27 UI choices | [Interface design](Docs/Interface.md) |
 | Review the target UX, runtime boundary and 1.0 implementation gates | [Product plan](Docs/ProductPlan.md) |

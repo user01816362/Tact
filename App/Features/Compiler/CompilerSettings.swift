@@ -1,0 +1,66 @@
+import SwiftUI
+
+struct CompilerSettings: View {
+    private let installation = StudioInstallation.current
+    @State private var testing = false
+    @State private var result: String?
+
+    var body: some View {
+        Form {
+            Section("On this device") {
+                if installation.executable == nil {
+                    LabeledContent("Swift compiler", value: "Not bundled")
+                } else {
+                    LabeledContent("Compiler", value: installation.isComplete ? "Bundled" : "Incomplete")
+                    if let version = installation.swift {
+                        LabeledContent("Swift", value: version.replacingOccurrences(of: "swift-", with: "")
+                            .replacingOccurrences(of: "-RELEASE", with: ""))
+                    }
+                    if let sdk = installation.sdk {
+                        LabeledContent("Built with", value: "iOS \(sdk) SDK")
+                    }
+                }
+            }
+
+            if !installation.missing.isEmpty {
+                Section("Missing components") {
+                    ForEach(installation.missing, id: \.self) { name in
+                        Text(name).font(.callout.monospaced()).textSelection(.enabled)
+                    }
+                }
+            }
+            if installation.isComplete {
+                Section {
+                    Button("Test compiler") { test() }.disabled(testing)
+                    if testing {
+                        ProgressView("Checking Swift syntax")
+                    } else if let result {
+                        Text(result)
+                    }
+                } footer: {
+                    Text("Checks one valid and one invalid Swift sample. Source stays on this device.")
+                }
+            }
+            Section {
+                Link(destination: StudioInstallation.release) {
+                    Label("Studio and compiler downloads", systemImage: "arrow.up.right.square")
+                }
+            } footer: {
+                Text("Open or create a Swift file in Library. Studio adds syntax checks for files up to 64 KiB. It doesn’t type-check, build or run apps.")
+            }
+        }
+        .navigationTitle("Developer tools")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func test() {
+        testing = true
+        Task {
+            defer { testing = false }
+            do {
+                try await SwiftParser.shared.test()
+                result = "Both syntax checks passed."
+            } catch { result = error.localizedDescription }
+        }
+    }
+}

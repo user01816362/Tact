@@ -4,14 +4,16 @@ set -euo pipefail
 FW_DIR="$TOOLCHAIN_WORK/stage/${FRAMEWORK_NAME}.framework"
 XC_OUT="$TOOLCHAIN_WORK/stage/${FRAMEWORK_NAME}.xcframework"
 rm -rf "$XC_OUT"
-
-# 1. Direct LCToolchain.framework.zip (for in-app download & auto-sign via LCToolchainManager)
-ditto -c -k --sequesterRsrc --keepParent "$FW_DIR" "${FRAMEWORK_NAME}-${SWIFT_TAG}.framework.zip"
+# Keep the original bytes and digest when refreshing just the Studio app.
+if [[ "$REUSE_COMPILER" == true ]]; then
+  cp "$TOOLCHAIN_WORK/$FRAMEWORK_NAME.framework.zip" "$FRAMEWORK_NAME-$SWIFT_TAG.framework.zip"
+else
+  ditto -c -k --sequesterRsrc --keepParent "$FW_DIR" "${FRAMEWORK_NAME}-${SWIFT_TAG}.framework.zip"
+fi
 shasum -a 256 "${FRAMEWORK_NAME}-${SWIFT_TAG}.framework.zip" > "${FRAMEWORK_NAME}-${SWIFT_TAG}.framework.zip.sha256"
 cat "${FRAMEWORK_NAME}-${SWIFT_TAG}.framework.zip.sha256"
 
 if [[ "$INCLUDE_XCFRAMEWORK" != true ]]; then exit 0; fi
-# 2. LCToolchain.xcframework.zip (for Xcode / SwiftPM / local integration)
 xcodebuild -create-xcframework \
   -framework "$FW_DIR" \
   -output "$XC_OUT"

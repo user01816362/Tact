@@ -50,7 +50,8 @@ There is no static operating-system distribution list. Source names, description
 | Activity | Local run details, task IDs, filters, local notifications and widget snapshots | Verified host identity, reconnect and durable events |
 | Accounts | Local profiles, HTTPS endpoints, key storage and model discovery | Supported provider sign-in flows |
 | Storage | Per-agent usage, preview, export, cache cleanup and history deletion | External folders, quotas and recovery |
-| Systems | Live repository search, tags, file URLs, catalogs and OCI archive export | Compatible execution runtime and compiler integration |
+| Systems | Live repository search, tags, file URLs, catalogs and OCI archive export | Compatible execution runtime |
+| Developer tools | Swift file editor and Studio syntax checks | Device validation, source diagnostics, project build and export |
 
 ## Navigation and user flow
 

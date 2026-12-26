@@ -1,7 +1,7 @@
 ---
 title: "Release operations"
 date: 2026-12-26
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 version: 1.0.0
 status: development
 audience: [engineering]
@@ -51,7 +51,7 @@ Choose **Tact iOS compiler** in Actions. Select the Studio, XCFramework and publ
 
 The [compiler scripts](../Tools/Compiler/) adapt [LiveContainer’s build pipeline](https://github.com/user01816362/LiveContainer/blob/cf50daa901db6fa91392420026a00f33e65c31cb/.github/workflows/build-toolchain.yml) under the [included license](../Tools/Compiler/LICENSE). Inspect the release tag and source patch logs if an upstream change breaks the build. The earlier Docker assets are unrelated to this compiler.
 
-The Studio package still needs an app-side compiler interface. Running Python also requires an embedded interpreter, standard library and compatible packaged extension modules.[^python]
+For an app-only refresh, choose **Reuse the published framework**. Follow the [Studio guide](Compiler.md) for validation and device checks. Running Python also requires an embedded interpreter, standard library and compatible packaged extension modules.[^python]
 
 ## References
 

@@ -3,16 +3,23 @@ set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true ]] || exit 1
 
 # Discover a matching installed phone or tablet without downloading a simulator runtime.
-device_id=$(xcrun simctl list devices available -j | python3 -c '
+device_id=$(xcrun simctl list -j | python3 -c '
 import json, os, sys
-devices = json.load(sys.stdin)["devices"]
+catalog = json.load(sys.stdin)
 family = os.environ["DEVICE_FAMILY"]
-options = [(tuple(map(int, runtime.split("iOS-")[-1].split("-"))), item["name"], item["udid"])
-           for runtime, entries in devices.items() if ".iOS-27-" in runtime
-           for item in entries if item["name"].startswith(family)]
+options = []
+for runtime in catalog["runtimes"]:
+    if not runtime["identifier"].startswith("com.apple.CoreSimulator.SimRuntime.iOS-27-"):
+        continue
+    version = tuple(int(part) for part in runtime["version"].split(".") if part.isdigit())
+    for item in catalog["devices"].get(runtime["identifier"], []):
+        if item.get("isAvailable") and item["name"].startswith(family):
+            options.append((version, item["name"], item["udid"]))
 if not options:
     sys.exit(f"No {family} simulator installed for iOS 27")
-print(max(options)[2])
+version, name, udid = max(options)
+print(f"Using {name} on {version}", file=sys.stderr)
+print(udid)
 ')
 xcrun simctl bootstatus "$device_id" -b
 trap 'xcrun simctl shutdown "$device_id"' EXIT

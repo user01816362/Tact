@@ -31,7 +31,7 @@ audience: [engineering]
 
 - Deliver the implementation gates in the [product plan](Docs/ProductPlan.md): runtime pairing and durable events, scoped host-enforced tools, persisted bot deployments, provider sign-in, live voice, App Intents, workspace access, storage controls, and a compatible OS runtime.
 - Add bounded read-only IPA inspection and typed host jobs for heavy firmware/repository analysis. Do not promise arbitrary IPA installation in the general app.
-- Connect the compiler to an editor, diagnostics and project export. Verify a sample project on hardware. Treat additional language runtimes as separate packages.
+- Verify the Studio editor and parser on a signed device. Add line diagnostics, project builds and export. Verify a sample project on hardware. Treat additional language runtimes as separate packages.
 
 The current app is a native control surface with local chat, agent/group features, a foreground connector, and a dynamic registry image downloader. It is not yet the durable remote agent and OS workspace described in the product goal.
 

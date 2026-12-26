@@ -13,26 +13,28 @@ struct AgentTools: Sendable {
     var root: URL { base.appending(path: "Agents/\(id.uuidString)") }
 
     static var definitions: [[String: Any]] {
-        let specs: [(String, String, [String])] = [
-        ("delegate", "Ask up to three independent assistants at once. Separate self-contained assignments with a line containing --- . Once per turn. They have no tools.", ["tasks"]),
-        ("list_files", "List files in this agent's workspace", []),
-        ("read_file", "Read a UTF-8 workspace file", ["name"]),
-        ("write_file", "Create or replace a UTF-8 workspace file", ["name", "text"]),
-        ("remember", "Replace the persistent memory for this agent", ["text"]),
-        ("recall", "Read the persistent memory for this agent", [])
+        var specs: [(String, String, [String])] = [
+            ("delegate", "Ask up to three independent assistants at once. Separate self-contained assignments with a line containing --- . Once per turn. They have no tools.", ["tasks"]),
+            ("list_files", "List files in this agent's workspace", []),
+            ("read_file", "Read a UTF-8 workspace file", ["name"]),
+            ("write_file", "Create or replace a UTF-8 workspace file", ["name", "text"]),
+            ("remember", "Replace the persistent memory for this agent", ["text"]),
+            ("recall", "Read the persistent memory for this agent", [])
         ]
+        if StudioInstallation.current.isComplete {
+            specs.append(("check_swift_syntax", "Parse a Swift file in this workspace without running it.", ["name"]))
+        }
         return specs.map { name, description, fields in
             let properties = Dictionary(uniqueKeysWithValues: fields.map { ($0, ["type": "string"]) })
             let function: [String: Any] = [
-            "name": name, "description": description,
-            "parameters": ["type": "object", "properties": properties, "required": fields, "additionalProperties": false]
+                "name": name, "description": description,
+                "parameters": ["type": "object", "properties": properties, "required": fields, "additionalProperties": false]
             ]
             return ["type": "function", "function": function]
         }
-
     }
 
-    func execute(_ operation: String, args: [String: String]) throws -> String {
+    func execute(_ operation: String, args: [String: String]) async throws -> String {
         let manager = FileManager.default
         try manager.createDirectory(at: root, withIntermediateDirectories: true)
         if operation == "list_files" {
@@ -44,6 +46,14 @@ struct AgentTools: Sendable {
         }
         let file = root.appending(path: name)
         switch operation {
+        case "check_swift_syntax" where StudioInstallation.current.isComplete:
+            do {
+                let source = try SwiftSource.read(file)
+                let valid = try await SwiftParser.shared.check(source)
+                return valid ? "Swift syntax passed. Types were not checked." : "Swift could not parse this file."
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch { return error.localizedDescription }
         case "read_file", "recall":
             guard manager.fileExists(atPath: file.path) else { return "File does not exist." }
             return try String(contentsOf: file, encoding: .utf8)

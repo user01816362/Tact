@@ -2,6 +2,10 @@ name: Tact iOS compiler
 on:
   workflow_dispatch:
     inputs:
+      reuse:
+        description: Reuse the published framework if it matches the latest Swift release
+        type: boolean
+        default: false
       studio:
         description: Include Tact+Studio.ipa
         type: boolean
@@ -21,7 +25,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 360
     env:
-      BUILD_MODE: from_source
+      REUSE_COMPILER: ${{ inputs.reuse }}
       IOS_MIN_VERSION: '27.0'
       FRAMEWORK_NAME: LCToolchain
       CMAKE_POLICY_VERSION_MINIMUM: '3.5'
@@ -39,14 +43,28 @@ jobs:
           [[ "$tag" =~ ^swift-[0-9]+(\.[0-9]+)+-RELEASE$ ]]
           echo "SWIFT_TAG=$tag" >> "$GITHUB_ENV"
           echo "swift=$tag" >> "$GITHUB_OUTPUT"
+      - run: bash Scripts/check.sh
+      - run: python3 Tools/Compiler/test_reuse.py
       - run: bash Tools/Compiler/prepare.sh
-      - run: bash Tools/Compiler/sources.sh
-      - run: bash Tools/Compiler/patch.sh
-      - run: bash Tools/Compiler/bootstrap.sh
-      - run: bash Tools/Compiler/cross-compile.sh
-      - run: bash Tools/Compiler/link.sh
-      - run: bash Tools/Compiler/plugins.sh
-      - run: bash Tools/Compiler/resources.sh
+      - name: Restore published compiler
+        if: inputs.reuse
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 Tools/Compiler/reuse.py
+      - if: ${{ !inputs.reuse }}
+        run: bash Tools/Compiler/sources.sh
+      - if: ${{ !inputs.reuse }}
+        run: bash Tools/Compiler/patch.sh
+      - if: ${{ !inputs.reuse }}
+        run: bash Tools/Compiler/bootstrap.sh
+      - if: ${{ !inputs.reuse }}
+        run: bash Tools/Compiler/cross-compile.sh
+      - if: ${{ !inputs.reuse }}
+        run: bash Tools/Compiler/link.sh
+      - if: ${{ !inputs.reuse }}
+        run: bash Tools/Compiler/plugins.sh
+      - if: ${{ !inputs.reuse }}
+        run: bash Tools/Compiler/resources.sh
       - run: bash Tools/Compiler/verify.sh
       - run: bash Tools/Compiler/package.sh
         env:
@@ -85,6 +103,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           SWIFT_TAG: ${{ needs.compiler.outputs.swift }}
+          REUSE_COMPILER: ${{ inputs.reuse }}
           STUDIO: ${{ inputs.studio }}
           XCFRAMEWORK: ${{ inputs.xcframework }}
         run: python3 Scripts/publish.py compiler

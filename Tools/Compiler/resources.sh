@@ -13,14 +13,11 @@ fi
 [ -n "$HEADERS" ] || { echo "Missing clang builtin headers in LLVM build or Xcode toolchain" >&2; exit 1; }
 MAJOR=$(basename "$(dirname "$HEADERS")")
 
-RT_IOS="$TOOLCHAIN_WORK/prebuilt/libclang_rt.ios.a"
-if [ ! -f "$RT_IOS" ]; then
-  RT_IOS="$TC/lib/clang/$MAJOR/lib/darwin/libclang_rt.ios.a"
-fi
+RT_IOS="$TC/lib/clang/$MAJOR/lib/darwin/libclang_rt.ios.a"
 if [ ! -f "$RT_IOS" ]; then
   RT_IOS=$(ls "$TC"/lib/clang/*/lib/darwin/libclang_rt.ios.a 2>/dev/null | head -1 || true)
 fi
-[ -f "$RT_IOS" ] || { echo "Missing libclang_rt.ios.a in prebuilt archive or $TC/lib/clang/*/lib/darwin" >&2; exit 1; }
+[ -f "$RT_IOS" ] || { echo "Missing libclang_rt.ios.a in $TC/lib/clang/*/lib/darwin" >&2; exit 1; }
 
 rm -rf "$RES_DIR"
 mkdir -p "$RES_DIR/clang"

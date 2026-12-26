@@ -32,6 +32,11 @@ struct ProfileSettings: View {
                     Label("Operating systems", systemImage: "externaldrive")
                 }
                 NavigationLink {
+                    CompilerSettings()
+                } label: {
+                    Label("Developer tools", systemImage: "hammer")
+                }
+                NavigationLink {
                     NotificationSettings()
                 } label: {
                     Label("Notifications", systemImage: "bell")

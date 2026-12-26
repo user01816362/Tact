@@ -5,6 +5,7 @@ struct LibraryView: View {
     @Environment(Workspace.self) private var workspace
     @State private var importing = false
 
+    @State private var creating = false
     @State private var page: URL?
 
     var body: some View {
@@ -18,11 +19,17 @@ struct LibraryView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { ProfileSwitcherButton() }
                 ToolbarItem(placement: .topBarPinnedTrailing) {
-                    Button("Import file", systemImage: "plus") { importing = true }
+                    Menu("Add file", systemImage: "plus") {
+                        Button("Import file", systemImage: "square.and.arrow.down") { importing = true }
+                        Button("New Swift file", systemImage: "swift") { creating = true }
+                    }
                 }
             }
             .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
             .refreshable { workspace.filesRevision += 1 }
+            .sheet(isPresented: $creating) {
+                SwiftEditor(directory: workspace.documents)
+            }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
                 do {
                     let url = try result.get()

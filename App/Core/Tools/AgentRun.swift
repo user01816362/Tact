@@ -74,7 +74,7 @@ extension Workspace {
                         result = "One delegation per turn, with one to three assignments."
                     }
                 } else {
-                    result = try tools.execute(name, args: args)
+                    result = try await tools.execute(name, args: args)
                     if name == "remember" || name == "write_file" { filesRevision += 1 }
                 }
                 if let i = data.chats.firstIndex(where: { $0.id == conversation }),

@@ -7,6 +7,11 @@ struct WorkspaceFiles: View {
     let isAgent: Bool
     @State private var files: [URL] = []
     @State private var preview: URL?
+    private struct Source: Identifiable {
+        let id: URL
+        let text: String
+    }
+    @State private var editing: Source?
     @State private var errorText = ""
 
     var body: some View {
@@ -16,12 +21,22 @@ struct WorkspaceFiles: View {
                     .font(.footnote)
                     .foregroundStyle(.red)
             } else if files.isEmpty {
-                Text(isAgent ? "No files or saved memory" : "Use + to import a file.")
+                Text(isAgent ? "No files or saved memory" : "Use + to create or import a file.")
                     .foregroundStyle(.secondary)
             }
             ForEach(files, id: \.self) { file in
                 FileRow(file: file, isMemory: isAgent && file.lastPathComponent == "memory.md") {
-                    preview = file
+                    if file.pathExtension.lowercased() == "swift" {
+                        do {
+                            editing = Source(id: file, text: try SwiftSource.read(file))
+                            errorText = ""
+                        } catch {
+                            errorText = error.localizedDescription
+                            preview = file
+                        }
+                    } else {
+                        preview = file
+                    }
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button("Delete", systemImage: "trash", role: .destructive) {
@@ -34,6 +49,9 @@ struct WorkspaceFiles: View {
             }
         } header: {
             Text(isAgent ? "Files and memory" : "On this device")
+        }
+        .sheet(item: $editing) { source in
+            SwiftEditor(directory: directory, name: source.id.lastPathComponent, original: source.text)
         }
         .quickLookPreview($preview)
         .task(id: workspace.filesRevision) {
