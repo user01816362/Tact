@@ -20,7 +20,7 @@ struct ProfileSwitcherButton: View {
                 }
             }
             Button("Profile and storage settings", systemImage: "gearshape") {
-                workspace.settings = true
+                workspace.presentation = .profileSettings
             }
         } label: {
             Image(systemName: "person.crop.circle")

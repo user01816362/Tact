@@ -26,14 +26,25 @@ struct TactApp: App {
                 }
             }
             .tabViewStyle(.sidebarAdaptable)
-            .sheet(isPresented: $workspace.settings) {
-                ProviderSettings(provider: workspace.data.provider)
-            }
-            .sheet(item: $workspace.review, onDismiss: {
-                if workspace.review == nil { workspace.decide(false) }
-            }) { review in
-                ToolApprovalView(review: review) { allowed in
-                    workspace.decide(allowed)
+            .sheet(item: $workspace.presentation, onDismiss: {
+                if workspace.review != nil { workspace.decide(false) }
+            }) { presentation in
+                switch presentation {
+                case .providerSettings:
+                    ProviderSettings(provider: workspace.data.provider)
+                case .profileSettings:
+                    NavigationStack {
+                        ProfileSettings()
+                            .toolbar {
+                                ToolbarItem(placement: .confirmationAction) {
+                                    Button("Done") { workspace.presentation = nil }
+                                }
+                            }
+                    }
+                case .toolReview(let review):
+                    ToolApprovalView(review: review) { allowed in
+                        workspace.decide(allowed)
+                    }
                 }
             }
             .alert("Tact", isPresented: Binding(

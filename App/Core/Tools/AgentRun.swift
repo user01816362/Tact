@@ -51,7 +51,9 @@ extension Workspace {
                     allowed = await withCheckedContinuation { continuation in
                         notify("Approval needed")
                         decision = continuation
-                        review = ToolReview(operation: name, arguments: input)
+                        let request = ToolReview(operation: name, arguments: input)
+                        review = request
+                        presentation = .toolReview(request)
                     }
                 }
                 try Task.checkCancellation()
@@ -86,6 +88,7 @@ extension Workspace {
 
     func decide(_ allow: Bool) {
         review = nil
+        presentation = nil
         let pending = decision
         decision = nil
         pending?.resume(returning: allow)

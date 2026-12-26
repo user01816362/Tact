@@ -12,7 +12,6 @@ struct ProviderSettings: View {
     var body: some View {
         NavigationStack {
             Form {
-                ProviderProfileSection()
                 ProviderFieldsSection(provider: $provider, token: $token)
                 ModelCatalogSection(
                     provider: $provider,
@@ -68,24 +67,6 @@ struct ProviderSettings: View {
             } catch {
                 errorText = "Couldn’t list models. Enter the model ID manually."
             }
-        }
-    }
-}
-
-private struct ProviderProfileSection: View {
-    @Environment(Profiles.self) private var profiles
-
-    var body: some View {
-        Section {
-            NavigationLink {
-                ProfileSettings()
-            } label: {
-                Label(profiles.name, systemImage: "person.crop.circle")
-            }
-        } header: {
-            Text("Profile")
-        } footer: {
-            Text("Provider credentials and conversation history are saved for this profile.")
         }
     }
 }

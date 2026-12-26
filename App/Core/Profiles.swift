@@ -39,7 +39,7 @@ import WebKit
 
     func select(_ id: UUID) {
         guard let session = sessions[id] else { return }
-        active.settings = false
+        active.presentation = nil
         current = id
         session.lastResult = nil
         UserDefaults.standard.set(id.uuidString, forKey: "activeProfile")

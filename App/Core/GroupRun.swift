@@ -26,7 +26,10 @@ extension Workspace {
         guard running == nil, let index = data.rooms?.firstIndex(where: { $0.id == roomID }),
               let room = data.rooms?[index] else { return }
         let provider = data.provider
-        guard let key = try? provider.key(), !key.isEmpty else { settings = true; return }
+        guard let key = try? provider.key(), !key.isEmpty else {
+            presentation = .providerSettings
+            return
+        }
         let members = room.members.compactMap { id in data.agents.first { $0.id == id } }
         let speakers = members.filter { target == nil || target == $0.id }
         guard !speakers.isEmpty else { return }

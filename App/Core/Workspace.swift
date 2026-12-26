@@ -35,6 +35,20 @@ struct Archive: Codable {
     var sources: [ImageSource]?
 }
 
+enum WorkspacePresentation: Identifiable {
+    case providerSettings
+    case profileSettings
+    case toolReview(ToolReview)
+
+    var id: String {
+        switch self {
+        case .providerSettings: return "provider-settings"
+        case .profileSettings: return "profile-settings"
+        case .toolReview(let review): return "tool-review-\(review.id.uuidString)"
+        }
+    }
+}
+
 @MainActor @Observable final class Workspace {
     var data = Archive()
     var selected: UUID?
@@ -43,7 +57,7 @@ struct Archive: Codable {
     var running: UUID?
     var review: ToolReview?
     var decision: CheckedContinuation<Bool, Never>?
-    var settings = false
+    var presentation: WorkspacePresentation?
     var tab = 0
     var task: Task<Void, Never>?
     private var canSave = true
@@ -120,7 +134,10 @@ struct Archive: Codable {
         let prompt = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !prompt.isEmpty, running == nil else { return }
         let provider = data.provider
-        guard let key = try? provider.key(), !key.isEmpty else { settings = true; return }
+        guard let key = try? provider.key(), !key.isEmpty else {
+            presentation = .providerSettings
+            return
+        }
         if chat == nil { start(data.agents[0]) }
         guard let index = data.chats.firstIndex(where: { $0.id == selected }) else { return }
         var current = data.chats.remove(at: index)

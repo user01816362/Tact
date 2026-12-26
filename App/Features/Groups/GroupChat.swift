@@ -63,7 +63,7 @@ struct GroupChat: View {
             .toolbar {
                 ToolbarOverflowMenu {
                     Button("Provider and model", systemImage: "cpu") {
-                        workspace.settings = true
+                        workspace.presentation = .providerSettings
                     }
                 }
             }
