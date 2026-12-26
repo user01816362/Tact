@@ -60,7 +60,7 @@ struct BotsView: View {
                     }
                 }
             }
-            .toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)
+            .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
         }
     }
 }

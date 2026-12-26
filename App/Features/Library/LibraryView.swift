@@ -33,7 +33,7 @@ struct LibraryView: View {
                     }
                 }
             }
-            .toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)
+            .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
             .quickLookPreview($preview)
             .onAppear(perform: reload)
             .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in

@@ -64,7 +64,7 @@ struct SystemImageSettingsView: View {
                 Text("Tags are fetched from this registry. Tact confirms the selected image’s Linux ARM64 manifest before download.")
             }
 
-            Section("Image") {
+            Section {
                 if downloadTask != nil {
                     HStack {
                         ProgressView(status.isEmpty ? "Preparing image" : status)
@@ -95,13 +95,15 @@ struct SystemImageSettingsView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+            } header: {
+                Text("Image")
             } footer: {
                 Text("The archive is stored in this profile’s Library. It needs a compatible Linux runtime on a separate host to run.")
             }
         }
         .navigationTitle(source.name)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)
+        .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
         .task { await loadVersions() }
         .refreshable { await loadVersions() }
         .onDisappear { downloadTask?.cancel() }

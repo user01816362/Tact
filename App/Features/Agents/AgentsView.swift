@@ -43,7 +43,7 @@ struct AgentsView: View {
                     }
                 }
             }
-            .toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)
+            .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
             .sheet(item: $editor) { agent in
                 AgentEditor(agent: agent)
             }

@@ -91,7 +91,7 @@ struct AgentWorkspace: View {
                 Button("Refresh files", systemImage: "arrow.clockwise") { load() }
             }
         }
-        .toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)
+        .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
         .onAppear(perform: load)
         .refreshable { load() }
     }

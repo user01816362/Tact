@@ -81,7 +81,7 @@ struct SystemsView: View {
         .searchable(text: $search, prompt: "Search operating systems")
         .navigationTitle("Operating systems")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)
+        .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
         .task(id: search) {
             let id = UUID()
             searchID = id
