@@ -1,0 +1,162 @@
+import SwiftUI
+
+struct SystemImageSettingsView: View {
+    @Environment(Workspace.self) private var workspace
+    let source: RegistryImageSource
+
+    @State private var versions: [RegistryVersion] = []
+    @State private var selectedVersion = ""
+    @State private var versionSearch = ""
+    @State private var loading = false
+    @State private var failure = ""
+    @State private var status = ""
+    @State private var downloadedFile: URL?
+    @State private var downloadTask: Task<Void, Never>?
+    @State private var requestID = UUID()
+
+    var body: some View {
+        List {
+            Section("Source") {
+                LabeledContent("Registry", value: source.reference)
+                if !source.detail.isEmpty {
+                    Text(source.detail)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Section {
+                HStack(spacing: 10) {
+                    TextField("Find a version", text: $versionSearch)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .onSubmit { Task { await loadVersions() } }
+                    Button("Search versions", systemImage: "magnifyingglass") {
+                        Task { await loadVersions() }
+                    }
+                    .labelStyle(.iconOnly)
+                    .disabled(loading)
+                }
+
+                if loading {
+                    ProgressView("Loading registry tags")
+                } else if versions.isEmpty {
+                    ContentUnavailableView(
+                        failure.isEmpty ? "No versions loaded" : "Versions unavailable",
+                        systemImage: "shippingbox",
+                        description: Text(failure.isEmpty ? "Refresh to fetch image tags." : failure)
+                    )
+                    .listRowBackground(Color.clear)
+                } else {
+                    Picker("Version", selection: $selectedVersion) {
+                        ForEach(versions) { version in
+                            Text(version.subtitle.isEmpty ? version.name : "\(version.name) · \(version.subtitle)")
+                                .tag(version.name)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .disabled(downloadTask != nil)
+                    LabeledContent("Platform", value: "Linux · ARM64")
+                }
+            } header: {
+                Text("Available versions")
+            } footer: {
+                Text("Tags are fetched from this registry. Tact confirms the selected image’s Linux ARM64 manifest before download.")
+            }
+
+            Section("Image") {
+                if downloadTask != nil {
+                    HStack {
+                        ProgressView(status.isEmpty ? "Preparing image" : status)
+                        Spacer()
+                        Button("Cancel", role: .cancel) {
+                            downloadTask?.cancel()
+                            status = "Canceling download"
+                        }
+                    }
+                } else if let downloadedFile {
+                    LabeledContent("Saved", value: downloadedFile.lastPathComponent)
+                    ShareLink(item: downloadedFile) {
+                        Label("Export OCI archive", systemImage: "square.and.arrow.up")
+                    }
+                } else {
+                    Button("Download OCI archive", systemImage: "arrow.down.circle") {
+                        startDownload()
+                    }
+                    .disabled(selectedVersion.isEmpty || loading)
+                }
+                if !failure.isEmpty, !versions.isEmpty {
+                    Label(failure, systemImage: "exclamationmark.circle")
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                }
+                if !status.isEmpty, downloadTask == nil, downloadedFile == nil {
+                    Label(status, systemImage: "xmark.circle")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            } footer: {
+                Text("The archive is stored in this profile’s Library. It needs a compatible Linux runtime on a separate host to run.")
+            }
+        }
+        .navigationTitle(source.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)
+        .task { await loadVersions() }
+        .refreshable { await loadVersions() }
+        .onDisappear { downloadTask?.cancel() }
+    }
+
+    private func loadVersions() async {
+        guard !loading else { return }
+        let id = UUID()
+        requestID = id
+        loading = true
+        failure = ""
+        defer {
+            if requestID == id { loading = false }
+        }
+        do {
+            let found = try await RegistryVersionCatalog.fetch(for: source, search: versionSearch)
+            guard requestID == id else { return }
+            versions = found
+            if !found.contains(where: { $0.name == selectedVersion }) {
+                selectedVersion = found.first?.name ?? ""
+            }
+            if found.isEmpty { failure = "No matching tags were returned from this registry." }
+        } catch {
+            guard requestID == id else { return }
+            versions = []
+            selectedVersion = ""
+            failure = error.localizedDescription
+        }
+    }
+
+    private func startDownload() {
+        guard !selectedVersion.isEmpty, downloadTask == nil else { return }
+        let version = selectedVersion
+        downloadedFile = nil
+        failure = ""
+        status = "Preparing image"
+        downloadTask = Task {
+            defer { downloadTask = nil }
+            do {
+                let result = try await OCIImageArchiveDownloader.shared.download(
+                    distribution: source,
+                    version: version,
+                    to: workspace.documents,
+                    progress: { status = $0 }
+                )
+                downloadedFile = result.file
+                status = ""
+            } catch {
+                if Task.isCancelled {
+                    status = "Download canceled"
+                } else {
+                    failure = error.localizedDescription
+                    status = ""
+                }
+            }
+        }
+    }
+}

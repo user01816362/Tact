@@ -13,7 +13,6 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack {
             List {
-                LibrarySystemsSection()
                 LibraryBrowserSection(address: $address, profileID: workspace.profile)
                 LibraryFilesSection(files: files, errorText: errorText, onPreview: { preview = $0 }, onDelete: remove)
             }
@@ -72,18 +71,6 @@ struct LibraryView: View {
             reload()
         } catch {
             errorText = error.localizedDescription
-        }
-    }
-}
-
-private struct LibrarySystemsSection: View {
-    var body: some View {
-        Section("Systems") {
-            NavigationLink {
-                SystemsView()
-            } label: {
-                Label("System images", systemImage: "externaldrive")
-            }
         }
     }
 }
@@ -165,18 +152,25 @@ private struct LibraryFileRow: View {
     let onOpen: () -> Void
 
     var body: some View {
-        Button(action: onOpen) {
-            Label {
-                Text(file.lastPathComponent)
-                    .lineLimit(2)
-                    .foregroundStyle(.primary)
-            } icon: {
-                Image(systemName: "doc")
-                    .foregroundStyle(.secondary)
+        HStack(spacing: 12) {
+            Button(action: onOpen) {
+                Label {
+                    Text(file.lastPathComponent)
+                        .lineLimit(2)
+                        .foregroundStyle(.primary)
+                } icon: {
+                    Image(systemName: "doc")
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+
+            ShareLink(item: file) {
+                Image(systemName: "square.and.arrow.up")
+            }
+            .accessibilityLabel("Export \(file.lastPathComponent)")
         }
-        .buttonStyle(.plain)
     }
 }

@@ -66,3 +66,11 @@ The model draws on [A2A task and context semantics](https://a2a-protocol.org/lat
 [Profiles.swift](../App/Core/Profiles.swift) manages local identities. [Workspace.swift](../App/Core/Workspace.swift) persists conversation state. [Provider.swift](../App/Core/Provider.swift) scopes Keychain accounts to the profile and endpoint. Browser stores use profile or agent identifiers. Only [RunSummary.swift](../Shared/RunSummary.swift) crosses the widget boundary.
 
 Keep transcripts out of diagnostics. User-supplied prompts and model output may contain sensitive text. Protect the archive even if a provider is disconnected.
+
+## Prepare Linux images
+
+The Settings system catalog searches Docker Hub’s official-image endpoint at runtime. Repository names and descriptions come from the response; there is no compiled-in distro-name list. The user can save a public repository from Docker Hub or GHCR when it is not discoverable through Docker Hub search. Each source resolves its current tags when opened.
+
+[`RegistryImageSource.swift`](../App/Core/RegistryImageSource.swift) stores user-selected registry sources in the active profile. [`OperatingSystemCatalog.swift`](../App/Features/Systems/OperatingSystemCatalog.swift) fetches repository metadata and version tags. [`OCIImageArchive.swift`](../App/Features/Systems/OCIImageArchive.swift) writes the selected manifest, config and verified layer blobs into a standard OCI image layout archive. It checks each descriptor size and SHA-256 digest, caps a download at 8 GB, and checks free storage before writing.
+
+An OCI archive is a portable image package. It is not a booted Linux system or an iPhone VM. Execution requires a compatible runtime on a separate host; the iOS app stores and exports the image.

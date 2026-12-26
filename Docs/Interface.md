@@ -40,6 +40,7 @@ accDescr: Five primary tabs lead to focused agent, group, browser, source and se
 flowchart TD
     A[Profile menu] --> B[Switch profile]
     A --> C[Profile and storage settings]
+    C --> OS[Operating systems]
     T[Adaptive tab view] --> CH[Chat]
     T --> AG[Agents]
     T --> BO[Bots]
@@ -60,7 +61,7 @@ flowchart TD
 | Agents | Start or configure an agent | Files, memory, browser and connections |
 | Bots | Manage groups and connected conversations | Select a group member or round count |
 | Activity | Reopen runs and group messages | Inspect current status and timestamps |
-| Library | Browse local files and the web | Import, preview, delete and manage system images |
+| Library | Browse local files and the web | Import, preview, delete and export files |
 
 ## 2. Screen structure
 
@@ -72,13 +73,19 @@ The conversation is a readable transcript: user prompts align to the trailing si
 
 The composer has a separate multiline writing area and an action footer. Attachment is below the writing area; permission state is informational; send or stop is the only primary action. Provider and model configuration stay in Settings, outside the text-entry cluster. This follows Apple’s guidance to use text views for longer passages and make each control’s purpose clear.[^text]
 
+### System images
+
+The operating system screen begins with a live official-image search; repository names and descriptions come from the provider response. Each result opens a registry-backed version menu, then download progress and export controls. Saved registry sources and direct archive/catalog sources remain in separate sections.
+
+Open the catalog from the **Operating systems** section in profile and storage settings. This keeps source and version controls together instead of adding a systems destination to Library.
+
 ### Agent and group workspaces
 
 Agents use system list rows for starting a chat and a row menu for editing or opening files, memory and connections. Agent settings use a native form. Group messages show their speaker, time, parent and status; reply, regenerate and details are grouped in a message menu. Group recipients and round count sit above the message field.
 
 ### Profile, provider and storage settings
 
-Profile selection is available from each primary tab. Profile settings use native form sections for profile management, notifications and storage. Provider settings separate endpoint credentials from model discovery. Tool approval presents the requested operation and arguments before the two explicit decisions, **Deny** and **Allow once**.
+Profile selection is available from each primary tab. Profile settings use native form sections for profile management, operating systems, notifications and storage. The operating system row opens its own catalog screen with distribution, version, source and download controls. Provider settings separate endpoint credentials from model discovery. Tool approval presents the requested operation and arguments before the two explicit decisions, **Deny** and **Allow once**.
 
 ## 3. Visual and interaction rules
 
@@ -101,6 +108,8 @@ Profile selection is available from each primary tab. Profile settings use nativ
 | Markdown, code and chart replies | [`ReplyView.swift`](../App/Features/Rendering/ReplyView.swift) |
 | Groups and message actions | [`GroupChat.swift`](../App/Features/Groups/GroupChat.swift) |
 | Profiles and storage | [`ProfileSettings.swift`](../App/Features/Profiles/ProfileSettings.swift) |
+| Operating system catalog and versions | [`OperatingSystemCatalog.swift`](../App/Features/Systems/OperatingSystemCatalog.swift) |
+| Verified OCI image download | [`OCIImageArchive.swift`](../App/Features/Systems/OCIImageArchive.swift) |
 
 ## 5. Verification
 

@@ -15,6 +15,7 @@ struct ProfileSettings: View {
         Form {
             ProfileSelectionSection()
             ProfileManagementSection(name: $name, creating: $creating, editing: $editing)
+            OperatingSystemSettingsSection()
             NotificationSettingsSection(notice: $notificationNotice)
             StorageSummary()
             StorageControlsSection(notice: $storageNotice, clearing: $clearing)
@@ -43,6 +44,18 @@ struct ProfileSettings: View {
             }
         } message: {
             Text("This removes agent chats and group messages. Files and profile settings stay in place.")
+        }
+    }
+}
+
+private struct OperatingSystemSettingsSection: View {
+    var body: some View {
+        Section("Operating systems") {
+            NavigationLink {
+                SystemsView()
+            } label: {
+                Label("System images and sources", systemImage: "externaldrive")
+            }
         }
     }
 }

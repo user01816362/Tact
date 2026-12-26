@@ -9,24 +9,34 @@ audience: [users]
 
 # System images
 
-> **BLUF:** Library downloads optional system archives. You can inspect, share or delete a verified file. Tact currently has no Linux execution engine. Installing a compiler bundle does not start a Linux system.
+> **BLUF:** The system catalog searches official registry metadata and fetches current tags. A selected Linux ARM64 image is downloaded as an OCI archive and checked against the registry’s SHA-256 descriptors before it appears in the active profile’s Library.
 
 **Contents**
 
-- [Download Alpine](#download-alpine)
+- [Choose a distribution and version](#choose-a-distribution-and-version)
+- [Understand what downloads](#understand-what-downloads)
 - [Add a direct file](#add-a-direct-file)
-- [Publish a catalog](#publish-a-catalog)
+- [Publish a custom catalog](#publish-a-custom-catalog)
 - [Recover from an error](#recover-from-an-error)
+- [References](#references)
 
-## Download Alpine
+## Choose a distribution and version
 
-Open **Library → System images**. Tact reads the [official ARM64 catalog](https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/aarch64/latest-releases.yaml), selects the current stable mini root filesystem and shows the version, size and digest. Tap **Download system image**. Tact checks the file length and SHA-256 before copying it into this profile’s Library.
+Open **Profile and storage settings → Operating systems**. Tact searches Docker Hub’s official-image index and displays the repository names and descriptions returned by the provider. The initial query is `linux`; replace it with another search term to find more results. Open a repository to fetch its current tags, then choose a version from the menu. Search results can cover different image types; Tact confirms Linux ARM64 support in the selected image manifest before download.
+
+There is no global authoritative index for every operating system image across all registries. Add a public Docker Hub or GitHub Container Registry repository under **Saved registry sources** when it is not discoverable through Docker Hub search. When Docker Hub publishes platform metadata for a tag, Tact omits it if Linux ARM64 is absent; tags without platform metadata remain visible and are checked against the actual manifest when downloaded. Tags are publisher-controlled and may change over time.
+
+## Understand what downloads
+
+Tap **Download OCI archive** to fetch the selected image manifest, configuration and layers. Tact checks each blob’s declared size and SHA-256 digest, checks the image configuration is Linux ARM64, and packages the verified content in an OCI image layout archive. Images larger than 8 GB are rejected; Tact checks available storage before starting.
+
+The archive is saved in the active profile’s Library. Use **Export OCI archive** to pass it to a compatible host or tool. Tact does not boot a Linux kernel or run the selected OS on iPhone. Image storage and OS execution are separate capabilities.
 
 ## Add a direct file
 
 Choose **Add source → Direct file**. Supply a name, HTTPS URL and the publisher’s 64-character SHA-256 value. Use a URL ending in a filename. Embedded credentials and query parameters are unsupported. Save, open the source and tap **Download and verify**.
 
-## Publish a catalog
+## Publish a custom catalog
 
 Choose **JSON catalog** and supply the HTTPS location of an array. The following example shows the shape. Replace both sample values before publishing.
 
@@ -40,10 +50,17 @@ Choose **JSON catalog** and supply the HTTPS location of an array. The following
 ]
 ```
 
-Each catalog can contain 1–100 items with distinct digests and must fit in 1 MiB. Pull to refresh. A digest supplied by the catalog detects mismatched bytes. It cannot establish the publisher’s identity. Check the source and destination before downloading.
+Each catalog can contain 1–100 items with distinct digests and must fit in 1 MiB. A digest supplied by the catalog detects mismatched bytes; it does not establish who published the catalog. Check the source and destination before downloading.
 
 ## Recover from an error
 
-If a digest changes, verify it with the publisher before updating the source. If a filename already exists, export or delete the old copy before retrying. Removing a source leaves its files in Library.
+If a registry has no ARM64 tag, choose another version. If a digest changes, Tact stops the download. If the same manifest is already in the Library, the existing archive remains in place. Removing a custom source leaves downloaded files in the Library.
 
-The [catalog reader](../App/Features/Systems/ImageSource.swift) and [Alpine reader](../App/Features/Systems/AlpineRelease.swift) define the accepted inputs.
+The [registry catalog](../App/Features/Systems/OperatingSystemCatalog.swift), [OCI downloader](../App/Features/Systems/OCIImageArchive.swift), and [custom source reader](../App/Features/Systems/ImageSource.swift) define accepted inputs and verification.
+
+## References
+
+- [Docker Hub search and repository APIs](https://docs.docker.com/reference/api/hub/latest/)
+- [Docker Hub list repository tags](https://docs.docker.com/reference/api/hub/latest/operations/ListRepositoryTags/)
+- [OCI image layout specification](https://github.com/opencontainers/image-spec/blob/main/image-layout.md)
+- [OCI Distribution HTTP API](https://distribution.github.io/distribution/spec/api/)

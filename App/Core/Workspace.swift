@@ -33,6 +33,7 @@ struct Archive: Codable {
     var clearCache: Bool?
     var rooms: [BotRoom]?
     var sources: [ImageSource]?
+    var registrySources: [RegistryImageSource]? = nil
 }
 
 enum WorkspacePresentation: Identifiable {
