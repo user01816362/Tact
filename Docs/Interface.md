@@ -100,7 +100,7 @@ Profile selection is available from each primary tab. Settings opens separate sc
 2. Use semantic system colors and native control styles so light and dark appearance follow iOS. Do not force one appearance for the app.
 3. Use `List` and `Form` for management screens, and reserve custom surfaces for conversation messages and the composer.
 4. Keep labels visible for consequential actions. Icon-only controls have accessibility labels. Use status text and symbols together; do not communicate state through color alone.
-5. Bound reading columns on iPad while allowing lists, forms and navigation to adapt to the window. Do not depend on a fixed screen size.
+5. Bound reading columns on iPad while allowing lists, forms and navigation to adapt to the window. Use the current window size. The archive check verifies all four iPad orientations.[^resize]
 6. Keep routine state changes immediate. Use movement only when it explains a state change, and preserve the system’s reduced-motion behavior.
 7. Avoid decorative gradients, repeated cards and generic assistant artwork. Use the message, agent, file or system symbol that matches the task.
 
@@ -139,3 +139,5 @@ Run [`Scripts/check.sh`](../Scripts/check.sh) for Swift parser, workflow YAML an
 [^swiftui]: Apple, [What’s new in SwiftUI](https://developer.apple.com/wwdc26/guides/swiftui/), accessed 2026-12-26.
 [^toolbar]: Apple, [ToolbarOverflowMenu](https://developer.apple.com/documentation/swiftui/toolbaroverflowmenu) and [SwiftUI toolbar updates](https://developer.apple.com/documentation/updates/swiftui), accessed 2026-12-26.
 [^text]: Apple, [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields) and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), accessed 2026-12-26.
+
+[^resize]: Apple, [Supporting resizable scenes](https://developer.apple.com/documentation/technotes/tn3192-migrating-your-app-from-the-deprecated-uirequiresfullscreen-key), accessed 2026-12-27.

@@ -12,6 +12,17 @@ ditto "$RUNNER_TEMP/Tact.xcarchive/Products/Applications/Tact.app" Payload/Tact.
 test -x Payload/Tact.app/Tact
 test -x Payload/Tact.app/PlugIns/TactWidget.appex/TactWidget
 test "$(plutil -extract MinimumOSVersion raw Payload/Tact.app/Info.plist)" = 27.0
+python3 - <<'PY'
+import plistlib
+from pathlib import Path
+
+app = plistlib.loads(Path("Payload/Tact.app/Info.plist").read_bytes())
+orientations = app.get("UISupportedInterfaceOrientations~ipad", app.get("UISupportedInterfaceOrientations", []))
+for suffix in ("Portrait", "PortraitUpsideDown", "LandscapeLeft", "LandscapeRight"):
+    if "UIInterfaceOrientation" + suffix not in orientations:
+        raise SystemExit(f"Missing iPad orientation {suffix}")
+print("Verified all four iPad orientations in the archive")
+PY
 output=Tact.ipa
 if [[ $# == 1 ]]; then
   test -x "$1/LCToolchain"
