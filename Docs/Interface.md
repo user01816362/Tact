@@ -23,6 +23,7 @@ Tact uses native SwiftUI navigation, focused chat controls, and profile-scoped w
 - [3. Visual and interaction rules](#3-visual-and-interaction-rules)
 - [4. Implementation map](#4-implementation-map)
 - [5. Verification](#5-verification)
+- [Glossary](#glossary)
 - [References](#references)
 
 ## 0. Executive summary
@@ -87,6 +88,7 @@ Profile selection is available from each primary tab. Profile settings use nativ
 4. Keep labels visible for consequential actions. Icon-only controls have accessibility labels. Use status text and symbols together; do not communicate state through color alone.
 5. Bound reading columns on iPad while allowing lists, forms and navigation to adapt to the window. Do not depend on a fixed screen size.
 6. Keep routine state changes immediate. Use movement only when it explains a state change, and preserve the system’s reduced-motion behavior.
+7. Avoid decorative gradients, repeated cards and generic assistant artwork. Use the message, agent, file or system symbol that matches the task.
 
 ## 4. Implementation map
 
@@ -103,6 +105,14 @@ Profile selection is available from each primary tab. Profile settings use nativ
 ## 5. Verification
 
 Run [`Scripts/check.sh`](../Scripts/check.sh) for Swift parser, workflow YAML and whitespace checks. Xcode type checking and device rendering run in GitHub Actions; a parser pass does not verify visual spacing, Dynamic Type, VoiceOver order or runtime presentation behavior. Review those states on iPhone and iPad before release.
+
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| Liquid Glass | Apple’s material for navigation and controls in the system’s top interface layer. |
+| Semantic color | A system color that adapts to appearance, contrast and platform context. |
+| Sidebar-adaptable tab view | A tab interface that can present as a sidebar in a suitable window context. |
 
 ## References
 
