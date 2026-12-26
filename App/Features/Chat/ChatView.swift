@@ -5,7 +5,6 @@ struct ChatView: View {
     @State private var history = false
 
     var body: some View {
-        @Bindable var workspace = workspace
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 24) {
@@ -14,6 +13,12 @@ struct ChatView: View {
                             .padding(12)
                             .background(.quaternary, in: RoundedRectangle(cornerRadius: 18))
                             .frame(maxWidth: .infinity, alignment: .trailing)
+                            .contextMenu {
+                                Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = turn.prompt }
+                                Button("Edit in new branch", systemImage: "pencil") { workspace.branch(turn, retry: false) }
+                                Button("Regenerate in new branch", systemImage: "arrow.clockwise") { workspace.branch(turn, retry: true) }
+                                    .disabled(workspace.running != nil)
+                            }
                         if let events = turn.events {
                             DisclosureGroup("Tool activity (\(events.count))") {
                                 Text(events.joined(separator: "\n")).font(.caption.monospaced())
@@ -38,29 +43,21 @@ struct ChatView: View {
             .scrollDismissesKeyboard(.interactively)
             .overlay {
                 if workspace.chat?.turns.isEmpty ?? true {
-                    ContentUnavailableView("New chat", systemImage: "bubble.left", description: Text("Write a message or choose an agent."))
+                    VStack(spacing: 14) {
+                        Text(workspace.chat?.agent.name ?? "Tact").font(.largeTitle.bold())
+                        Menu("Choose agent", systemImage: "person.2") {
+                            ForEach(workspace.data.agents) { agent in
+                                Button(agent.name) {
+                                    let draft = workspace.draft
+                                    workspace.start(agent)
+                                    workspace.draft = draft
+                                }
+                            }
+                        }.buttonStyle(.glass)
+                    }
                 }
             }
-            .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 6) {
-                    HStack(alignment: .bottom) {
-                        TextField("Message", text: $workspace.draft, axis: .vertical)
-                            .lineLimit(1...6).padding(.vertical, 10)
-                        if workspace.running != nil {
-                            Button("Stop reply", systemImage: "stop.fill") { workspace.stop() }
-                                .buttonStyle(.glassProminent).labelStyle(.iconOnly)
-                        } else {
-                            Button("Send", systemImage: "arrow.up") { workspace.send() }
-                                .buttonStyle(.glassProminent).labelStyle(.iconOnly)
-                                .disabled(workspace.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        }
-                    }
-                    .padding(.leading, 16).padding(6)
-                    .glassEffect(in: RoundedRectangle(cornerRadius: 26))
-                    Button(workspace.data.provider.model) { workspace.settings = true }
-                        .font(.caption).foregroundStyle(.secondary)
-                }.padding(.horizontal)
-            }
+            .safeAreaInset(edge: .bottom) { ChatComposer() }
             .navigationTitle(workspace.chat?.agent.name ?? "Tact")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -85,9 +82,16 @@ struct HistoryView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
 
+    private var matches: [Conversation] {
+        workspace.data.chats.filter { chat in
+            !chat.turns.isEmpty && (search.isEmpty || chat.agent.name.localizedCaseInsensitiveContains(search)
+                || chat.turns.contains { $0.prompt.localizedCaseInsensitiveContains(search) || $0.reply.localizedCaseInsensitiveContains(search) })
+        }
+    }
+
     var body: some View {
         NavigationStack {
-            List(workspace.data.chats.filter { search.isEmpty || $0.title.localizedCaseInsensitiveContains(search) }) { chat in
+            List(matches) { chat in
                 Button(chat.title) {
                     workspace.selected = chat.id
                     workspace.draft = ""

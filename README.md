@@ -14,19 +14,21 @@ status: development
 
 Download Tact.ipa and its SHA-256 file from a successful Actions run or release. Verify the checksum and sign the IPA with your sideloading tool before installing. Main pushes, scheduled and manual main builds produce prereleases. Push a version tag such as `v1.0.0` for a stable release.
 
-## Linux toolchains
+## Optional downloads
 
-Run the Linux workspace toolchain workflow with Alpine or Debian and the desired language options. Download the archive and matching checksum for your Linux host architecture from the tools prerelease. Verify with `sha256sum -c arm64.sha256` and load with `docker load -i arm64.tar.gz` on ARM64. Substitute amd64 on Intel hosts. The images require a Docker host.
+Open Library → System images for Alpine’s current ARM64 mini root filesystem. The app checks its size and SHA-256 against Alpine’s official catalog. The archive is for export. Tact does not yet execute Linux.
+
+The separate Tact iOS compiler workflow builds Swift, Clang and LLD for ARM64 iOS from the latest upstream Swift release. Select the XCFramework and Studio options for additional outputs. Studio bundles the compiler and its libraries. There is no compiler editor or build command in the app yet. The compiler scripts are adapted from [LiveContainer](https://github.com/user01816362/LiveContainer/blob/cf50daa901db6fa91392420026a00f33e65c31cb/.github/workflows/build-toolchain.yml) under [AGPL-3.0](Tools/Compiler/LICENSE).
 
 ## Tool permissions
 
-Swipe an agent to edit tool access. Start a new chat after editing. Each chat keeps its original instructions and tool grants. Ask prompts for each call. YOLO allows reading and overwriting that agent’s text files and memory across its chats. The provider receives tool results. Browser cookies and Library imports are outside this tool set. Use a Chat Completions model supporting function calls. Tool runs use nonstreaming responses for up to ten rounds.
+Use the agent options menu to edit tool access. Start a new chat after editing. Each chat keeps its original instructions and tool grants. Ask prompts for each call. YOLO allows reading and overwriting that agent’s text files and memory across its chats. The provider receives tool results. Browser cookies and Library imports are outside this tool set. Use a Chat Completions model supporting function calls. Tool runs use nonstreaming responses for up to ten rounds.
 
 ## Start a conversation
 
 Open Settings from Chat. Enter a model your account supports and an API key. For a custom provider use its full HTTPS Chat Completions URL. Streaming must return text deltas and a final DONE event. Sending includes the agent instructions and completed turns from the current chat, even when you change providers.
 
-Tap Chat under an agent to start a conversation. Tap the name to browse its private files and website profile. Swipe its row to edit instructions for future chats. Open Activity to revisit a conversation. Swipe a history row to delete it.
+Tap the agent name to start a chat. Use its options menu for files, browser and Telegram. Hold a prompt to edit or retry in a new branch. The paperclip inserts extracted text into the draft for review. Open Activity to revisit a conversation. Swipe a history row to delete it.
 
 Library imports local copies and opens HTTPS pages. Files and web pages stay outside chat context. Chat history is stored on the device. Clear the key in Settings and save to remove it for the displayed endpoint.
 
@@ -34,4 +36,4 @@ See [development rules](AGENTS.md) and the [implementation plan](plan.md).
 
 ## Telegram
 
-Open Agents, select a profile and open Telegram bot. Enter a dedicated Bot API token and the numeric private chat ID. Start listening and send a new message. Each message starts a fresh conversation using that profile. The token stays in view state. The listener consumes updates for the entire bot, so avoid sharing it with another service. Replies are limited to the first 4,000 characters. Delivery can fail or repeat during interruptions. This foreground feature has no persistent server.
+Open Agents and choose Workspace and Telegram from the agent menu. Enter a dedicated Bot API token and the numeric private chat ID. Start listening and send a new message. Each message starts a fresh conversation using that profile. The token stays in view state. The listener consumes updates for the entire bot, so avoid sharing it with another service. Replies are limited to the first 4,000 characters. Delivery can fail or repeat during interruptions. This foreground feature has no persistent server.

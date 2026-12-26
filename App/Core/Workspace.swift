@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct Agent: Identifiable, Codable {
+struct Agent: Identifiable, Codable, Hashable {
     var id = UUID()
     var access: Access?
     var name = "Tact"
@@ -75,6 +75,20 @@ struct Archive: Codable {
         selected = chat.id
         tab = 0
         draft = ""
+    }
+
+    func branch(_ turn: Turn, retry: Bool) {
+        guard let chat, let index = chat.turns.firstIndex(where: { $0.id == turn.id }) else { return }
+        var branch = Conversation(agent: chat.agent)
+        branch.turns = chat.turns.prefix(index).map { original in
+            var copy = original
+            copy.id = UUID()
+            return copy
+        }
+        data.chats.insert(branch, at: 0)
+        selected = branch.id
+        draft = turn.prompt
+        if retry { send() }
     }
 
     func send() {

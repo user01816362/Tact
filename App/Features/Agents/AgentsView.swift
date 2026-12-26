@@ -3,19 +3,30 @@ import SwiftUI
 struct AgentsView: View {
     @Environment(Workspace.self) private var workspace
     @State private var editor: Agent?
+    @State private var profile: Agent?
 
     var body: some View {
         NavigationStack {
             List(workspace.data.agents) { agent in
-                NavigationLink { AgentWorkspace(agent: agent) } label: {
-                    VStack(alignment: .leading) {
-                        Text(agent.name).font(.headline)
-                        Text(agent.instructions).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
-                    }
-                }
-                .swipeActions { Button("Edit") { editor = agent } }
-                Button("Chat with \(agent.name)", systemImage: "bubble.left") { workspace.start(agent) }
+                HStack(spacing: 14) {
+                    Button { workspace.start(agent) } label: {
+                        HStack {
+                            Image(systemName: "bubble.left").font(.title3)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(agent.name).font(.headline).foregroundStyle(.primary)
+                                Text(agent.instructions).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                            }
+                            Spacer()
+                        }.contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                    Menu {
+                        Button("Workspace and Telegram", systemImage: "folder") { profile = agent }
+                        Button("Edit agent", systemImage: "pencil") { editor = agent }
+                    } label: { Image(systemName: "ellipsis.circle").font(.title2) }
+                    .accessibilityLabel("Options for \(agent.name)")
+                }.padding(.vertical, 6)
             }
+            .navigationDestination(item: $profile) { AgentWorkspace(agent: $0) }
             .navigationTitle("Agents")
             .toolbar { Button("Add agent", systemImage: "plus") { editor = Agent(name: "", instructions: "") } }
             .sheet(item: $editor) { AgentEditor(agent: $0) }

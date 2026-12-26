@@ -12,6 +12,9 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack {
             List {
+                NavigationLink { SystemsView() } label: {
+                    Label("System images", systemImage: "externaldrive")
+                }
                 Section("Browser") {
                     TextField("https://", text: $address)
                         .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
