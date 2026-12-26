@@ -65,7 +65,7 @@ struct ChatView: View {
                     Button("History", systemImage: "clock.arrow.circlepath") { history = true }
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button("Settings", systemImage: "gearshape") { workspace.settings = true }
+                    Button("Profile and settings", systemImage: "person.crop.circle") { workspace.settings = true }
                     Button("New chat", systemImage: "square.and.pencil") {
                         workspace.selected = nil
                         workspace.draft = ""
@@ -84,7 +84,7 @@ struct HistoryView: View {
 
     private var matches: [Conversation] {
         workspace.data.chats.filter { chat in
-            !chat.turns.isEmpty && (search.isEmpty || chat.agent.name.localizedCaseInsensitiveContains(search)
+            chat.bot != true && !chat.turns.isEmpty && (search.isEmpty || chat.agent.name.localizedCaseInsensitiveContains(search)
                 || chat.turns.contains { $0.prompt.localizedCaseInsensitiveContains(search) || $0.reply.localizedCaseInsensitiveContains(search) })
         }
     }

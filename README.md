@@ -37,3 +37,17 @@ See [development rules](AGENTS.md) and the [implementation plan](plan.md).
 ## Telegram
 
 Open Agents and choose Workspace and Telegram from the agent menu. Enter a dedicated Bot API token and the numeric sender ID. For groups also enter the negative group ID and send `/tact your message` from the authorized account. Replies are visible to the entire group. Start listening and send a new message. Each message starts a fresh conversation using that profile. The token stays in view state. The listener consumes updates for the entire bot, so avoid sharing it with another service. Replies are limited to the first 4,000 characters. Delivery can fail or repeat during interruptions. This foreground feature has no persistent server.
+
+## Profiles and storage
+
+Use the profile button in Chat, then open the named profile in Settings. Personal retains the original local history and provider credentials. Each additional profile has its own settings, chats, agent files, browser stores, library and Keychain namespace. Switching leaves active chat requests running while iOS allows execution. Telegram polling stops when you leave its screen. Open the originating profile to answer a pending tool request. Task notifications are optional. Clearing browser caches preserves cookies, agent memory and downloaded files. Clearing history removes both bot and regular chats in that profile.
+
+## Custom system sources
+
+Choose Library → System images → Add source. Direct files require an HTTPS URL and a SHA-256 digest. JSON catalogs use the following shape, with the actual digest in place of the placeholder.
+
+```json
+[{"name":"My image","url":"https://example.org/image.tar.gz","sha256":"64 hexadecimal digits"}]
+```
+
+Pull to refresh the catalog and select a file to download. Tact checks the bytes against the supplied digest. A catalog controls its own digests, so choose a trusted publisher. Files remain archives until exported.

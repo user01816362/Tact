@@ -3,6 +3,7 @@ import WebKit
 import QuickLook
 
 struct AgentWorkspace: View {
+    @Environment(Workspace.self) private var workspace
     let agent: Agent
     @State private var files: [URL] = []
     @State private var selected: URL?
@@ -50,7 +51,7 @@ struct AgentWorkspace: View {
 
     private func load() {
         do {
-            let tools = AgentTools(id: agent.id)
+            let tools = AgentTools(id: agent.id, base: workspace.root)
             let names = try tools.execute("list_files", args: [:])
             files = names.split(separator: "\n").map { tools.root.appending(path: String($0)) }
             failure = ""
@@ -58,7 +59,7 @@ struct AgentWorkspace: View {
     }
 }
 
-private struct ProfileBrowser: UIViewRepresentable {
+struct ProfileBrowser: UIViewRepresentable {
     let id: UUID
     let url: URL
 

@@ -3,6 +3,7 @@ import QuickLook
 import WebKit
 
 struct LibraryView: View {
+    @Environment(Workspace.self) private var workspace
     @State private var files: [URL] = []
     @State private var importing = false
     @State private var preview: URL?
@@ -19,7 +20,7 @@ struct LibraryView: View {
                     TextField("https://", text: $address)
                         .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                     if let url = URL(string: address), url.scheme == "https", url.host != nil {
-                        NavigationLink("Open page") { WebView(url: url).navigationTitle(url.host ?? "") }
+                        NavigationLink("Open page") { ProfileBrowser(id: workspace.profile, url: url).navigationTitle(url.host ?? "") }
                     }
                 }
                 Section("On this device") {
@@ -46,7 +47,7 @@ struct LibraryView: View {
                     let url = try result.get()
                     guard url.startAccessingSecurityScopedResource() else { throw CocoaError(.fileReadNoPermission) }
                     defer { url.stopAccessingSecurityScopedResource() }
-                    try FileManager.default.copyItem(at: url, to: URL.documentsDirectory.appending(path: url.lastPathComponent))
+                    try FileManager.default.copyItem(at: url, to: workspace.documents.appending(path: url.lastPathComponent))
                     reload()
                 } catch { errorText = error.localizedDescription }
             }
@@ -55,7 +56,7 @@ struct LibraryView: View {
 
     private func reload() {
         do {
-            files = try FileManager.default.contentsOfDirectory(at: .documentsDirectory, includingPropertiesForKeys: nil)
+            files = try FileManager.default.contentsOfDirectory(at: workspace.documents, includingPropertiesForKeys: nil)
                 .sorted { $0.lastPathComponent < $1.lastPathComponent }
             errorText = ""
         } catch { errorText = error.localizedDescription }

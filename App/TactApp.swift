@@ -1,13 +1,15 @@
 import SwiftUI
 
 @main struct TactApp: App {
-    @State private var workspace = Workspace()
+    @State private var profiles = Profiles()
 
     var body: some Scene {
         WindowGroup {
+            @Bindable var workspace = profiles.active
             TabView(selection: $workspace.tab) {
                 Tab("Chat", systemImage: "bubble.left", value: 0) { ChatView() }
                 Tab("Agents", systemImage: "person.2", value: 1) { AgentsView() }
+                Tab("Bots", systemImage: "bubble.left.and.bubble.right", value: 4) { BotsView() }
                 Tab("Activity", systemImage: "clock", value: 2) { ActivityView() }
                 Tab("Library", systemImage: "folder", value: 3) { LibraryView() }
             }
@@ -26,6 +28,8 @@ import SwiftUI
                 Button("OK") { workspace.issue = nil }
             } message: { Text(workspace.issue ?? "") }
             .environment(workspace)
+            .environment(profiles)
+            .id(workspace.profile)
         }
     }
 }

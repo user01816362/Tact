@@ -11,7 +11,7 @@ extension Workspace {
     func agentRun(provider: Provider, history: [[String: String]], agent: Agent, conversation: UUID) async throws -> String {
         guard let url = provider.url else { throw Provider.Failure.configuration }
         let key = try provider.key()
-        let tools = AgentTools(id: agent.id)
+        let tools = AgentTools(id: agent.id, base: root)
         let session = URLSession(configuration: .ephemeral, delegate: DirectConnection(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         var messages: [[String: Any]] = history
@@ -49,6 +49,7 @@ extension Workspace {
                     allowed = true
                 } else {
                     allowed = await withCheckedContinuation { continuation in
+                        notify("Approval needed")
                         decision = continuation
                         review = ToolReview(operation: name, arguments: input)
                     }

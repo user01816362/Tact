@@ -9,7 +9,8 @@ enum Access: String, Codable, CaseIterable {
 struct AgentTools: Sendable {
     let id: UUID
 
-    var root: URL { URL.applicationSupportDirectory.appending(path: "Agents/\(id.uuidString)") }
+    let base: URL
+    var root: URL { base.appending(path: "Agents/\(id.uuidString)") }
 
     static var definitions: [[String: Any]] {
         let specs: [(String, String, [String])] = [

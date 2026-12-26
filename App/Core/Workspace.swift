@@ -19,6 +19,7 @@ struct Turn: Identifiable, Codable {
 
 struct Conversation: Identifiable, Codable {
     var id = UUID()
+    var bot: Bool?
     var agent: Agent
     var turns: [Turn] = []
     var title: String { turns.first.map { String($0.prompt.prefix(60)) } ?? "New chat" }
@@ -28,6 +29,9 @@ struct Archive: Codable {
     var agents = [Agent()]
     var chats: [Conversation] = []
     var provider = Provider()
+    var notifications: Bool?
+    var clearCache: Bool?
+    var sources: [ImageSource]?
 }
 
 @MainActor @Observable final class Workspace {
@@ -42,12 +46,27 @@ struct Archive: Codable {
     var tab = 0
     private var task: Task<Void, Never>?
     private var canSave = true
-    private let file = URL.applicationSupportDirectory.appending(path: "Workspace.json")
+    let profile: UUID
+    let documents: URL
+    let root: URL
+    private let file: URL
+    var lastResult: String?
+    var noticeName = ""
 
-    init() {
+    init(profile: UUID) {
+        self.profile = profile
+        let legacy = profile == Profiles.original
+        let base = legacy ? URL.applicationSupportDirectory : URL.applicationSupportDirectory.appending(path: "Profiles/\(profile.uuidString)")
+        root = base
+        documents = legacy ? URL.documentsDirectory : base.appending(path: "Library")
+        file = base.appending(path: "Workspace.json")
+        data.provider.namespace = legacy ? nil : profile
+        do { try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true) }
+        catch { issue = error.localizedDescription }
         guard FileManager.default.fileExists(atPath: file.path) else { return }
         do {
             data = try JSONDecoder().decode(Archive.self, from: Data(contentsOf: file))
+            data.provider.namespace = legacy ? nil : profile
             selected = data.chats.first?.id
             for i in data.chats.indices where data.chats[i].turns.last?.status == "Running" {
                 let j = data.chats[i].turns.count - 1
@@ -144,6 +163,7 @@ struct Archive: Codable {
            let j = data.chats[i].turns.indices.last {
             data.chats[i].turns[j].status = status
         }
+        notify("Task " + status.lowercased())
         running = nil
         task = nil
         save()
@@ -157,6 +177,7 @@ struct Archive: Codable {
         let oldDraft = draft
         let oldTab = tab
         start(agent)
+        data.chats[0].bot = true
         let target = selected
         draft = prompt
         send()

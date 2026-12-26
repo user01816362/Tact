@@ -3,6 +3,7 @@ import SwiftUI
 struct ProviderSettings: View {
     @Environment(Workspace.self) private var workspace
     @Environment(\.dismiss) private var dismiss
+    @Environment(Profiles.self) private var profiles
     @State var provider: Provider
     @State private var models: [String] = []
     @State private var loading = false
@@ -12,14 +13,17 @@ struct ProviderSettings: View {
     var body: some View {
         NavigationStack {
             Form {
+                NavigationLink { ProfileSettings() } label: {
+                    Label(profiles.name, systemImage: "person.crop.circle")
+                }
                 Section("Chat Completions") {
                     TextField("HTTPS endpoint", text: $provider.endpoint).keyboardType(.URL)
                     TextField("Model", text: $provider.model)
                     SecureField("API key", text: $token)
                     Menu("Provider presets") {
-                        Button("OpenAI") { provider = Provider() }
-                        Button("Claude") { provider = Provider(endpoint: "https://api.anthropic.com/v1/chat/completions", model: "") }
-                        Button("Gemini") { provider = Provider(endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "") }
+                        Button("OpenAI") { provider = Provider(namespace: workspace.data.provider.namespace) }
+                        Button("Claude") { provider = Provider(namespace: workspace.data.provider.namespace, endpoint: "https://api.anthropic.com/v1/chat/completions", model: "") }
+                        Button("Gemini") { provider = Provider(namespace: workspace.data.provider.namespace, endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "") }
                     }
                     Button(loading ? "Checking models…" : "Find models") {
                         let account = provider
@@ -50,7 +54,18 @@ struct ProviderSettings: View {
                 models = []
                 token = (try? provider.key()) ?? ""
             }
-            .navigationTitle("Provider")
+            .navigationTitle("Settings")
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Menu(profiles.name, systemImage: "person.crop.circle") {
+                        ForEach(profiles.entries) { entry in
+                            Button(entry.name + (profiles.status(entry.id).isEmpty ? "" : " · " + profiles.status(entry.id))) {
+                                profiles.select(entry.id)
+                            }
+                        }
+                    }
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

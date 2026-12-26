@@ -8,7 +8,7 @@ struct AlpineRelease: Sendable {
     let size: Int
     let digest: String
 
-    var destination: URL { URL.documentsDirectory.appending(path: filename) }
+    func destination(in folder: URL) -> URL { folder.appending(path: filename) }
 
     static func latest() async throws -> Self {
         let url = source.appending(path: "latest-releases.yaml")
@@ -39,13 +39,13 @@ struct AlpineRelease: Sendable {
         return SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined() == digest
     }
 
-    func download() async throws {
+    func download(to folder: URL) async throws {
         let (temp, response) = try await URLSession.shared.download(from: Self.source.appending(path: filename))
         defer { try? FileManager.default.removeItem(at: temp) }
         guard (response as? HTTPURLResponse)?.statusCode == 200, try verified(temp) else {
             throw URLError(.cannotDecodeContentData)
         }
         try Task.checkCancellation()
-        try FileManager.default.copyItem(at: temp, to: destination)
+        try FileManager.default.copyItem(at: temp, to: destination(in: folder))
     }
 }

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SystemsView: View {
+    @Environment(Workspace.self) private var workspace
     @State private var release: AlpineRelease?
     @State private var saved = false
     @State private var errorText = ""
@@ -15,7 +16,7 @@ struct SystemsView: View {
                     LabeledContent("Download", value: Int64(release.size).formatted(.byteCount(style: .file)))
                     if saved {
                         Label("Verified in Library", systemImage: "checkmark.circle")
-                        ShareLink(item: release.destination)
+                        ShareLink(item: release.destination(in: workspace.documents))
                     } else if let download {
                         HStack {
                             ProgressView("Downloading")
@@ -27,7 +28,7 @@ struct SystemsView: View {
                             download = Task {
                                 defer { download = nil }
                                 do {
-                                    try await release.download()
+                                    try await release.download(to: workspace.documents)
                                     saved = true
                                 } catch {
                                     if !Task.isCancelled { errorText = error.localizedDescription }
@@ -46,6 +47,7 @@ struct SystemsView: View {
             } footer: {
                 Text("Downloads the official Alpine archive to Library. Running it requires a Linux runtime.")
             }
+            SourceList()
         }
         .navigationTitle("System images")
         .task { await check() }
@@ -58,8 +60,8 @@ struct SystemsView: View {
         do {
             let latest = try await AlpineRelease.latest()
             release = latest
-            if FileManager.default.fileExists(atPath: latest.destination.path) {
-                saved = try latest.verified(latest.destination)
+            if FileManager.default.fileExists(atPath: latest.destination(in: workspace.documents).path) {
+                saved = try latest.verified(latest.destination(in: workspace.documents))
                 if !saved { errorText = "The existing file differs. Remove it from Library before downloading again." }
             }
         } catch { errorText = error.localizedDescription }

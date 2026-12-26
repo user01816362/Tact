@@ -2,6 +2,7 @@ import Foundation
 import Security
 
 struct Provider: Codable, Equatable {
+    var namespace: UUID?
     var endpoint = "https://api.openai.com/v1/chat/completions"
     var model = "gpt-4.1-mini"
 
@@ -15,7 +16,7 @@ struct Provider: Codable, Equatable {
     private var query: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: "Tact.Provider",
-         kSecAttrAccount as String: endpoint]
+         kSecAttrAccount as String: (namespace.map { $0.uuidString + "|" } ?? "") + endpoint]
     }
 
     func key() throws -> String {
