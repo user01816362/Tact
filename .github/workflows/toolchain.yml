@@ -1,67 +1,82 @@
-name: Linux workspace toolchain
+name: Tact iOS compiler
 on:
   workflow_dispatch:
     inputs:
-      base:
-        type: choice
-        options: ['ubuntu:26.04', 'alpine:latest', 'debian:stable-slim']
-      python:
+      studio:
+        description: Include Tact+Studio.ipa
         type: boolean
         default: true
-      node:
+      xcframework:
+        description: Also package an XCFramework
         type: boolean
-        default: false
-      native:
-        description: C and C++ with Clang and LLD
+        default: true
+      publish:
+        description: Publish compiler release
         type: boolean
         default: true
 permissions:
   contents: read
 jobs:
-  package:
-    strategy:
-      matrix:
-        include:
-          - {runner: ubuntu-26.04, arch: amd64}
-          - {runner: ubuntu-26.04-arm, arch: arm64}
-    runs-on: ${{ matrix.runner }}
+  compiler:
+    runs-on: xcode-27
+    timeout-minutes: 360
     env:
-      BASE: ${{ inputs.base }}
-      ARCH: ${{ matrix.arch }}
+      BUILD_MODE: from_source
+      IOS_MIN_VERSION: '27.0'
+      FRAMEWORK_NAME: LCToolchain
+      CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+    outputs:
+      swift: ${{ steps.version.outputs.swift }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - run: |
-          set -euo pipefail
-          image="tact:$GITHUB_RUN_ID-$ARCH"
-          docker build --pull --build-arg BASE="$BASE" --build-arg PYTHON=${{ inputs.python }} \
-            --build-arg NODE=${{ inputs.node }} --build-arg NATIVE=${{ inputs.native }} -t "$image" Tools
-          docker run --rm "$image" cat /packages.txt > "$ARCH-packages.txt"
-          docker run --rm "$image" cat /etc/os-release
-          docker image inspect "$image" --format '{{.Architecture}}' | grep -Fx "$ARCH"
-          if [[ "${{ inputs.python }}" == true ]]; then docker run --rm "$image" python3 --version; fi
-          if [[ "${{ inputs.node }}" == true ]]; then docker run --rm "$image" node --version; fi
-          if [[ "${{ inputs.native }}" == true ]]; then docker run --rm "$image" clang --version; fi
-          docker save "$image" | gzip > "$ARCH.tar.gz"
-          sha256sum "$ARCH.tar.gz" > "$ARCH.sha256"
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api repos/swiftlang/swift/releases/latest --jq .tag_name)
+          [[ "$tag" =~ ^swift-[0-9]+(\.[0-9]+)+-RELEASE$ ]]
+          echo "SWIFT_TAG=$tag" >> "$GITHUB_ENV"
+          echo "swift=$tag" >> "$GITHUB_OUTPUT"
+      - run: bash Tools/Compiler/prepare.sh
+      - run: bash Tools/Compiler/sources.sh
+      - run: bash Tools/Compiler/patch.sh
+      - run: bash Tools/Compiler/bootstrap.sh
+      - run: bash Tools/Compiler/cross-compile.sh
+      - run: bash Tools/Compiler/link.sh
+      - run: bash Tools/Compiler/plugins.sh
+      - run: bash Tools/Compiler/resources.sh
+      - run: bash Tools/Compiler/verify.sh
+      - run: bash Tools/Compiler/package.sh
+        env:
+          INCLUDE_XCFRAMEWORK: ${{ inputs.xcframework }}
+      - if: inputs.studio
+        run: |
+          brew install xcodegen
+          bash Scripts/archive.sh "$TOOLCHAIN_WORK/stage/LCToolchain.framework"
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: tools-${{ matrix.arch }}
-          path: ${{ matrix.arch }}*
+          name: compiler
+          compression-level: 0
+          path: |
+            LCToolchain-*.zip*
+            Tact+Studio.ipa*
   release:
+    if: inputs.publish
+    needs: compiler
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
-    needs: package
-    runs-on: ubuntu-26.04
     steps:
       - uses: actions/download-artifact@v8.0.2
         with:
-          pattern: tools-*
-          merge-multiple: true
-      - run: sha256sum --check *.sha256
+          name: compiler
+      - run: sha256sum -c *.sha256
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          BASE: ${{ inputs.base }}
-        run: gh release create "tools-$GITHUB_RUN_ID" --target "$GITHUB_SHA" --prerelease --notes "$BASE Linux workspace images for Docker" *.gz *.txt *.sha256
+          SWIFT_TAG: ${{ needs.compiler.outputs.swift }}
+        run: |
+          gh release create "compiler-$SWIFT_TAG-$GITHUB_RUN_ID" --target "$GITHUB_SHA" --prerelease \
+            --notes "Swift, Clang and LLD for iOS 27 arm64. Sign embedded components before installation." ./*
