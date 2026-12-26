@@ -14,6 +14,11 @@ struct ChatView: View {
                             .padding(12)
                             .background(.quaternary, in: RoundedRectangle(cornerRadius: 18))
                             .frame(maxWidth: .infinity, alignment: .trailing)
+                        if let events = turn.events {
+                            DisclosureGroup("Tool activity (\(events.count))") {
+                                Text(events.joined(separator: "\n")).font(.caption.monospaced())
+                            }
+                        }
                         if !turn.reply.isEmpty { ReplyView(text: turn.reply) }
                         if turn.status != "Completed" {
                             HStack {

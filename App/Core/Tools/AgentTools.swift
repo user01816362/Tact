@@ -1,0 +1,55 @@
+import Foundation
+
+enum Access: String, Codable, CaseIterable {
+    case off = "Chat only"
+    case ask = "Ask each time"
+    case automatic = "YOLO · agent files"
+}
+
+struct AgentTools: Sendable {
+    let id: UUID
+
+    var root: URL { URL.applicationSupportDirectory.appending(path: "Agents/\(id.uuidString)") }
+
+    static var definitions: [[String: Any]] {
+        let specs: [(String, String, [String])] = [
+        ("list_files", "List files in this agent's workspace", []),
+        ("read_file", "Read a UTF-8 workspace file", ["name"]),
+        ("write_file", "Create or replace a UTF-8 workspace file", ["name", "text"]),
+        ("remember", "Replace the persistent memory for this agent", ["text"]),
+        ("recall", "Read the persistent memory for this agent", [])
+        ]
+        return specs.map { name, description, fields in
+            let properties = Dictionary(uniqueKeysWithValues: fields.map { ($0, ["type": "string"]) })
+            let function: [String: Any] = [
+            "name": name, "description": description,
+            "parameters": ["type": "object", "properties": properties, "required": fields, "additionalProperties": false]
+            ]
+            return ["type": "function", "function": function]
+        }
+
+    }
+
+    func execute(_ operation: String, args: [String: String]) throws -> String {
+        let manager = FileManager.default
+        try manager.createDirectory(at: root, withIntermediateDirectories: true)
+        if operation == "list_files" {
+            return try manager.contentsOfDirectory(atPath: root.path).sorted().joined(separator: "\n")
+        }
+        let name = ["remember", "recall"].contains(operation) ? "memory.md" : args["name"] ?? ""
+        guard name.wholeMatch(of: #/[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,95}/#) != nil else {
+            return "Use a single filename, up to 96 ASCII letters, digits, dots, underscores or hyphens."
+        }
+        let file = root.appending(path: name)
+        switch operation {
+        case "read_file", "recall":
+            guard manager.fileExists(atPath: file.path) else { return "File does not exist." }
+            return try String(contentsOf: file, encoding: .utf8)
+        case "write_file", "remember":
+            guard let text = args["text"], text.utf8.count <= 65536 else { return "Expected text up to 64 KiB." }
+            try Data(text.utf8).write(to: file, options: [.atomic, .completeFileProtection])
+            return "Saved \(name)"
+        default: return "Unsupported operation."
+        }
+    }
+}

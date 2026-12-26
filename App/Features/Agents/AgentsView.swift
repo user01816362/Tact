@@ -7,15 +7,14 @@ struct AgentsView: View {
     var body: some View {
         NavigationStack {
             List(workspace.data.agents) { agent in
-                Button {
-                    workspace.start(agent)
-                } label: {
+                NavigationLink { AgentWorkspace(agent: agent) } label: {
                     VStack(alignment: .leading) {
                         Text(agent.name).font(.headline)
                         Text(agent.instructions).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                     }
                 }
                 .swipeActions { Button("Edit") { editor = agent } }
+                Button("Chat with \(agent.name)", systemImage: "bubble.left") { workspace.start(agent) }
             }
             .navigationTitle("Agents")
             .toolbar { Button("Add agent", systemImage: "plus") { editor = Agent(name: "", instructions: "") } }
@@ -32,6 +31,11 @@ private struct AgentEditor: View {
     var body: some View {
         NavigationStack {
             Form {
+                Picker("Tool access", selection: Binding(get: { agent.access ?? .off }, set: { agent.access = $0 })) {
+                    ForEach(Access.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                Text("New chats use these permissions. YOLO lets the model read and overwrite this agent’s files and memory without asking. Results go to the selected provider.")
+                    .font(.footnote).foregroundStyle(.secondary)
                 TextField("Name", text: $agent.name)
                 TextField("Instructions", text: $agent.instructions, axis: .vertical).lineLimit(5...20)
             }

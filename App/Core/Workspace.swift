@@ -2,6 +2,7 @@ import SwiftUI
 
 struct Agent: Identifiable, Codable {
     var id = UUID()
+    var access: Access?
     var name = "Tact"
     var instructions = "Answer directly. Distinguish facts from guesses. Never claim to have performed an action you cannot perform."
 }
@@ -11,6 +12,7 @@ struct Turn: Identifiable, Codable {
     let prompt: String
     let model: String
     var date = Date()
+    var events: [String]?
     var reply = ""
     var status = "Running"
 }
@@ -34,6 +36,8 @@ struct Archive: Codable {
     var draft = ""
     var issue: String?
     var running: UUID?
+    var review: ToolReview?
+    var decision: CheckedContinuation<Bool, Never>?
     var settings = false
     var tab = 0
     private var task: Task<Void, Never>?
@@ -94,11 +98,18 @@ struct Archive: Codable {
         running = current.id
         save()
         let id = current.id
+        messages[0]["content"] = current.agent.instructions + "\nFor a bar chart use a fenced chart block with a JSON object mapping labels to numeric values."
+        let agent = current.agent
         let history = messages
         task = Task {
             do {
-                try await provider.stream(history) { text in
-                    await self.append(text, to: id)
+                if (agent.access ?? .off) == .off {
+                    try await provider.stream(history) { text in
+                        await self.append(text, to: id)
+                    }
+                } else {
+                    let reply = try await agentRun(provider: provider, history: history, agent: agent, conversation: id)
+                    append(reply, to: id)
                 }
                 finish(Task.isCancelled ? "Stopped" : "Completed")
             } catch {
@@ -124,5 +135,33 @@ struct Archive: Codable {
         save()
     }
 
-    func stop() { task?.cancel() }
+    func botReply(_ prompt: String, agent: Agent) async throws -> String {
+        guard running == nil, let token = try? data.provider.key(), !token.isEmpty else {
+            throw Provider.Failure.configuration
+        }
+        let oldSelection = selected
+        let oldDraft = draft
+        let oldTab = tab
+        start(agent)
+        let target = selected
+        draft = prompt
+        send()
+        selected = oldSelection
+        draft = oldDraft
+        tab = oldTab
+        let job = task
+        await withTaskCancellationHandler {
+            await job?.value
+        } onCancel: {
+            job?.cancel()
+            Task { @MainActor in
+                if self.running == target { self.decide(false) }
+            }
+        }
+        guard let result = data.chats.first(where: { $0.id == target })?.turns.last,
+              result.status == "Completed" else { throw Provider.Failure.incomplete }
+        return result.reply
+    }
+
+    func stop() { task?.cancel(); decide(false) }
 }

@@ -1,6 +1,6 @@
 import Foundation
 
-private final class DirectConnection: NSObject, URLSessionTaskDelegate {
+final class DirectConnection: NSObject, URLSessionTaskDelegate {
     func urlSession(_ session: URLSession, task: URLSessionTask,
                     willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest,
