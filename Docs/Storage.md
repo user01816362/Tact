@@ -20,7 +20,7 @@ audience: [users]
 
 ## Switch profiles
 
-Open the account button in **Chat**, then select the profile name in Settings. Create, rename or switch profiles here. Personal keeps the original history and credentials from earlier builds. A new profile starts with a separate Keychain namespace.
+Open the profile button at the leading edge of any main tab to switch profiles. Choose **Profile and storage settings** to create or rename a profile. Personal keeps the original history and credentials from earlier builds. A new profile starts with a separate Keychain namespace.
 
 Switching profiles keeps existing chat tasks in memory while the app can run. Return to the originating profile for a pending approval. iOS can suspend the process. Relaunching marks unfinished replies as interrupted. A remote action already performed may still have consequences.
 

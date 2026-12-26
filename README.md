@@ -25,7 +25,7 @@ audience: [users]
 
 ## Start a conversation
 
-Open the profile button in **Chat**. Choose a provider preset or enter a compatible HTTPS endpoint. Enter your key and model ID, then tap **Save**. Send a short message. Hold the prompt to edit or regenerate it in a separate branch.
+Open the profile button from any tab to switch profiles or open profile and storage settings. Choose **Provider and model** from a screen’s overflow menu. Select a preset or enter a compatible HTTPS endpoint, API key and model ID, then tap **Save**. Send a short message. Open a prompt’s menu to edit or regenerate it in a separate conversation.
 
 Tact sends the current agent instructions and completed conversation turns to the selected endpoint. Review the destination before sending an existing conversation to another provider.
 
@@ -39,6 +39,7 @@ Tact sends the current agent instructions and completed conversation turns to th
 | Switch accounts, clear cache or remove saved data | [Profiles and storage](Docs/Storage.md) |
 | Add a system image catalog or verify a download | [System images](Docs/Images.md) |
 | Follow a task through the app | [Architecture](Docs/Architecture.md) |
+| Understand navigation, chat layout and iOS 27 UI choices | [Interface design](Docs/Interface.md) |
 | Build and publish through GitHub Actions | [Release operations](Docs/Releases.md) |
 | Check outstanding release requirements | [Delivery plan](plan.md) |
 | Change the source | [Contributor instructions](AGENTS.md) |

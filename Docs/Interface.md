@@ -1,0 +1,113 @@
+---
+title: "Interface design"
+date: 2026-12-26
+last_updated: 2026-12-26
+version: 1.0.0
+status: development
+audience: [design, engineering]
+---
+
+# Interface design
+
+Tact uses native SwiftUI navigation, focused chat controls, and profile-scoped workspaces across iPhone and iPad.
+
+**Scope:** `App/Design/` and `App/Features/`
+**Platform:** iOS and iPadOS 27+
+**Review date:** 2026-12-26
+
+**Contents**
+
+- [0. Executive summary](#0-executive-summary)
+- [1. Navigation map](#1-navigation-map)
+- [2. Screen structure](#2-screen-structure)
+- [3. Visual and interaction rules](#3-visual-and-interaction-rules)
+- [4. Implementation map](#4-implementation-map)
+- [5. Verification](#5-verification)
+- [References](#references)
+
+## 0. Executive summary
+
+> **BLUF:** Five top-level destinations keep Chat, Agents, Bots, Activity and Library reachable. A profile menu is present on each destination. Chat separates the writing surface from its attachment, permission and send actions. Navigation uses system Liquid Glass; content uses native lists, forms, typography and semantic colors.[^glass][^tabs]
+
+## 1. Navigation map
+
+The tab view adapts to a sidebar when the available context supports it. Each destination owns a navigation stack, and deeper workspaces remain in the destination where they started.[^tabs][^swiftui]
+
+```mermaid
+accTitle: Tact screen navigation
+accDescr: Five primary tabs lead to focused agent, group, browser, source and settings screens.
+flowchart TD
+    A[Profile menu] --> B[Switch profile]
+    A --> C[Profile and storage settings]
+    T[Adaptive tab view] --> CH[Chat]
+    T --> AG[Agents]
+    T --> BO[Bots]
+    T --> AC[Activity]
+    T --> LI[Library]
+    CH --> H[Conversation history]
+    AG --> AW[Agent files and browser]
+    BO --> G[Group conversation]
+    BO --> CN[Agent connections]
+    LI --> SY[System images and sources]
+```
+
+*Figure 1. Main destinations and their deeper tasks.*
+
+| Destination | Main task | Secondary actions |
+|---|---|---|
+| Chat | Compose and follow a direct conversation | History, provider and model, new chat, message actions |
+| Agents | Start or configure an agent | Files, memory, browser and connections |
+| Bots | Manage groups and connected conversations | Select a group member or round count |
+| Activity | Reopen runs and group messages | Inspect current status and timestamps |
+| Library | Browse local files and the web | Import, preview, delete and manage system images |
+
+## 2. Screen structure
+
+### Chat
+
+Chat keeps the active agent name in the navigation title. The profile control stays at the leading edge, new chat stays available at the trailing edge, and history plus provider settings live in the toolbar overflow. This uses the iOS 27 toolbar APIs for pinned and secondary actions instead of placing every action beside the title.[^toolbar]
+
+The conversation is a readable transcript: user prompts align to the trailing side, assistant replies use full-width reading space, tool activity can expand in place, and unfinished turns show a text status. Markdown, code blocks, charts, and copy actions remain in the reply view.
+
+The composer has a separate multiline writing area and an action footer. Attachment is below the writing area; permission state is informational; send or stop is the only primary action. Provider and model configuration stay in Settings, outside the text-entry cluster. This follows Apple’s guidance to use text views for longer passages and make each control’s purpose clear.[^text]
+
+### Agent and group workspaces
+
+Agents use system list rows for starting a chat and a row menu for editing or opening files, memory and connections. Agent settings use a native form. Group messages show their speaker, time, parent and status; reply, regenerate and details are grouped in a message menu. Group recipients and round count sit above the message field.
+
+### Profile, provider and storage settings
+
+Profile selection is available from each primary tab. Profile settings use native form sections for profile management, notifications and storage. Provider settings separate endpoint credentials from model discovery. Tool approval presents the requested operation and arguments before the two explicit decisions, **Deny** and **Allow once**.
+
+## 3. Visual and interaction rules
+
+1. Keep Liquid Glass in the navigation and control layer. Use system backgrounds and materials in content; do not wrap ordinary text in repeated glass cards.[^glass]
+2. Use semantic system colors and native control styles so light and dark appearance follow iOS. Do not force one appearance for the app.
+3. Use `List` and `Form` for management screens, and reserve custom surfaces for conversation messages and the composer.
+4. Keep labels visible for consequential actions. Icon-only controls have accessibility labels. Use status text and symbols together; do not communicate state through color alone.
+5. Bound reading columns on iPad while allowing lists, forms and navigation to adapt to the window. Do not depend on a fixed screen size.
+6. Keep routine state changes immediate. Use movement only when it explains a state change, and preserve the system’s reduced-motion behavior.
+
+## 4. Implementation map
+
+| Concern | Source |
+|---|---|
+| Shared width and profile controls | [`TactComponents.swift`](../App/Design/TactComponents.swift) |
+| Tab and presentation structure | [`TactApp.swift`](../App/TactApp.swift) |
+| Chat transcript and history | [`ChatView.swift`](../App/Features/Chat/ChatView.swift) |
+| Chat entry and attachments | [`ChatComposer.swift`](../App/Features/Chat/ChatComposer.swift) |
+| Markdown, code and chart replies | [`ReplyView.swift`](../App/Features/Rendering/ReplyView.swift) |
+| Groups and message actions | [`GroupChat.swift`](../App/Features/Groups/GroupChat.swift) |
+| Profiles and storage | [`ProfileSettings.swift`](../App/Features/Profiles/ProfileSettings.swift) |
+
+## 5. Verification
+
+Run [`Scripts/check.sh`](../Scripts/check.sh) for Swift parser, workflow YAML and whitespace checks. Xcode type checking and device rendering run in GitHub Actions; a parser pass does not verify visual spacing, Dynamic Type, VoiceOver order or runtime presentation behavior. Review those states on iPhone and iPad before release.
+
+## References
+
+[^glass]: Apple, [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) and [Materials](https://developer.apple.com/design/human-interface-guidelines/materials), accessed 2026-12-26.
+[^tabs]: Apple, [Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars), accessed 2026-12-26.
+[^swiftui]: Apple, [What’s new in SwiftUI](https://developer.apple.com/wwdc26/guides/swiftui/), accessed 2026-12-26.
+[^toolbar]: Apple, [ToolbarOverflowMenu](https://developer.apple.com/documentation/swiftui/toolbaroverflowmenu) and [SwiftUI toolbar updates](https://developer.apple.com/documentation/updates/swiftui), accessed 2026-12-26.
+[^text]: Apple, [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields) and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), accessed 2026-12-26.

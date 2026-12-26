@@ -10,43 +10,90 @@ struct AgentWorkspace: View {
     @State private var address = ""
     @State private var failure = ""
 
+    private var secureURL: URL? {
+        guard let url = URL(string: address), url.scheme == "https", url.host != nil else { return nil }
+        return url
+    }
+
     var body: some View {
         List {
-            NavigationLink("Connections") { ConnectionsView(agent: agent) }
-            Section("Browser") {
-                TextField("https://", text: $address)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
-                if let url = URL(string: address), url.scheme == "https", url.host != nil {
-                    NavigationLink("Open in \(agent.name)’s browser") {
-                        ProfileBrowser(id: agent.id, url: url)
-                            .navigationTitle(url.host ?? "")
-                            .navigationBarTitleDisplayMode(.inline)
-                    }
+            Section {
+                NavigationLink {
+                    ConnectionsView(agent: agent)
+                } label: {
+                    Label("Connections", systemImage: "link")
                 }
+            } header: {
+                Text("Agent")
+            } footer: {
+                Text("This workspace belongs to \(agent.name) in the active profile.")
             }
-            Section("Files and memory") {
-                if !failure.isEmpty { Text(failure) }
-                if files.isEmpty { Text("No files yet").foregroundStyle(.secondary) }
-                ForEach(files, id: \.self) { url in
-                    HStack {
-                        Button(url.lastPathComponent) { selected = url }
-                        Spacer()
-                        ShareLink(item: url)
-                    }.buttonStyle(.borderless)
-                    .swipeActions {
-                        Button("Delete", role: .destructive) {
-                            do {
-                                try FileManager.default.removeItem(at: url)
-                                load()
-                            } catch { failure = error.localizedDescription }
-                        }
+
+            Section {
+                TextField("HTTPS address", text: $address)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.URL)
+                if let secureURL {
+                    NavigationLink {
+                        ProfileBrowser(id: agent.id, url: secureURL)
+                            .navigationTitle(secureURL.host ?? "Browser")
+                            .navigationBarTitleDisplayMode(.inline)
+                    } label: {
+                        Label("Open agent browser", systemImage: "safari")
                     }
                 }
+            } header: {
+                Text("Browser")
+            } footer: {
+                Text("Site data is kept separately for this agent.")
+            }
+
+            Section {
+                if !failure.isEmpty {
+                    Label(failure, systemImage: "exclamationmark.circle")
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                }
+                if files.isEmpty {
+                    ContentUnavailableView(
+                        "No files or memories",
+                        systemImage: "folder",
+                        description: Text("Files created or remembered by this agent will appear here.")
+                    )
+                    .listRowBackground(Color.clear)
+                } else {
+                    ForEach(files, id: \.self) { url in
+                        AgentFileRow(file: url) { selected = url }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button("Delete", systemImage: "trash", role: .destructive) {
+                                    do {
+                                        try FileManager.default.removeItem(at: url)
+                                        load()
+                                    } catch {
+                                        failure = error.localizedDescription
+                                    }
+                                }
+                            }
+                    }
+                }
+            } header: {
+                Text("Files and memory")
+            } footer: {
+                Text("These items are available only to this agent’s tools and browser workspace.")
             }
         }
+        .listStyle(.insetGrouped)
         .quickLookPreview($selected)
         .navigationTitle(agent.name)
-        .onAppear { load() }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Refresh files", systemImage: "arrow.clockwise") { load() }
+            }
+        }
+        .toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)
+        .onAppear(perform: load)
+        .refreshable { load() }
     }
 
     private func load() {
@@ -56,6 +103,30 @@ struct AgentWorkspace: View {
             files = names.split(separator: "\n").map { tools.root.appending(path: String($0)) }
             failure = ""
         } catch { failure = error.localizedDescription }
+    }
+}
+
+private struct AgentFileRow: View {
+    let file: URL
+    let onOpen: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button(action: onOpen) {
+                Label(file.lastPathComponent, systemImage: "doc.text")
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            ShareLink(item: file) {
+                Image(systemName: "square.and.arrow.up")
+                    .frame(width: 36, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Share \(file.lastPathComponent)")
+        }
     }
 }
 

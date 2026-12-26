@@ -15,15 +15,21 @@ struct SystemsView: View {
                     LabeledContent("Architecture", value: "ARM64")
                     LabeledContent("Download", value: Int64(release.size).formatted(.byteCount(style: .file)))
                     if saved {
-                        Label("Verified in Library", systemImage: "checkmark.circle")
+                        LabeledContent {
+                            Label("Verified in Library", systemImage: "checkmark.circle.fill")
+                                .foregroundStyle(.green)
+                        } label: {
+                            Text("Status")
+                        }
                         ShareLink(item: release.destination(in: workspace.documents))
                     } else if let download {
                         HStack {
-                            ProgressView("Downloading")
-                            Button("Cancel") { download.cancel() }
+                            ProgressView("Downloading system image")
+                            Spacer()
+                            Button("Cancel", role: .cancel) { download.cancel() }
                         }
                     } else {
-                        Button("Download root filesystem", systemImage: "arrow.down.circle") {
+                        Button("Download system image", systemImage: "arrow.down.circle") {
                             errorText = ""
                             download = Task {
                                 defer { download = nil }
@@ -37,19 +43,29 @@ struct SystemsView: View {
                         }
                     }
                     DisclosureGroup("SHA-256") {
-                        Text(release.digest).font(.caption.monospaced()).textSelection(.enabled)
+                        Text(verbatim: release.digest)
+                            .font(.caption.monospaced())
+                            .textSelection(.enabled)
                     }
-                } else if errorText.isEmpty { ProgressView("Checking Alpine releases") }
+                } else if errorText.isEmpty {
+                    ProgressView("Checking Alpine releases")
+                }
                 if !errorText.isEmpty {
-                    Text(errorText).foregroundStyle(.red)
-                    Button("Check again") { Task { await check() } }
+                    Label(errorText, systemImage: "exclamationmark.circle")
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                    Button("Check again", systemImage: "arrow.clockwise") {
+                        Task { await check() }
+                    }
                 }
             } footer: {
-                Text("Downloads the official Alpine archive to Library. Running it requires a Linux runtime.")
+                Text("The optional ARM64 archive is downloaded to this profile’s Library. A compatible runtime is needed to start it.")
             }
             SourceList()
         }
         .navigationTitle("System images")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)
         .task { await check() }
         .onDisappear { download?.cancel() }
     }

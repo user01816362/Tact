@@ -25,9 +25,9 @@ The presets use Chat Completions compatibility endpoints. Model availability and
 
 ## Work in a direct chat
 
-- Use the paperclip to insert text from plain text, source, JSON or a PDF with selectable text. Review the draft before sending. The file limit is 4 MiB and extracted text must fit in 64,000 UTF-8 bytes.
-- Hold a prompt and choose **Edit in new branch** or **Regenerate in new branch**. The new conversation copies earlier turns. The original remains in History.
-- Search History by agent name, prompt or answer. Open **Activity** to revisit a run. A stopped or failed answer stays visible and is skipped when preparing future context.
+- Choose **Add attachment** below the message field to insert plain text, source, JSON or a PDF with selectable text. Review the draft before sending. The file limit is 4 MiB and extracted text must fit in 64,000 UTF-8 bytes.
+- Open a prompt’s menu and choose **Edit in new chat** or **Try again in new chat**. The new conversation copies earlier turns. The original remains in History.
+- Open **Conversation history** from Chat’s overflow menu. Search by agent name, prompt or answer. Open **Activity** to revisit a run. A stopped or failed answer stays visible and is skipped when preparing future context.
 - Ask for a fenced `chart` block containing a JSON object such as `{"Mon":3,"Tue":5}`. Tact displays up to 24 numeric entries as bars. Other fenced blocks display as copyable text.
 
 ## Set tool access

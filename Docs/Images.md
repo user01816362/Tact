@@ -20,7 +20,7 @@ audience: [users]
 
 ## Download Alpine
 
-Open **Library → System images**. Tact reads the [official ARM64 catalog](https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/aarch64/latest-releases.yaml), selects the current stable mini root filesystem and shows the version, size and digest. Tap **Download root filesystem**. Tact checks the file length and SHA-256 before copying it into this profile’s Library.
+Open **Library → System images**. Tact reads the [official ARM64 catalog](https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/aarch64/latest-releases.yaml), selects the current stable mini root filesystem and shows the version, size and digest. Tap **Download system image**. Tact checks the file length and SHA-256 before copying it into this profile’s Library.
 
 ## Add a direct file
 

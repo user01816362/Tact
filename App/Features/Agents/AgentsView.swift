@@ -3,34 +3,101 @@ import SwiftUI
 struct AgentsView: View {
     @Environment(Workspace.self) private var workspace
     @State private var editor: Agent?
-    @State private var profile: Agent?
+    @State private var workspaceAgent: Agent?
 
     var body: some View {
         NavigationStack {
-            List(workspace.data.agents) { agent in
-                HStack(spacing: 14) {
-                    Button { workspace.start(agent) } label: {
-                        HStack {
-                            Image(systemName: "bubble.left").font(.title3)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(agent.name).font(.headline).foregroundStyle(.primary)
-                                Text(agent.instructions).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
-                            }
-                            Spacer()
-                        }.contentShape(Rectangle())
-                    }.buttonStyle(.plain)
-                    Menu {
-                        Button("Workspace and connections", systemImage: "folder") { profile = agent }
-                        Button("Edit agent", systemImage: "pencil") { editor = agent }
-                    } label: { Image(systemName: "ellipsis.circle").font(.title2) }
-                    .accessibilityLabel("Options for \(agent.name)")
-                }.padding(.vertical, 6)
+            List {
+                Section {
+                    ForEach(workspace.data.agents) { agent in
+                        AgentRow(
+                            agent: agent,
+                            onStart: { workspace.start(agent) },
+                            onEdit: { editor = agent },
+                            onWorkspace: { workspaceAgent = agent }
+                        )
+                    }
+                } header: {
+                    Text("Your agents")
+                } footer: {
+                    Text("Each agent keeps its own instructions, files, and memory in this profile.")
+                }
             }
-            .navigationDestination(item: $profile) { AgentWorkspace(agent: $0) }
+            .listStyle(.insetGrouped)
+            .navigationDestination(item: $workspaceAgent) { agent in
+                AgentWorkspace(agent: agent)
+            }
             .navigationTitle("Agents")
-            .toolbar { Button("Add agent", systemImage: "plus") { editor = Agent(name: "", instructions: "") } }
-            .sheet(item: $editor) { AgentEditor(agent: $0) }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    ProfileSwitcherButton()
+                }
+                ToolbarItem(placement: .topBarPinnedTrailing) {
+                    Button("Add agent", systemImage: "plus") {
+                        editor = Agent(name: "", instructions: "")
+                    }
+                }
+                ToolbarOverflowMenu {
+                    Button("Provider and model", systemImage: "cpu") {
+                        workspace.settings = true
+                    }
+                }
+            }
+            .toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)
+            .sheet(item: $editor) { agent in
+                AgentEditor(agent: agent)
+            }
         }
+    }
+}
+
+private struct AgentRow: View {
+    let agent: Agent
+    let onStart: () -> Void
+    let onEdit: () -> Void
+    let onWorkspace: () -> Void
+
+    var body: some View {
+        HStack(spacing: 13) {
+            Button(action: onStart) {
+                HStack(alignment: .top, spacing: 13) {
+                    AgentMark(name: agent.name)
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(agent.name)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Text(agent.instructions)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(3)
+                        Text(agent.access?.rawValue ?? Access.off.rawValue)
+                            .font(.caption)
+                            .foregroundStyle(agent.access == .automatic ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                            .padding(.top, 2)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Start a conversation with this agent")
+
+            Menu {
+                Button("Files, memory, and connections", systemImage: "folder") {
+                    onWorkspace()
+                }
+                Button("Edit agent", systemImage: "pencil") {
+                    onEdit()
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.body.weight(.semibold))
+                    .frame(width: 36, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Options for \(agent.name)")
+        }
+        .padding(.vertical, 8)
     }
 }
 
@@ -42,24 +109,72 @@ private struct AgentEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                Picker("Tool access", selection: Binding(get: { agent.access ?? .off }, set: { agent.access = $0 })) {
-                    ForEach(Access.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }
-                Text("New chats use these permissions. YOLO lets the model read and overwrite this agent’s files and memory and delegate up to three additional model requests per turn without asking. Results go to the selected provider.")
-                    .font(.footnote).foregroundStyle(.secondary)
-                TextField("Name", text: $agent.name)
-                TextField("Instructions", text: $agent.instructions, axis: .vertical).lineLimit(5...20)
+                AgentIdentitySection(agent: $agent)
+                AgentPermissionSection(agent: $agent)
             }
-            .navigationTitle("Agent")
+            .navigationTitle(agent.name.isEmpty ? "New agent" : "Edit agent")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                Button("Save") {
-                    if let i = workspace.data.agents.firstIndex(where: { $0.id == agent.id }) {
-                        workspace.data.agents[i] = agent
-                    } else { workspace.data.agents.append(agent) }
-                    workspace.save()
-                    dismiss()
-                }.disabled(agent.name.isEmpty || agent.instructions.isEmpty)
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        if let index = workspace.data.agents.firstIndex(where: { $0.id == agent.id }) {
+                            workspace.data.agents[index] = agent
+                        } else {
+                            workspace.data.agents.append(agent)
+                        }
+                        workspace.save()
+                        dismiss()
+                    }
+                    .disabled(agent.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                              || agent.instructions.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
             }
+        }
+    }
+
+}
+
+private struct AgentIdentitySection: View {
+    @Binding var agent: Agent
+
+    var body: some View {
+        Section("Agent") {
+            TextField("Name", text: $agent.name)
+                .textContentType(.nickname)
+            TextField("Instructions", text: $agent.instructions, axis: .vertical)
+                .lineLimit(5...12)
+        }
+    }
+}
+
+private struct AgentPermissionSection: View {
+    @Binding var agent: Agent
+
+    private var description: String {
+        switch agent.access ?? .off {
+        case .off: return "The agent can chat without using device tools."
+        case .ask: return "The agent pauses so you can review each tool request."
+        case .automatic: return "The agent can use tools and delegate model requests without pausing for approval."
+        }
+    }
+
+    var body: some View {
+        Section("Tool access") {
+            Picker("Permission", selection: Binding(
+                get: { agent.access ?? .off },
+                set: { agent.access = $0 }
+            )) {
+                ForEach(Access.allCases, id: \.self) { access in
+                    Text(access.rawValue).tag(access)
+                }
+            }
+            .pickerStyle(.navigationLink)
+            Text(description)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
     }
 }

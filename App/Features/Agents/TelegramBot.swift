@@ -11,21 +11,37 @@ struct TelegramBot: View {
 
     var body: some View {
         Form {
-            Section("Telegram Bot API") {
+            Section("Bot credentials") {
                 SecureField("Bot token", text: $token)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled()
-                TextField("Allowed sender ID", text: $chat).keyboardType(.numberPad)
-                TextField("Optional group ID (negative)", text: $groupID).keyboardType(.numbersAndPunctuation)
-            }.disabled(listening)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .textContentType(.password)
+                TextField("Allowed sender ID", text: $chat)
+                    .keyboardType(.numberPad)
+                TextField("Optional group ID", text: $groupID)
+                    .keyboardType(.numbersAndPunctuation)
+            }
+            .disabled(listening)
             Section {
                 Toggle("Listen while open", isOn: $listening)
                     .disabled(!listening && (token.isEmpty || (!groupID.isEmpty && (Int64(groupID) ?? 0) >= 0) || (Int64(chat) ?? 0) <= 0 || workspace.running != nil))
-                Text(status).foregroundStyle(.secondary)
+                if listening || status.hasPrefix("Stopped") {
+                    Label(status.isEmpty ? "Starting listener" : status, systemImage: status == "Working" ? "hourglass" : "antenna.radiowaves.left.and.right")
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("The listener runs only while this screen stays open.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             } footer: {
-                Text("Use a dedicated bot without a webhook. Leave group ID empty for private messages. In a group only /tact messages from the allowed sender are forwarded. Answers are visible to the group. Answers are sent back automatically. Other updates are discarded. This session uses the agent’s current tool grants. Leave this screen to stop listening.")
+                Text("Use a dedicated bot without a webhook. Leave the group ID empty for private messages. In a group, only /tact messages from the allowed sender are forwarded, and replies are visible to the group. Other updates are discarded. This connection uses the agent’s current tool permissions.")
             }
         }
-        .navigationTitle("Telegram")
+        .navigationTitle("Messaging connection")
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: listening) { _, active in
+            if !active && !status.hasPrefix("Stopped") { status = "" }
+        }
         .task(id: listening) {
             guard listening, let owner = Int64(chat) else { return }
             let api = TelegramAPI(token: token)
