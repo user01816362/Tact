@@ -31,6 +31,8 @@ audience: [engineering]
 
 Read [the app workflow](../.github/workflows/build.yml) and [compiler workflow](../.github/workflows/toolchain.yml) before changing triggers. The version in [project.yml](../project.yml) is the development target. A stable release requires a deliberate tag.
 
+The [nightly channel](https://github.com/user01816362/Tact/releases/tag/nightly) and compiler channel use fixed tags `nightly` and `compiler`. Their release notes identify the run, attempt and commit. Each new publication replaces the channel assets. The compiler channel uses stable names even when Swift changes. Omitted optional outputs are retired. Historical builds remain identifiable in Actions.
+
 ## Monitor a build
 
 Run the following from the repository. Replace the example run number with the one for the intended commit.

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 concurrency:
   group: tact-app-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -35,8 +35,12 @@ jobs:
       contents: write
     if: github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || startsWith(github.ref, 'refs/tags/v')
     steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v8.0.2
         with:
+          path: dist
           name: Tact-unsigned
       - name: Publish release assets
         env:
@@ -45,8 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes Tact.ipa Tact.ipa.sha256
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes dist/Tact.ipa dist/Tact.ipa.sha256
           else
-            gh release create "nightly-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --target "$GITHUB_SHA" --prerelease \
-              --notes "Unsigned IPA for $GITHUB_SHA. Sign before installation." Tact.ipa Tact.ipa.sha256
+            python3 Scripts/publish.py nightly
           fi

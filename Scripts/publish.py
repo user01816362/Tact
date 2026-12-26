@@ -1,0 +1,123 @@
+"""Update one mutable prerelease. Keep previous assets until replacement uploads verify."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+env = os.environ
+repo = env["GITHUB_REPOSITORY"]
+channel = sys.argv[1]
+if channel not in {"compiler", "nightly"}:
+    raise ValueError("Unknown release channel")
+run = int(env["GITHUB_RUN_ID"])
+attempt = int(env["GITHUB_RUN_ATTEMPT"])
+sha = env["GITHUB_SHA"]
+identity = f"{run}.{attempt}"
+base = f"repos/{repo}"
+
+
+def gh(*args):
+    return subprocess.check_output(["gh", *args], text=True).strip()
+
+
+def api(path, method="GET", **fields):
+    args = ["api", f"{base}/{path}", "--method", method]
+    for key, value in fields.items():
+        args.extend(["-f", f"{key}={value}"])
+    output = gh(*args)
+    return json.loads(output) if output else None
+
+
+def assets():
+    return {a["name"]: a for a in api(f"releases/{release_id}/assets?per_page=100")}
+
+
+def rename(asset, name):
+    api(f"releases/assets/{asset['id']}", "PATCH", name=name)
+
+
+def delete(asset):
+    api(f"releases/assets/{asset['id']}", "DELETE")
+
+
+directory = Path("dist")
+if channel == "nightly":
+    names = {"Tact.ipa": "Tact.ipa"}
+    title = "Tact Nightly"
+    detail = "Unsigned iOS 27 IPA. Sign before installing."
+else:
+    swift = env["SWIFT_TAG"]
+    names = {f"LCToolchain-{swift}.framework.zip": "LCToolchain.framework.zip"}
+    if env["XCFRAMEWORK"] == "true":
+        names[f"LCToolchain-{swift}.xcframework.zip"] = "LCToolchain.xcframework.zip"
+    if env["STUDIO"] == "true":
+        names["Tact+Studio.ipa"] = "Tact+Studio.ipa"
+    title = "Tact Compiler"
+    detail = f"{swift} · Swift, Clang and LLD for ARM64 iOS 27."
+
+notes = (f"{detail}\n\nBuild [{identity}](https://github.com/{repo}/actions/runs/{run}/attempts/{attempt})"
+         f" · [Commit {sha[:8]}](https://github.com/{repo}/commit/{sha})")
+files = {}
+for source, name in names.items():
+    path = directory / source
+    with path.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    if digest != (directory / (source + ".sha256")).read_text().split()[0]:
+        raise ValueError(f"Bad checksum for {source}")
+    output = directory / name
+    path.replace(output)
+    check = directory / (name + ".sha256")
+    check.write_text(f"{digest}  {name}\n")
+    files[name] = digest
+    files[check.name] = hashlib.sha256(check.read_bytes()).hexdigest()
+
+tags = json.loads(gh("release", "list", "--limit", "1000", "--json", "tagName"))
+if channel not in {item["tagName"] for item in tags}:
+    gh("release", "create", channel, "--target", sha, "--prerelease", "--latest=false",
+       "--title", title, "--notes", notes, *(str(directory / n) for n in files))
+    sys.exit(0)
+
+release = api(f"releases/tags/{channel}")
+release_id = release["id"]
+if not release["prerelease"] or release.get("immutable"):
+    raise RuntimeError("Refusing to replace a stable or immutable release")
+old_sha = api(f"git/ref/tags/{channel}")["object"]["sha"]
+if old_sha != sha and api(f"compare/{old_sha}...{sha}")["status"] != "ahead":
+    raise RuntimeError("Refusing to move the channel backwards")
+previous = assets()
+pending = f"pending-{identity}-"
+backup = f"previous-{identity}-"
+saved, promoted = {}, {}
+try:
+    with tempfile.TemporaryDirectory(dir=directory) as tmp:
+        for name in files:
+            os.link(directory / name, Path(tmp) / (pending + name))
+        gh("release", "upload", channel, *(str(p) for p in Path(tmp).iterdir()))
+    uploaded = assets()
+    for name, digest in files.items():
+        if uploaded[pending + name]["digest"] != "sha256:" + digest:
+            raise ValueError(f"Uploaded digest mismatch for {name}")
+    for name, asset in previous.items():
+        rename(asset, backup + name)
+        saved[name] = asset
+    for name in files:
+        asset = uploaded[pending + name]
+        rename(asset, name)
+        promoted[name] = asset
+    gh("api", f"{base}/git/refs/tags/{channel}", "-X", "PATCH", "-f", f"sha={sha}", "-F", "force=true")
+    api(f"releases/{release_id}", "PATCH", name=title, body=notes, target_commitish=sha)
+except Exception:
+    for name, asset in promoted.items():
+        rename(asset, pending + name)
+    for name, asset in saved.items():
+        rename(asset, name)
+    gh("api", f"{base}/git/refs/tags/{channel}", "-X", "PATCH", "-f", f"sha={old_sha}", "-F", "force=true")
+    for name, asset in assets().items():
+        if name.startswith(pending):
+            delete(asset)
+    raise
+for asset in saved.values():
+    delete(asset)

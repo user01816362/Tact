@@ -19,7 +19,7 @@ audience: [users]
 
 ## Install a nightly
 
-1. Open [Releases](https://github.com/user01816362/Tact/releases). Choose a successful nightly with both `Tact.ipa` and `Tact.ipa.sha256`.
+1. Open the [nightly release](https://github.com/user01816362/Tact/releases/tag/nightly). Download both `Tact.ipa` and `Tact.ipa.sha256`.
 2. In the download directory, run `shasum -a 256 -c Tact.ipa.sha256` before signing. If verification fails, discard the download.
 3. Sign and install the IPA. Keep the widget extension and grant the same App Group to both targets for shared activity summaries.
 

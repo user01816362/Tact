@@ -63,20 +63,28 @@ jobs:
             LCToolchain-*.zip*
             Tact+Studio.ipa*
   release:
-    if: inputs.publish
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    concurrency:
+      group: tact-compiler-publication
+      cancel-in-progress: false
     needs: compiler
     runs-on: ubuntu-26.04
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v8.0.2
         with:
+          path: dist
           name: compiler
       - run: sha256sum -c *.sha256
+        working-directory: dist
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           SWIFT_TAG: ${{ needs.compiler.outputs.swift }}
-        run: |
-          gh release create "compiler-$SWIFT_TAG-$GITHUB_RUN_ID" --target "$GITHUB_SHA" --prerelease \
-            --notes "Swift, Clang and LLD for iOS 27 arm64. Sign embedded components before installation." ./*
+          STUDIO: ${{ inputs.studio }}
+          XCFRAMEWORK: ${{ inputs.xcframework }}
+        run: python3 Scripts/publish.py compiler
