@@ -1,7 +1,7 @@
 ---
 title: "Release operations"
 date: 2026-12-26
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 version: 1.0.0
 status: development
 audience: [engineering]
@@ -43,7 +43,9 @@ gh run watch 51947802673 --exit-status
 gh run view 51947802673 --log-failed
 ```
 
-Confirm both archive and publish jobs succeeded. Compare the source commit with the release notes. A green archive cannot establish device signing, microphone behavior or widget provisioning. Retain the app extension when signing. The app and widget require the same App Group for activity snapshots.
+The **groups** job runs [Swift group checks](../Scripts/verify-groups.sh) on a separate Ubuntu runner while Xcode is queued. It checks member selection, routing, branch history and decoding. The Xcode job repeats these checks alongside inbox, provider and tool tests. Publication requires both jobs to pass.
+
+Confirm the group, archive and publish jobs succeeded. Compare the source commit with the release notes. A green archive cannot establish device signing, microphone behavior or widget provisioning. Retain the app extension when signing. The app and widget require the same App Group for activity snapshots.
 
 ## Package the compiler
 

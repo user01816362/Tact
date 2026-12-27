@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+[[ "${GITHUB_ACTIONS:-}" == true ]] || exit 1
+swiftc -swift-version 6 -parse-as-library \
+  App/Core/Conversations/{Agent,BotRoom,ChatBot,GroupRecipients,GroupSetup}.swift \
+  Scripts/Checks/{GroupChecks,GroupRunner}.swift -o "$RUNNER_TEMP/GroupChecks"
+"$RUNNER_TEMP/GroupChecks"

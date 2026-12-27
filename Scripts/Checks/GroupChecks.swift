@@ -1,9 +1,24 @@
 import Foundation
 
 enum GroupChecks {
-    static func verify(_ original: Agent, bot: ChatBot, local: Conversation, channel: Conversation) throws {
+    @discardableResult
+    static func verify() throws -> BotRoom {
+        let original = Agent(name: "Research")
+        var bot = ChatBot()
+        bot.copyInstructions(from: original)
         let other = Agent(name: "Research Desk")
         let members = [original, other]
+        var setup = GroupSetup(including: original.id)
+        precondition(!setup.valid)
+        setup.toggle(other.id)
+        precondition(setup.valid && setup.suggestedName(members) == "Research & Research Desk")
+        setup.toggle(original.id)
+        setup.toggle(original.id)
+        precondition(setup.members == [other.id, original.id])
+        for _ in 0..<7 { setup.toggle(UUID()) }
+        precondition(setup.valid && setup.members.count == 6)
+        setup.members = [other.id, other.id]
+        precondition(!setup.valid)
         let selected = try GroupRecipients.resolve("@Research Desk, @Research @Research check", selected: [], members: members)
         precondition(selected.map(\.id) == [other.id, original.id])
         do {
@@ -44,13 +59,15 @@ enum GroupChecks {
         let room = BotRoom(name: "Group", members: order, messages: [ask, first, retry], pinned: true)
         let branch = RoomMessage.branch(endingAt: retry.id, in: room.messages)
         precondition(branch.map(\.id) == [retry.id, ask.id])
-        let newer = Conversation(bot: true, botID: bot.id, agent: bot.identity)
-        let inbox = BotInbox(bots: [bot], rooms: [room], chats: [newer, local, channel], query: "question")
-        precondition(inbox.hits.count == 2)
-        precondition(inbox.hits.contains { $0.destination == .chat(bot.id, session: local.id, focus: local.turns[0].id) })
-        precondition(inbox.hits.contains { $0.destination == .group(room.id, focus: ask.id) })
-        let all = BotInbox(bots: [bot], rooms: [room], chats: [local], query: "")
-        precondition(all.entries.first?.id == room.id && all.hits.isEmpty)
-        print("Group addressing, ordering, branch context and private inbox search passed")
+        var legacy = room
+        legacy.pinned = nil
+        let decoded = try JSONDecoder().decode(BotRoom.self, from: JSONEncoder().encode(legacy))
+        precondition(decoded.id == room.id && decoded.pinned == nil && decoded.messages.first?.quoted == nil)
+        precondition(decoded.messages.last?.retryOf == first.id)
+        var loop = RoomMessage(task: task, author: nil, speaker: "You", parent: task, retryOf: nil, body: "Loop")
+        loop.id = task
+        precondition(RoomMessage.branch(endingAt: task, in: [loop]).count == 1)
+        print("Group setup, addressing, order, branch isolation and legacy decoding passed")
+        return room
     }
 }

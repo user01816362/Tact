@@ -60,7 +60,7 @@ Direct tasks accept up to eight tool calls per model response and ten rounds. A 
 | Parent ID | Previous entry on this branch |
 | Retry ID | Original answer when regenerating |
 
-[GroupRecipients](../App/Core/Conversations/GroupRecipients.swift) resolves mentions against the complete roster before checking paused identities. Both the composer and the runner use this resolver. An explicit selection defines reply order and must agree with any mentions. The archive records recipient IDs and display names at send time. [GroupSetup](../App/Core/Conversations/GroupSetup.swift) preserves the room ID and history across membership edits.
+[GroupRecipients](../App/Core/Conversations/GroupRecipients.swift) resolves mentions against the complete roster before checking paused identities. Both the composer and the runner use this resolver. An explicit selection defines reply order and must agree with any mentions. The archive records recipient IDs and display names at send time. [Group editing](../App/Core/Conversations/GroupEditing.swift) preserves the room ID and history across membership edits.
 
 [GroupRun](../App/Core/Conversations/GroupRun.swift) walks at most 24 completed ancestors and takes up to 8,000 characters per entry. A retry follows the original parent. It uses the current model and agent configuration, so results can differ. A local UUID identifies a record. It does not authenticate a remote author.
 
