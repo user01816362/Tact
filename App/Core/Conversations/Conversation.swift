@@ -33,7 +33,8 @@ extension Conversation {
         for prior in turns.dropLast() where prior.status == "Completed" {
             if isChannel && prior.delivery != "Sent" { continue }
             result.append(["role": "user", "content": prior.prompt])
-            result.append(["role": "assistant", "content": prior.reply])
+            let answer = isChannel ? prior.editedDelivery ?? prior.reply : prior.reply
+            result.append(["role": "assistant", "content": answer])
         }
         return result
     }

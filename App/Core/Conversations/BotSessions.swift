@@ -17,6 +17,7 @@ extension Workspace {
         }
         data.bots = updated
         guard save() else { data.bots = old; return false }
+        if bot.paused { channels[bot.id]?.stop() }
         if bot.paused && (data.chats.contains { $0.id == running && $0.agent.id == bot.id }
             || data.rooms?.contains(where: { $0.id == running && $0.members.contains(bot.id) }) == true) {
             stop()

@@ -7,7 +7,7 @@ extension Workspace {
         let text: String
     }
 
-    func botReply(_ prompt: String, agent: Agent, route: BotRoute, update: Int) async throws -> Outgoing? {
+    func botReply(_ prompt: String, agent: Agent, route: BotRoute, update: Int, messageID: Int) async throws -> Outgoing? {
         try Task.checkCancellation()
         let provider = data.provider(for: agent.id)
         guard running == nil, route.endpoint == provider.endpoint,
@@ -20,7 +20,7 @@ extension Workspace {
         guard !data.chats.contains(where: { chat in
             chat.route?.account == route.account && chat.turns.contains { $0.incomingID == update }
         }) else { return nil }
-        run(prompt, in: conversation, provider: provider, incomingID: update)
+        run(prompt, in: conversation, provider: provider, incomingID: update, sourceMessageID: messageID)
         let target = conversation.id
         let job = task
         await withTaskCancellationHandler {

@@ -12,6 +12,8 @@ struct Turn: Identifiable, Codable {
     var failure: String?
     var incomingID: Int?
     var delivery: String?
+    var sourceMessageID: Int?
+    var editedDelivery: String?
     var receiptIDs: [Int]?
     var reply = ""
     var status = "Running"

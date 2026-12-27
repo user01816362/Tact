@@ -15,10 +15,12 @@ extension Workspace {
         run(prompt, in: conversation, provider: provider)
     }
 
-    func run(_ prompt: String, in conversation: Conversation, provider: Provider, incomingID: Int? = nil) {
+    func run(_ prompt: String, in conversation: Conversation, provider: Provider,
+             incomingID: Int? = nil, sourceMessageID: Int? = nil) {
         var current = conversation
         if let last = current.turns.indices.last { current.turns[last].recovery = nil }
-        current.turns.append(Turn(prompt: prompt, model: provider.model, incomingID: incomingID))
+        current.turns.append(Turn(prompt: prompt, model: provider.model,
+                                  incomingID: incomingID, sourceMessageID: sourceMessageID))
         data.chats.removeAll { $0.id == current.id }
         data.chats.insert(current, at: 0)
         startTurn(current, provider: provider, recovery: nil)

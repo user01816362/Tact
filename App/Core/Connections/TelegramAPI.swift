@@ -25,6 +25,12 @@ struct TelegramAPI {
                 let is_topic_message: Bool?
                 let reply_to_message: Original?
                 let chat: Chat
+                struct Document: Decodable {
+                    let file_id: String
+                    let file_size: Int?
+                }
+                var document: Document?
+                var caption: String?
                 let text: String?
                 let date: Int
             }
@@ -57,16 +63,21 @@ struct TelegramAPI {
         return receipt.result.message_id
     }
 
+    func endpoint(_ method: String, file: Bool = false) throws -> URL {
+        let root = file ? "https://api.telegram.org/file/bot" : "https://api.telegram.org/bot"
+        guard token.wholeMatch(of: #/[0-9]+:[a-zA-Z0-9_-]+/#) != nil,
+              let url = URL(string: root + token + "/" + method) else { throw Error.invalid }
+        return url
+    }
+
     @MainActor
     func request<T: Decodable>(_ method: String, _ fields: [String: Any],
                                observe: RetryObserver? = nil) async throws -> T {
-        guard token.wholeMatch(of: #/[0-9]+:[a-zA-Z0-9_-]+/#) != nil,
-              let url = URL(string: "https://api.telegram.org/bot\(token)/\(method)") else { throw Error.invalid }
-        var request = URLRequest(url: url)
+        var request = URLRequest(url: try endpoint(method))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: fields)
-        let kind: RetryPolicy.Kind = ["getUpdates", "getMe", "getWebhookInfo"].contains(method) ? .read : .delivery
+        let kind: RetryPolicy.Kind = ["getUpdates", "getMe", "getWebhookInfo", "getFile"].contains(method) ? .read : .delivery
         let data = try await NetworkClient.data(request, kind: kind, observe: observe)
         return try JSONDecoder().decode(T.self, from: data)
     }

@@ -26,6 +26,11 @@ struct ChannelTranscript: View {
                                 }
                             }
                             TurnResponse(turn: turn)
+                            if let edit = turn.editedDelivery {
+                                Text("Edited reply").font(.caption)
+                                Text(verbatim: edit).textSelection(.enabled)
+                            }
+                            ChannelMessageActions(chat: chat, turn: turn)
                             if let delivery = turn.delivery {
                                 Label(delivery, systemImage: delivery == "Sent" ? "checkmark" : "exclamationmark.circle")
                                     .font(.caption).foregroundStyle(.secondary)

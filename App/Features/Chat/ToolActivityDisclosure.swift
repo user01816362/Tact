@@ -8,6 +8,17 @@ struct ToolActivityDisclosure: View {
         if let step = steps.last, step.state.active {
             return step.state == .waiting ? "Waiting for approval" : step.title
         }
+        if steps.count == 1, let step = steps.first, step.state == .completed {
+            switch step.operation {
+            case "read_file": return "Read " + (step.filename ?? "file")
+            case "write_file": return step.isMemory ? "Memory updated" : "Saved " + (step.filename ?? "file")
+            case "recall": return "Read memory"
+            case "list_files": return "Listed files"
+            case "remember": return "Memory updated"
+            case "check_swift_syntax": return "Checked Swift syntax"
+            default: break
+            }
+        }
         let issues = steps.count { $0.state != .completed }
         let actions = steps.count == 1 ? "1 action" : "\(steps.count) actions"
         return issues == 0 ? actions : "\(actions) · \(issues) incomplete"
@@ -42,8 +53,9 @@ struct ToolActivityDisclosure: View {
             .padding(.vertical, 8)
         } label: {
             Label(summary, systemImage: "wrench.and.screwdriver")
-                .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+                .font(.subheadline.weight(.medium)).foregroundStyle(.primary)
         }
+        .tint(.primary)
     }
 }
 

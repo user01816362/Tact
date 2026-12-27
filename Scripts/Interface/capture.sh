@@ -25,6 +25,20 @@ print(udid)
 ')
 # The runner checkout is disposable. Only the simulator uses this sample data.
 cp Scripts/Interface/PreviewApp.swift App/TactApp.swift
+cp Scripts/Interface/{FixtureTransport,BotScenario}.swift App/
+# Use reserved test hosts and a local URLProtocol for every simulator provider and channel request.
+python3 - <<'PY'
+from pathlib import Path
+network = Path("App/Core/Network/NetworkClient.swift")
+source = network.read_text()
+needle = "let config = URLSessionConfiguration.ephemeral"
+assert source.count(needle) == 1
+network.write_text(source.replace(needle, needle + "\n        config.protocolClasses = [FixtureTransport.self]"))
+api = Path("App/Core/Connections/TelegramAPI.swift")
+source = api.read_text()
+assert source.count("api.telegram.org") == 2
+api.write_text(source.replace("api.telegram.org", "fixture.invalid"))
+PY
 sips -z 1024 1024 App/Assets.xcassets/AppIcon.appiconset/Tact.png
 xcodegen generate
 derived="$RUNNER_TEMP/Preview"
@@ -67,6 +81,9 @@ for appearance in light dark; do
       exit 1
     fi
     sleep 1
+    if [[ "$screen" == botchat ]]; then
+      echo "Offline approval, write, interruption, bot recovery and channel checks passed"
+    fi
     name="$screen-$appearance"
     capture_screen "screenshots/$name.png"
     if [[ "${LOG_PREVIEWS:-false}" == true ]]; then

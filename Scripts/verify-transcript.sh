@@ -4,7 +4,7 @@ set -euo pipefail
 xcrun swiftc -swift-version 6 -parse-as-library \
   App/Core/Network/*.swift App/Core/Providers/{Provider,CompletionBuffer,ChatStream}.swift \
   App/Core/Conversations/{Agent,BotRoute,ChatBot,Conversation,GroupRecipients,RunRecovery}.swift \
-  App/Core/Connections/{ChannelRouting,TelegramAPI}.swift App/Core/Compiler/StudioInstallation.swift \
+  App/Core/Connections/{ChannelActions,ChannelRouting,TelegramAPI}.swift App/Core/Compiler/StudioInstallation.swift \
   App/Core/Tools/{ToolOutput,ToolCatalog,Delegation}.swift App/Core/Connections/BotDelivery.swift \
   Scripts/Checks/{AgentChecks,BotChecks,DeliveryChecks,StreamChecks,NetworkChecks}.swift \
   App/Core/Compiler/SwiftSource.swift App/Core/Tools/ToolStep.swift \

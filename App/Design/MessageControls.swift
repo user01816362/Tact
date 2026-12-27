@@ -32,7 +32,8 @@ struct MessageBar<Leading: View>: View {
             }
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 6)
+        .padding(.top, 6)
+        .padding(.bottom, 10)
         .tactContentWidth(880)
     }
 }

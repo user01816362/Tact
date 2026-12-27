@@ -15,6 +15,9 @@ struct BotInboxRow: View {
                     HStack {
                         Text(bot.identity.name).font(.headline).lineLimit(1)
                         if bot.pinned { Image(systemName: "pin.fill").font(.caption).accessibilityLabel("Pinned") }
+                        if workspace.channels[bot.id]?.active == true {
+                            Image(systemName: "link").font(.caption).accessibilityLabel("Channel active")
+                        }
                         Spacer()
                         if let date = turn?.date {
                             Text(date, format: .dateTime.hour().minute()).font(.caption).foregroundStyle(.secondary)

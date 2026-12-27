@@ -2,7 +2,7 @@ import Foundation
 
 extension TelegramAPI.Batch.Update.Message {
     func prompt(owner: Int64, group: Int64?, account: TelegramAPI.Identity.Account) -> String? {
-        guard from?.id == owner, let text else { return nil }
+        guard from?.id == owner, let text = text ?? caption else { return nil }
         let content = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !content.isEmpty else { return nil }
         guard let group else { return chat.type == "private" && chat.id == owner ? content : nil }

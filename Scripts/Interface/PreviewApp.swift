@@ -17,6 +17,10 @@ struct PreviewApp: App {
                 }
                 .task {
                     let screen = ProcessInfo.processInfo.environment["TACT_SCREEN"] ?? "chat"
+                    if screen == "botchat" {
+                        do { try await BotScenario.verify() }
+                        catch { fatalError("Offline bot scenario failed: " + error.localizedDescription) }
+                    }
                     prepare(profiles.active, screen: screen)
                     // Signal only after SwiftUI has mounted the selected tab and finished presenting its sheet.
                     try? await Task.sleep(for: .seconds(3))
