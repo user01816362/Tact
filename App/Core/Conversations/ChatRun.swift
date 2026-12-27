@@ -30,6 +30,7 @@ extension Workspace {
         var messages = [["role": "system", "content": agent.instructions +
                          "\nFor a bar chart use a fenced chart block with a JSON object mapping labels to numeric values."]]
         for prior in current.turns.dropLast() where prior.status == "Completed" {
+            if current.bot == true && prior.delivery != "Sent" { continue }
             messages.append(["role": "user", "content": prior.prompt])
             messages.append(["role": "assistant", "content": prior.reply])
         }
@@ -37,10 +38,16 @@ extension Workspace {
         let history = messages
         let id = current.id
         running = id
+        let chatOnly = recovery?.chatOnly == true || agent.permittedTools.isEmpty
+        if chatOnly && current.bot != true,
+           let i = data.chats.firstIndex(where: { $0.id == id }),
+           let j = data.chats[i].turns.indices.last {
+            data.chats[i].turns[j].recovery = RunRecovery(endpoint: provider.endpoint, chatOnly: true)
+        }
         save()
         task = Task {
             do {
-                if agent.permittedTools.isEmpty {
+                if chatOnly {
                     try await provider.stream(history, observe: retryObserver(for: id)) { text in
                         await self.append(text, to: id)
                     }

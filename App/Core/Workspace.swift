@@ -95,6 +95,7 @@ enum WorkspacePresentation: Identifiable {
         if let i = data.chats.firstIndex(where: { $0.id == running }),
            let j = data.chats[i].turns.indices.last {
             data.chats[i].turns[j].status = status
+            if status == "Completed" && data.chats[i].bot == true { data.chats[i].turns[j].delivery = "Not sent" }
             if status != "Failed" || data.chats[i].bot == true { data.chats[i].turns[j].recovery = nil }
         }
         notify("Task " + status.lowercased())

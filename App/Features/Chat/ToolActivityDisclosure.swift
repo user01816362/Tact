@@ -25,7 +25,13 @@ struct ToolActivityDisclosure: View {
                         Text("\(step.permission.rawValue.capitalized) · \(step.started, style: .time)")
                             .font(.caption).foregroundStyle(.secondary)
                         ForEach(step.children ?? []) { child in
-                            StepLine(title: child.title, state: child.state).padding(.leading, 16)
+                            VStack(alignment: .leading, spacing: 4) {
+                                StepLine(title: child.title, state: child.state)
+                                if let failure = child.failure {
+                                    Text(failure).font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                            .padding(.leading, 16)
                         }
                         if let review = workspace.review, review.id == step.id {
                             Button("Review action") { workspace.presentation = .toolReview(review) }

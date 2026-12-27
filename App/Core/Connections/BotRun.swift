@@ -15,7 +15,9 @@ extension Workspace {
         }
         let conversation = data.chats.first { $0.bot == true && $0.agent.id == agent.id && $0.route == route }
             ?? Conversation(bot: true, route: route, agent: agent)
-        guard !conversation.turns.contains(where: { $0.incomingID == update }) else { return nil }
+        guard !data.chats.contains(where: { chat in
+            chat.route?.account == route.account && chat.turns.contains { $0.incomingID == update }
+        }) else { return nil }
         run(prompt, in: conversation, provider: data.provider, incomingID: update)
         let target = conversation.id
         let job = task
@@ -31,15 +33,13 @@ extension Workspace {
               result.incomingID == update, result.status == "Completed" else {
             throw Provider.Failure.incomplete
         }
-        let message = Outgoing(conversation: target, turn: result.id, text: String(result.reply.prefix(4000)))
-        markDelivery(message, status: "Delivery unconfirmed")
-        return message
+        return Outgoing(conversation: target, turn: result.id, text: result.reply)
     }
 
-    func markDelivery(_ message: Outgoing, status: String) {
+    func markDelivery(_ message: Outgoing, status: String) throws {
         guard let i = data.chats.firstIndex(where: { $0.id == message.conversation }),
-              let j = data.chats[i].turns.firstIndex(where: { $0.id == message.turn }) else { return }
+              let j = data.chats[i].turns.firstIndex(where: { $0.id == message.turn }) else { throw CancellationError() }
         data.chats[i].turns[j].delivery = status
-        save()
+        guard save() else { throw Provider.Failure.storage }
     }
 }

@@ -44,9 +44,9 @@ There is no static operating-system distribution list. Source names, description
 
 | Area | Available in the client | Remaining work for 1.0 |
 | --- | --- | --- |
-| Conversations | Streaming, attachments, branches, Markdown, charts and per-thread drafts in memory | Live speech and editable smart send |
-| Agents | Instructions, symbols, colors, scoped files, memory, per-call approval and bounded text delegation | Independent child lifecycles and enforced resource policies |
-| Bots | Foreground connections, separate transcripts, group rounds, replies and retries | Persistent deployments with triggers and independent memory |
+| Conversations | Streaming, [request recovery](Recovery.md), attachments, branches, Markdown, charts and per-thread drafts in memory | Live speech and editable smart send |
+| Agents | Instructions, symbols, colors, scoped files, memory, per-tool controls, per-call approval, saved progress and bounded text delegation | Independent child lifecycles and enforced resource policies |
+| Bots | Foreground connections, routed transcripts, delivery status, group rounds, replies and retries | Persistent deployments with triggers and independent memory |
 | Activity | Local run details, task IDs, filters, local notifications and widget snapshots | Verified host identity, reconnect and durable events |
 | Accounts | Local profiles, HTTPS endpoints, key storage and model discovery | Supported provider sign-in flows |
 | Storage | Per-agent usage, preview, export, cache cleanup and history deletion | External folders, quotas and recovery |
@@ -110,7 +110,7 @@ Complete these gates before calling the requested full product 1.0. Current code
 
 ### Gate 2 — Agent tools, policy, and delegation
 
-- Replace one broad agent permission mode with per-tool and per-resource read/write/execute/network scopes while retaining an explicit automatic mode.
+- Extend the local per-tool controls with host-enforced resource scopes for reading, writing, execution and network access. Retain the explicit automatic mode.
 - Store typed tool calls/results and approval events; do not flatten tool activity into display-only strings.
 - Persist child runs with parent IDs, progress, bounded concurrency, effective policy, result schema, and artifact links.
 - Use a worktree/container/VM boundary on the host for code-changing work. A prompt instruction or SwiftUI toggle is not isolation.

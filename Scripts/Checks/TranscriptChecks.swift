@@ -4,6 +4,9 @@ import Foundation
 enum TranscriptChecks {
     static func main() async throws {
         try await NetworkChecks.verify()
+        try await AgentChecks.verify()
+        try await DeliveryChecks.verify()
+        try await StreamChecks.verify()
         let input = """
         ## Title
         - [x] Review

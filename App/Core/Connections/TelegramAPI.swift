@@ -2,7 +2,7 @@ import Foundation
 
 struct TelegramAPI {
     let token: String
-    enum Error: Swift.Error { case invalid, delivery }
+    enum Error: Swift.Error { case invalid }
     struct Batch: Decodable {
         struct Update: Decodable {
             struct Message: Decodable {

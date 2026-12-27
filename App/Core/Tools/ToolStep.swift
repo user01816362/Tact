@@ -19,6 +19,7 @@ struct ToolStep: Codable, Identifiable, Sendable {
         var id = UUID()
         let title: String
         var state: State = .running
+        var failure: String?
     }
 
     var isMemory: Bool { operation == "remember" || (operation == "write_file" && filename?.lowercased() == "memory.md") }

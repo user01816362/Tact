@@ -3,9 +3,12 @@ import Foundation
 struct HTTPFailure: LocalizedError {
     let code: Int
     let retryAfter: TimeInterval?
+    let retryForbidden: Bool
 
     init(_ response: HTTPURLResponse, now: Date = .now) {
         code = response.statusCode
+        retryForbidden = response.value(forHTTPHeaderField: "x-should-retry")?
+            .trimmingCharacters(in: .whitespaces).lowercased() == "false"
         let seconds = Self.seconds(response.value(forHTTPHeaderField: "Retry-After"), now: now)
         let milliseconds = Self.number(response.value(forHTTPHeaderField: "retry-after-ms")).map { $0 / 1000 }
         retryAfter = [seconds, milliseconds].compactMap { $0 }.max()

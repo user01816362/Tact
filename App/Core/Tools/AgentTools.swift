@@ -1,18 +1,5 @@
 import Foundation
 
-enum Access: String, Codable, CaseIterable {
-    case off = "Chat only"
-    case ask = "Ask each time"
-    case automatic = "YOLO · tools"
-}
-
-struct ToolOutput: Sendable {
-    let text: String
-    let failed: Bool
-    static func success(_ text: String) -> Self { Self(text: text, failed: false) }
-    static func failure(_ text: String) -> Self { Self(text: text, failed: true) }
-}
-
 struct AgentTools: Sendable {
     let id: UUID
 

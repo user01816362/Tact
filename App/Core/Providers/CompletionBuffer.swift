@@ -88,7 +88,8 @@ struct CompletionBuffer {
             return ModelReply(content: text, calls: [])
         }
         // A truncated or malformed batch must never execute even its first action.
-        guard reason == "tool_calls" || (receivedMessage && reason == nil) else { throw Provider.Failure.incomplete }
+        guard done || receivedMessage,
+              reason == "tool_calls" || (receivedMessage && reason == nil) else { throw Provider.Failure.incomplete }
         var seen = Set<String>()
         var calls: [ModelReply.Call] = []
         for index in 0..<pending.count {

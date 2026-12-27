@@ -9,13 +9,17 @@ extension Workspace {
         save()
     }
 
-    func resume(_ turn: Turn) {
-        guard running == nil, let state = turn.recovery,
-              let index = data.chats.firstIndex(where: { $0.turns.last?.id == turn.id && $0.bot != true }),
+    func resume(_ id: UUID) {
+        // A dialog can outlive its checkpoint. Only use the current copy in this profile.
+        guard running == nil,
+              let index = data.chats.firstIndex(where: { $0.turns.last?.id == id && $0.bot != true }),
               let last = data.chats[index].turns.indices.last else { return }
+        let turn = data.chats[index].turns[last]
+        guard turn.status == "Failed" || turn.status == "Interrupted", let state = turn.recovery else { return }
         let provider = data.provider
+        let agent = effectiveAgent(data.chats[index].agent)
         guard provider.endpoint == state.endpoint, provider.model == turn.model,
-              !effectiveAgent(data.chats[index].agent).permittedTools.isEmpty else {
+              state.canResume(with: agent) else {
             issue = Provider.Failure.changed.localizedDescription
             return
         }

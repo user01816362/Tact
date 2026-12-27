@@ -21,6 +21,7 @@ enum NetworkChecks {
         precondition(delay(failure(503, ["Retry-After": "Thu, 01 Jan 1970 00:00:12 GMT"])) == 12)
         precondition(delay(failure(429, ["retry-after-ms": "1250"])) == 1.25)
         precondition(delay(failure(429, ["Retry-After": "61"])) == nil)
+        precondition(delay(failure(503, ["x-should-retry": "false"])) == nil)
         precondition(delay(failure(429, ["Retry-After": "30"]), waited: 40) == nil)
         precondition(delay(failure(401)) == nil && delay(failure(403)) == nil)
         precondition(delay(failure(502)) == nil && delay(failure(502), .read) != nil)
@@ -63,6 +64,10 @@ enum NetworkChecks {
             fatalError("Incomplete stream executed")
         } catch Provider.Failure.incomplete {}
         _ = try buffer.consume(Data(end.utf8))
+        do {
+            _ = try buffer.finish(done: false)
+            fatalError("Accepted a tool batch without the stream terminator")
+        } catch Provider.Failure.incomplete {}
         let response = try buffer.finish(done: true)
         precondition(response.content == "Looking")
         precondition(response.calls.map(\.id) == ["a", "b"])

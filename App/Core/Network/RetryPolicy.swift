@@ -19,6 +19,7 @@ enum RetryPolicy {
         guard retries < maximumRetries, kind != .delivery else { return nil }
         let delay: Double
         if let failure = error as? HTTPFailure {
+            guard !failure.retryForbidden else { return nil }
             switch failure.code {
             case 408, 429, 503: break
             case 500, 502, 504: guard kind == .read else { return nil }

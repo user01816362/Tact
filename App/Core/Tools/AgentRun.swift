@@ -24,8 +24,9 @@ extension Workspace {
             guard provider.endpoint == data.provider.endpoint, provider.model == data.provider.model else {
                 throw Provider.Failure.changed
             }
-            let permitted = effectiveAgent(agent).permittedTools
-            guard !permitted.isEmpty else { throw Provider.Failure.changed }
+            let current = effectiveAgent(agent)
+            guard state.canResume(with: current) else { throw Provider.Failure.changed }
+            let permitted = current.permittedTools
             let body = try JSONSerialization.data(withJSONObject: [
                 "model": provider.model, "messages": state.messages(after: history),
                 "tools": permitted.map(\.definition), "stream": provider.streamTools ?? true
@@ -49,13 +50,13 @@ extension Workspace {
             for call in response.calls {
                 try Task.checkCancellation()
                 let live = effectiveAgent(agent)
-                guard live.permits(call), data.provider.endpoint == provider.endpoint else {
+                guard live.permits(call), data.provider == provider else {
                     throw Provider.Failure.changed
                 }
                 let step = ToolStep(operation: call.operation, filename: call.arguments["name"].map { String($0.prefix(96)) })
                 let request = ToolReview(step: step, agentName: agent.name, arguments: call.input)
-                let output = try await runTool(request, arguments: call.arguments, conversation: conversation,
-                                               tools: tools, provider: provider, automatic: live.access == .automatic,
+                let output = try await runTool(request, call: call, conversation: conversation,
+                                               tools: tools, provider: provider, agent: live,
                                                permitDelegation: !delegated)
                 if call.operation == "delegate" { delegated = true }
                 actions.append(.init(id: call.id, operation: call.operation, input: call.input, output: output.text))

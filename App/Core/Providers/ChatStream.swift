@@ -26,21 +26,30 @@ extension Provider {
         let request = try request(body: body)
         let (bytes, response) = try await NetworkClient.open(request, observe: observe)
         defer { bytes.task.cancel() }
+        return try await Self.readReply(bytes.lines, mimeType: response.mimeType, receive: receive)
+    }
+
+    static func readReply<Lines: AsyncSequence>(_ lines: Lines, mimeType: String?,
+                                                  receive: @Sendable (String) async -> Void) async throws -> ModelReply
+    where Lines.Element == String {
         var buffer = CompletionBuffer()
         var batch = ""
         var lastFlush = ContinuousClock.now
         var done = false
         var json = ""
-        let isJSON = response.mimeType?.lowercased().contains("json") == true
+        var streaming = false
+        let isJSON = mimeType?.lowercased().contains("json") == true
         do {
-            for try await line in bytes.lines {
+            for try await line in lines {
                 try Task.checkCancellation()
                 if isJSON || !json.isEmpty || line.hasPrefix("{") {
-                    json += line
+                    guard !streaming else { throw Failure.incomplete }
+                    json += line + "\n"
                     guard json.utf8.count <= 16_777_216 else { throw Failure.limit }
                     continue
                 }
                 guard line.hasPrefix("data:") else { continue }
+                streaming = true
                 let value = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
                 if value == "[DONE]" { done = true; break }
                 if value.isEmpty { continue }

@@ -32,17 +32,22 @@ struct TurnProgressView: View {
                 Label(turn.failure ?? turn.status,
                       systemImage: turn.status == "Stopped" ? "stop.circle" : "exclamationmark.circle")
                     .font(.subheadline)
-                if turn.recovery != nil {
+                if let recovery = turn.recovery {
+                    let retry = recovery.exchanges.isEmpty
                     HStack {
-                        Button("Resume", systemImage: "play.fill") { confirming = true }
+                        Button(retry ? "Retry" : "Resume", systemImage: retry ? "arrow.clockwise" : "play.fill") { confirming = true }
                             .buttonStyle(.bordered)
                             .disabled(workspace.running != nil)
-                            .confirmationDialog("Resume this answer?", isPresented: $confirming, titleVisibility: .visible) {
-                                Button("Resume") { workspace.resume(turn) }
+                            .confirmationDialog(retry ? "Retry this request?" : "Resume this answer?", isPresented: $confirming, titleVisibility: .visible) {
+                                Button(retry ? "Retry" : "Resume") { workspace.resume(turn.id) }
                             } message: {
-                                Text("This replaces the unfinished part of the reply and sends the saved conversation and tool results to the same model. The provider may charge for another request.")
+                                if retry {
+                                    Text("This replaces the partial reply and sends the conversation to the same model again. The provider may charge for another request.")
+                                } else {
+                                    Text("This replaces the unfinished part of the reply and sends the saved conversation and tool results to the same model. The provider may charge for another request.")
+                                }
                             }
-                        Button("Discard saved progress", role: .destructive) {
+                        Button("Discard", role: .destructive) {
                             workspace.discardRecovery(turn.id)
                         }
                         .buttonStyle(.borderless)

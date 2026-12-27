@@ -1,12 +1,13 @@
 import Foundation
 
 extension Workspace {
-    func runTool(_ request: ToolReview, arguments: [String: String], conversation: UUID,
-                 tools: AgentTools, provider: Provider, automatic: Bool,
+    func runTool(_ request: ToolReview, call: ModelReply.Call, conversation: UUID,
+                 tools: AgentTools, provider: Provider, agent: Agent,
                  permitDelegation: Bool) async throws -> ToolOutput {
         var step = request.step
         let allowed: Bool
-        if automatic {
+        let arguments = call.arguments
+        if agent.access == .automatic {
             allowed = true
             step.permission = .automatic
         } else {
@@ -27,6 +28,10 @@ extension Workspace {
                 record(step, conversation: conversation)
                 return .failure("Denied by user.")
             }
+            // The review may have been open while the user edited the profile.
+            guard running == conversation, data.provider == provider, effectiveAgent(agent).permits(call) else {
+                throw Provider.Failure.changed
+            }
             step.state = .running
             record(step, conversation: conversation)
             let output: ToolOutput
@@ -35,11 +40,11 @@ extension Workspace {
                 if permitDelegation, (1...3).contains(tasks.count) {
                     step.children = tasks.map { .init(title: String($0.prefix(100))) }
                     record(step, conversation: conversation)
-                    let result = try await provider.delegate(tasks) { index, state in
+                    output = try await provider.delegate(tasks) { index, state, failure in
                         step.children?[index].state = state
+                        step.children?[index].failure = failure
                         self.record(step, conversation: conversation)
                     }
-                    output = .success(result)
                 } else {
                     output = .failure("One delegation per turn, with one to three assignments.")
                 }

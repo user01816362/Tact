@@ -19,6 +19,7 @@ struct RunRecovery: Codable, Sendable {
     }
 
     let endpoint: String
+    var chatOnly: Bool?
     var exchanges: [Exchange] = []
 
     var prefix: String {
@@ -43,18 +44,33 @@ struct RunRecovery: Codable, Sendable {
         return messages
     }
 
+    private struct Write: Hashable {
+        let name: String
+        let text: String
+
+        init?(_ operation: String, _ arguments: [String: String]) {
+            guard let text = arguments["text"] else { return nil }
+            switch operation {
+            case "remember": name = "memory.md"
+            case "write_file": name = (arguments["name"] ?? "").lowercased()
+            default: return nil
+            }
+            self.text = text
+        }
+    }
+
     func validate(_ calls: [ModelReply.Call]) throws {
         let previous = exchanges.flatMap(\.actions)
         var ids = Set(previous.map(\.id))
-        var writes = previous.compactMap { entry -> [String: String]? in
-            guard ["write_file", "remember"].contains(entry.operation) else { return nil }
-            return try? JSONDecoder().decode([String: String].self, from: Data(entry.input.utf8))
+        var writes = Set<Write>()
+        for entry in previous where entry.operation == "write_file" || entry.operation == "remember" {
+            let args = try JSONDecoder().decode([String: String].self, from: Data(entry.input.utf8))
+            if let write = Write(entry.operation, args) { writes.insert(write) }
         }
         for call in calls {
             guard ids.insert(call.id).inserted else { throw Provider.Failure.duplicate }
-            if ["write_file", "remember"].contains(call.operation) {
-                guard !writes.contains(call.arguments) else { throw Provider.Failure.duplicate }
-                writes.append(call.arguments)
+            if let write = Write(call.operation, call.arguments), !writes.insert(write).inserted {
+                throw Provider.Failure.duplicate
             }
         }
     }

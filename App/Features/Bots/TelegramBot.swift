@@ -25,7 +25,7 @@ struct TelegramBot: View {
             .disabled(listening)
             Section {
                 Toggle("Listen while open", isOn: $listening)
-                    .disabled(!listening && (token.isEmpty || (!groupID.isEmpty && (Int64(groupID) ?? 0) >= 0) || (Int64(chat) ?? 0) <= 0 || workspace.running != nil))
+                    .disabled(!listening && (token.isEmpty || (!groupID.isEmpty && (Int64(groupID) ?? 0) >= 0) || (Int64(chat) ?? 0) <= 0))
                 if let notice = retry ?? (listening && status == "Working" ? workspace.retry : nil) {
                     RetryStatus(notice: notice)
                 } else if listening || status.hasPrefix("Stopped") {
@@ -74,28 +74,34 @@ struct TelegramBot: View {
                         guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
                         let route = BotRoute(account: account, sender: owner, chat: message.chat.id,
                                              endpoint: workspace.data.provider.endpoint)
-                        while workspace.running != nil {
+                        while let active = workspace.task {
                             status = "Waiting for the current task"
-                            try await Task.sleep(for: .milliseconds(500))
+                            await active.value
+                            try Task.checkCancellation()
                         }
                         status = "Working"
                         guard let reply = try await workspace.botReply(
                             prompt, agent: agent, route: route, update: update.update_id
                         ) else { continue }
-                        try Task.checkCancellation()
-                        do {
+                        status = "Sending reply"
+                        try await BotDelivery.deliver(reply.text, record: { progress in
+                            try workspace.markDelivery(reply, status: progress)
+                        }) { part in
                             let receipt: TelegramAPI.Receipt = try await api.request(
-                                "sendMessage", ["chat_id": String(route.chat), "text": reply.text]
+                                "sendMessage", ["chat_id": String(route.chat), "text": part]
                             )
-                            guard receipt.ok else { throw TelegramAPI.Error.delivery }
-                            workspace.markDelivery(reply, status: "Sent")
-                        } catch { throw TelegramAPI.Error.delivery }
+                            guard receipt.ok else { throw BotDelivery.Issue.unconfirmed }
+                        }
                     }
                 }
             } catch {
                 if !Task.isCancelled {
                     retry = nil
-                    if case TelegramAPI.Error.delivery = error {
+                    if case BotDelivery.Issue.tooLong = error {
+                        status = "Stopped. The reply is too long to send. Copy it from the bot conversation."
+                    } else if case Provider.Failure.storage = error {
+                        status = "Stopped. Couldn’t save delivery progress. Check the recipient’s chat."
+                    } else if case BotDelivery.Issue.unconfirmed = error {
                         status = "Stopped. Delivery is uncertain. Check the recipient’s chat before sending again."
                     } else {
                         status = "Stopped. Check the bot, provider and network before restarting."

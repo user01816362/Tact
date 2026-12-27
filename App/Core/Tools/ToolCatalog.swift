@@ -66,3 +66,18 @@ extension Agent {
         return true
     }
 }
+
+extension RunRecovery {
+    func canResume(with agent: Agent) -> Bool {
+        if chatOnly == true { return exchanges.isEmpty }
+        guard !agent.permittedTools.isEmpty else { return false }
+        // Stored tool results may contain files the agent no longer has permission to read.
+        return exchanges.allSatisfy { exchange in
+            exchange.actions.allSatisfy { action in
+                guard let args = try? JSONDecoder().decode([String: String].self, from: Data(action.input.utf8))
+                else { return false }
+                return agent.permits(.init(id: action.id, operation: action.operation, input: action.input, arguments: args))
+            }
+        }
+    }
+}

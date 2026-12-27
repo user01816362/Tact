@@ -9,7 +9,7 @@ audience: [users, engineering]
 
 # Network retries and agent recovery
 
-> **BLUF:** A short outage can trigger a bounded retry of the affected request. When a stream breaks after acceptance, Tact keeps any visible text and stops. For eligible direct agent runs, Resume submits the unfinished model request using the last completed exchanges.
+> **BLUF:** A short outage can trigger a bounded retry of the affected request. When a stream breaks after acceptance, Tact keeps any visible text and stops. Use Retry in a direct chat or Resume after a completed tool batch. Both actions require confirmation.
 
 **Contents**
 
@@ -28,17 +28,17 @@ audience: [users, engineering]
 | Outgoing bot message | None. An uncertain delivery must be checked with the recipient. |
 | Tool execution | None. A model retry never wraps the tool loop. |
 
-[RetryPolicy](../App/Core/Network/RetryPolicy.swift) allows up to three retries per request and up to 60 seconds of total backoff. The delay grows between attempts and includes jitter. Tact respects Retry-After seconds and HTTP dates, and the optional retry-after-ms hint. A delay beyond the remaining budget ends the request. The wait budget excludes network transfer time. Authentication, certificate and malformed response errors receive no automatic retry.
+[RetryPolicy](../App/Core/Network/RetryPolicy.swift) allows up to three retries per request and up to 60 seconds of total backoff. The delay grows between attempts and includes jitter. Tact respects Retry-After seconds and HTTP dates, and the optional retry-after-ms hint. A delay beyond the remaining budget or an explicit `x-should-retry: false` header ends the request. The wait budget excludes network transfer time. Authentication, certificate and malformed response errors receive no automatic retry.
 
 The policy draws on [HTTP retry semantics](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2), [Retry-After](https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3) and the [LiveContainer request policy](https://github.com/user01816362/LiveContainer/blob/cf50daa901db6fa91392420026a00f33e65c31cb/LiveContainerSwiftUI/Utilities/Agent/Streaming/LCAgentLLMClient%2BErrorsAndRetry.swift). Providers can still charge for repeated requests.
 
 ## What Resume restores
 
-A direct tool-enabled run saves completed tool calls and results before each model request. The profile archive uses complete file protection. A recovery point includes the endpoint, tool inputs and results. File and memory contents may be present. Tact keeps the authorization header out of the archive. Clear the recovery point before sharing a device or removing sensitive data.
+A direct chat stores the endpoint and whether the request was text only. Retry replaces the incomplete response in the same turn. A direct tool-enabled run saves completed tool calls and results before each model request. The profile archive uses complete file protection. A recovery point includes the endpoint, tool inputs and results. File and memory contents may be present. Tact keeps the authorization header out of the archive. Clear the recovery point before sharing a device or removing sensitive data.
 
-Resume requires the same provider endpoint and model. It replaces partial text for the unfinished model request. Completed actions are supplied as context. Before dispatching tools Tact checks the complete batch, validates tool permissions, rejects duplicate call IDs and identical repeated writes, then removes the checkpoint. If the app closes during a tool batch, check the resulting files before starting another run.
+Retry and Resume require the same provider endpoint and model. Tact checks current permissions before reusing previously saved tool results. It replaces partial text for the unfinished model request. Completed actions are supplied as context. A streamed tool request requires the final `[DONE]` event. Before dispatching tools Tact checks the complete batch, validates tool permissions, rejects duplicate call IDs and identical repeated writes, then removes the checkpoint. If the app closes during a tool batch, check the resulting files before starting another run.
 
-Completion, Stop, discarding the saved progress, sending another turn in the thread or deleting its history removes the recovery point. Chat-only, group and bot requests do not have this action. Local recovery does not keep a task executing after the app closes.
+Completion, Stop, discarding the saved progress, sending another turn in the thread or deleting its history removes the recovery point. Groups and bot requests have no automatic resume after interruption. Local recovery does not keep a task executing after the app closes.
 
 ## Device checks
 
@@ -47,4 +47,4 @@ Completion, Stop, discarding the saved progress, sending another turn in the thr
 3. Relaunch during a tool decision. Confirm no action executes automatically. Switch profiles and check the other profile has no access to the pending decision.
 4. Disable file writes on an existing agent. Verify a request in an older conversation cannot write or replace memory through a disabled operation.
 
-The [hosted regression checks](../Scripts/Checks/NetworkChecks.swift) cover retry timing, cancellation, interleaved arguments, truncated output and duplicate writes.
+The [hosted regression checks](../Scripts/Checks/) cover retry timing, cancellation, lost connections during streaming, permission changes, interleaved arguments, truncated replies, duplicate writes, partial delegation and interrupted delivery.

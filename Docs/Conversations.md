@@ -33,7 +33,7 @@ The presets use Chat Completions compatibility endpoints. Model availability and
 - Replies can include headings, numbered or bulleted lists, task checkboxes, quotes and pipe tables. Use at least three dashes per table separator. Tables larger than 12 columns or 100 data rows remain text. Checkboxes display the author’s report and cannot change a task.
 - If a compatible provider does not support streaming with tools, turn off **Stream agent responses** in **Provider and model**.
 - Tact shows a retry timer for short, temporary failures. Stop cancels a pending wait. If a request may have reached the provider, automatic retries stop. Check [recovery behavior](Recovery.md) before sending it again.
-- **Resume** retries just the pending model request for an eligible agent run. The saved exchange can contain file contents and memory. Use **Discard saved progress** to remove the recovery data while keeping the visible transcript.
+- Choose **Retry** to replace a partial response in the same chat. After a completed tool batch, **Resume** retries just the pending model request. The saved exchange can contain file contents and memory. Use **Discard** to remove the recovery data while keeping the visible transcript.
 - Ask for a fenced `chart` block containing a JSON object such as `{"Mon":3,"Tue":5}`. Tact displays up to 24 numeric entries as bars. Other fenced blocks display as copyable text.
 
 ## Set tool access
@@ -50,7 +50,7 @@ Create or edit an agent under **Agents**. Choose an icon and color, or keep the 
 
 Agents can list, read and replace text files in their own folder. Each write accepts up to 64 KiB. Memory occupies `memory.md`. Tool results go to the selected provider. Delegation permits one batch of up to three independent requests per turn. Each child receives its assignment and has no tools.
 
-Expand the action count above a reply to see what ran. Permission and outcome are recorded separately. A failed write can be allowed. **Memory updated** appears only after the file write succeeds. Each delegated assignment has a separate outcome. Tact stores up to 100 characters of each assignment in the conversation. Older entries retain their original event text.
+Expand the action count above a reply to see what ran. Permission and outcome are recorded separately. A failed write can be allowed. **Memory updated** appears only after the file write succeeds. Each delegated assignment has a separate outcome. If one assignment fails, the parent receives the other results in assignment order along with a short failure message. Tact stores up to 100 characters of each assignment in the conversation. Older entries retain their original event text.
 
 ## Run a discussion
 
@@ -61,6 +61,6 @@ Expand the action count above a reply to see what ran. Permission and outcome ar
 
 ## Manage connections
 
-Open a bot conversation in **Bots** to read its incoming request and response. To set up a listener, open **Bots → Connections** and choose an agent. Use a dedicated account for a foreground listener. Configure the allowed sender and optional group. Replies can be visible to the whole group. The listener reuses a thread for the same agent, account, sender, chat and provider endpoint within a profile. A busy profile queues the current message in memory. Leaving the listener stops polling. If delivery is unconfirmed, check the recipient’s chat before resending. A connection may consume updates intended for other clients.
+Open a bot conversation in **Bots** to read its incoming request and response. To set up a listener, open **Bots → Connections** and choose an agent. Use a dedicated account for a foreground listener. Configure the allowed sender and optional group. Replies can be visible to the whole group. The listener reuses a thread for the same agent, account, sender, chat and provider endpoint within a profile. A busy profile queues the current message in memory. Leaving the listener stops polling. The listener sends long replies in up to eight parts. A longer reply stays in the transcript for manual copying. If delivery is unconfirmed, check the recipient’s chat before resending. Only fully sent replies return to the model as conversation history. A connection may consume updates intended for other clients.
 
 See [group routing](../App/Core/Conversations/GroupRun.swift) and [tool execution](../App/Core/Tools/AgentRun.swift) for the implementation.
