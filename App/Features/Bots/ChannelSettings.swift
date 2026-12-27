@@ -14,7 +14,9 @@ struct ChannelSettings: View {
         Form {
             if let session, active {
                 Section("Connected account") {
-                    if let name = session.account?.username { Text(verbatim: "@" + name) }
+                    if let account = session.account {
+                        Text(verbatim: account.handles.first.map { "@" + $0 } ?? String(account.id))
+                    }
                     LabeledContent("Allowed sender", value: String(session.owner))
                     if let group = session.group { LabeledContent("Group", value: String(group)) }
                     if let notice = session.retry ?? (session.status == "Working" ? workspace.retry : nil) {

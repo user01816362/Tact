@@ -5,7 +5,17 @@ struct TelegramAPI {
     enum Error: Swift.Error { case invalid, webhook }
 
     struct Identity: Decodable {
-        struct Account: Decodable { let id: Int64; let username: String }
+        struct Account: Decodable {
+            let id: Int64
+            let username: String?
+            var active_usernames: [String]?
+
+            var handles: [String] {
+                var values = active_usernames ?? []
+                if let username { values.insert(username, at: 0) }
+                return values.filter { !$0.isEmpty }
+            }
+        }
         let result: Account
     }
     struct Webhook: Decodable {

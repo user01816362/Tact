@@ -28,7 +28,7 @@ Tact uses native SwiftUI navigation, focused chat controls, and profile-scoped w
 
 ## 0. Executive summary
 
-> **BLUF:** Five top-level destinations keep Chat, Agents, Bots, Activity and Library reachable. Settings contains the profile menu. Chat, private bot conversations and groups share one row of Liquid Glass controls. Navigation uses system Liquid Glass; content uses native lists, forms, typography and semantic colors.[^glass][^tabs]
+> **BLUF:** Five top-level destinations keep Chat, Agents, Bots, Activity and Library reachable. Settings contains the profile menu. Chat, private bot conversations and groups share one row of Liquid Glass controls. Content uses native lists, forms, typography and semantic colors.[^glass][^tabs]
 
 ## 1. Navigation map
 
@@ -52,8 +52,11 @@ flowchart TD
     CH --> H[Conversation history]
     AG --> AW[Agent files and browser]
     BO --> G[Group conversation]
-    BO --> CN[Agent connections]
-    BO --> BT[Bot transcript]
+    BO --> BT[Private bot chat]
+    BT --> BH[Bot chat history]
+    BT --> BS[Bot settings]
+    BS --> CN[Optional channels]
+    LI --> C
     AC --> R[Run details]
     C --> OS[Operating systems]
 ```

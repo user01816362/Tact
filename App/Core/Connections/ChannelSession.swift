@@ -25,7 +25,8 @@ import Observation
         status = "Checking account"
         let start = Int(Date.now.timeIntervalSince1970)
         let endpoint = workspace.data.provider.endpoint
-        listener = Task {
+        // The bound listener owns this session until cancellation or failure clears the task.
+        listener = Task { [self] in
             defer { clear() }
             do {
                 let identity = try await service.identity()
@@ -40,7 +41,7 @@ import Observation
                 while !Task.isCancelled {
                     status = "Listening"
                     let updates: TelegramAPI.Batch = try await service.request(
-                        "getUpdates", ["offset": offset, "timeout": 20], observe: { [weak self] in self?.retry = $0 }
+                        "getUpdates", ["offset": offset, "timeout": 20], observe: { self.retry = $0 }
                     )
                     for update in updates.result {
                         try Task.checkCancellation()

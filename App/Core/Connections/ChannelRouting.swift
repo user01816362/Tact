@@ -7,7 +7,7 @@ extension TelegramAPI.Batch.Update.Message {
         guard !content.isEmpty else { return nil }
         guard let group else { return chat.type == "private" && chat.id == owner ? content : nil }
         guard chat.id == group && ["group", "supergroup"].contains(chat.type) else { return nil }
-        let commands = ["/tact", "/tact@" + account.username, "@" + account.username]
+        let commands = ["/tact"] + account.handles.flatMap { ["/tact@" + $0, "@" + $0] }
         for command in commands where content.lowercased().hasPrefix(command.lowercased()) {
             let remainder = content.dropFirst(command.count)
             guard let boundary = remainder.first, boundary.isWhitespace || ",:".contains(boundary) else { continue }

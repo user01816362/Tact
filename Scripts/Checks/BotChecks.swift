@@ -29,7 +29,9 @@ enum BotChecks {
             _ = try GroupRecipients.resolve("@Research hi", selected: nil, members: members + [bot.identity])
             fatalError("Routed an ambiguous mention")
         } catch GroupRecipients.Issue.ambiguous {}
-        let account = TelegramAPI.Identity.Account(id: 77, username: "Helper")
+        let account = TelegramAPI.Identity.Account(id: 77, username: "Helper", active_usernames: ["Alias"])
+        let unnamed = try JSONDecoder().decode(TelegramAPI.Identity.self, from: Data(#"{"result":{"id":44}}"#.utf8))
+        precondition(unnamed.result.handles.isEmpty)
         func prompt(_ text: String, owner: Int64 = 42, reply: Int64? = nil) -> String? {
             let message = TelegramAPI.Batch.Update.Message(
                 from: .init(id: 42), message_id: 7, message_thread_id: 34, is_topic_message: true,
@@ -38,6 +40,7 @@ enum BotChecks {
             return message.prompt(owner: owner, group: -1, account: account)
         }
         precondition(prompt("@HELPER, hello") == "hello" && prompt("/tact@Helper hello") == "hello")
+        precondition(prompt("@alias hello") == "hello" && prompt("@aliasTwo hello") == nil)
         precondition(prompt("@Helper2 hello") == nil && prompt("/tact hi", owner: 11) == nil)
         precondition(prompt("followup", reply: 77) == "followup" && prompt("other", reply: 88) == nil)
         print("Private bot identity, history, branches, mentions and channel boundaries passed")
