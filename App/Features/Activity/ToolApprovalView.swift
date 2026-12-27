@@ -10,18 +10,27 @@ struct ToolApprovalView: View {
                 VStack(alignment: .leading, spacing: 22) {
                     LabeledContent("Agent", value: review.agentName)
 
-                    LabeledContent("Tool", value: review.operation)
+                    LabeledContent("Action", value: review.step.title)
                         .font(.body.weight(.medium))
 
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Arguments")
-                            .font(.subheadline.weight(.semibold))
-                        Text(verbatim: review.arguments)
-                            .font(.callout.monospaced())
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(14)
-                            .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+                    if let name = review.step.filename {
+                        LabeledContent("File", value: name).textSelection(.enabled)
+                    }
+                    if review.step.isMemory {
+                        Label("This replaces the agent’s saved memory.", systemImage: "exclamationmark.triangle")
+                    }
+                    if let fields = try? JSONDecoder().decode([String: String].self, from: Data(review.arguments.utf8)) {
+                        ForEach(fields.keys.sorted().filter { $0 != "name" }, id: \.self) { key in
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(key.capitalized).font(.subheadline.weight(.semibold))
+                                Text(verbatim: fields[key] ?? "")
+                                    .font(.callout.monospaced()).textSelection(.enabled)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
+                    }
+                    DisclosureGroup("Request details") {
+                        Text(verbatim: review.arguments).font(.footnote.monospaced()).textSelection(.enabled)
                     }
                 }
                 .padding(20)

@@ -21,6 +21,7 @@ jobs:
         with:
           persist-credentials: false
       - run: bash Scripts/check.sh
+      - run: bash Scripts/verify-transcript.sh
       - run: brew install xcodegen
       - run: bash Scripts/archive.sh
       - uses: actions/upload-artifact@v7.0.2

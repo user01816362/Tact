@@ -13,7 +13,8 @@ struct GroupComposer: View {
         VStack(spacing: 8) {
             if let id = draft.replyingTo, let message = room.messages.first(where: { $0.id == id }) {
                 HStack {
-                    Label("Replying to \(message.speaker)", systemImage: "arrowshape.turn.up.left")
+                    Label("Replying to \(message.speaker) · \(message.body)", systemImage: "arrowshape.turn.up.left")
+                        .lineLimit(2)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -40,7 +41,7 @@ struct GroupComposer: View {
                     }
                 } label: {
                     if let member = members.first(where: { $0.id == draft.target }) {
-                        Label(member.name, systemImage: "person")
+                        Label("To \(member.name)", systemImage: "person")
                     } else if draft.rounds == 1 {
                         Label("Everyone · 1 round", systemImage: "person.3")
                     } else {

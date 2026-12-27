@@ -1,0 +1,66 @@
+import SwiftUI
+
+struct ToolActivityDisclosure: View {
+    @Environment(Workspace.self) private var workspace
+    let steps: [ToolStep]
+
+    private var summary: String {
+        if let step = steps.last, step.state.active {
+            return step.state == .waiting ? "Waiting for approval" : step.title
+        }
+        let issues = steps.count { $0.state != .completed }
+        let actions = steps.count == 1 ? "1 action" : "\(steps.count) actions"
+        return issues == 0 ? actions : "\(actions) · \(issues) incomplete"
+    }
+
+    var body: some View {
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(steps) { step in
+                    VStack(alignment: .leading, spacing: 6) {
+                        StepLine(title: step.title, state: step.state)
+                        if let file = step.filename {
+                            Text(verbatim: file).font(.caption.monospaced()).textSelection(.enabled)
+                        }
+                        Text("\(step.permission.rawValue.capitalized) · \(step.started, style: .time)")
+                            .font(.caption).foregroundStyle(.secondary)
+                        ForEach(step.children ?? []) { child in
+                            StepLine(title: child.title, state: child.state).padding(.leading, 16)
+                        }
+                        if let review = workspace.review, review.id == step.id {
+                            Button("Review action") { workspace.presentation = .toolReview(review) }
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, 8)
+        } label: {
+            Label(summary, systemImage: "wrench.and.screwdriver")
+                .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct StepLine: View {
+    let title: String
+    let state: ToolStep.State
+
+    private var symbol: String {
+        switch state {
+        case .running: "clock"
+        case .waiting: "hand.raised"
+        case .completed: "checkmark.circle"
+        case .failed: "exclamationmark.circle"
+        case .declined, .interrupted, .stopped: "minus.circle"
+        }
+    }
+
+    var body: some View {
+        LabeledContent {
+            Text(state.rawValue.capitalized).foregroundStyle(.secondary)
+        } label: {
+            Label(title, systemImage: symbol)
+        }
+        .font(.subheadline)
+    }
+}

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-find App Shared Widget Scripts/Interface -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse
+find App Shared Widget Scripts/Interface Scripts/Checks -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse
 ruby -ryaml -e 'ARGV.each { |path| YAML.load_file(path) }' project.yml .github/workflows/*.yml
 for script in Scripts/*.sh Scripts/Interface/*.sh Tools/Compiler/*.sh; do
   bash -n "$script"

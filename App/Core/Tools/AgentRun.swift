@@ -1,9 +1,9 @@
 import Foundation
 
 struct ToolReview: Identifiable {
-    let id = UUID()
+    var id: UUID { step.id }
+    let step: ToolStep
     let agentName: String
-    let operation: String
     let arguments: String
 }
 
@@ -45,44 +45,14 @@ extension Workspace {
                       let args = try? JSONDecoder().decode([String: String].self, from: Data(input.utf8)) else {
                     throw Provider.Failure.incomplete
                 }
-                let allowed: Bool
-                if agent.access == .automatic {
-                    allowed = true
-                } else {
-                    allowed = await withCheckedContinuation { continuation in
-                        notify("Approval needed")
-                        decision = continuation
-                        let request = ToolReview(agentName: agent.name, operation: name, arguments: input)
-                        review = request
-                        presentation = .toolReview(request)
-                    }
-                }
-                try Task.checkCancellation()
-                let result: String
-                if !allowed {
-                    result = "Denied by user."
-                } else if name == "delegate" {
-                    let tasks = (args["tasks"] ?? "").components(separatedBy: "\n---\n").filter { !$0.isEmpty }
-                    if !delegated, (1...3).contains(tasks.count) {
-                        delegated = true
-                        if let i = data.chats.firstIndex(where: { $0.id == conversation }),
-                           let j = data.chats[i].turns.indices.last {
-                            data.chats[i].turns[j].events = (data.chats[i].turns[j].events ?? []) + tasks.map { "Assigned · " + String($0.prefix(100)) }
-                        }
-                        result = try await provider.delegate(tasks)
-                    } else {
-                        result = "One delegation per turn, with one to three assignments."
-                    }
-                } else {
-                    result = try await tools.execute(name, args: args)
-                    if name == "remember" || name == "write_file" { filesRevision += 1 }
-                }
-                if let i = data.chats.firstIndex(where: { $0.id == conversation }),
-                   let j = data.chats[i].turns.indices.last {
-                    data.chats[i].turns[j].events = (data.chats[i].turns[j].events ?? []) + [name + (allowed ? " · allowed" : " · denied")]
-                    save()
-                }
-                messages.append(["role": "tool", "tool_call_id": callID, "content": result])
+                let step = ToolStep(operation: name, filename: args["name"].map { String($0.prefix(96)) })
+                let review = ToolReview(step: step, agentName: agent.name, arguments: input)
+                let permitDelegation = !delegated
+                let output = try await runTool(review, arguments: args, conversation: conversation,
+                                               tools: tools, provider: provider, automatic: agent.access == .automatic,
+                                               permitDelegation: permitDelegation)
+                if name == "delegate", !output.failed { delegated = true }
+                messages.append(["role": "tool", "tool_call_id": callID, "content": output.text])
             }
         }
         throw Provider.Failure.incomplete

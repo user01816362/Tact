@@ -24,6 +24,9 @@ struct TurnDetailView: View {
                 }
                 Section("Response") {
                     TurnResponse(turn: turn)
+                    if !turn.reply.isEmpty {
+                        CopyTextButton(value: turn.reply, title: "Copy response")
+                    }
                 }
                 Section {
                     if workspace.running == chatID && chat.turns.last?.id == turnID {
@@ -51,6 +54,7 @@ struct GroupTaskView: View {
     @Environment(Workspace.self) private var workspace
     let roomID: UUID
     let taskID: UUID
+    var showsGroupLink = true
 
     var body: some View {
         if let room = workspace.data.rooms?.first(where: { $0.id == roomID }),
@@ -61,7 +65,9 @@ struct GroupTaskView: View {
                     LabeledContent("Task ID", value: taskID.uuidString)
                         .font(.footnote)
                         .textSelection(.enabled)
-                    NavigationLink("Open group") { GroupChat(id: roomID) }
+                    if showsGroupLink {
+                        NavigationLink("Open group") { GroupChat(id: roomID) }
+                    }
                     if workspace.running == roomID && room.messages.last?.task == taskID {
                         Button("Stop", systemImage: "stop.fill") { workspace.stop() }
                     }

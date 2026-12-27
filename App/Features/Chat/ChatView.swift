@@ -15,6 +15,7 @@ struct ChatView: View {
 
                     ForEach(workspace.chat?.turns ?? []) { turn in
                         ConversationTurnView(
+                            agent: workspace.chatAgent,
                             turn: turn,
                             onEdit: { workspace.branch(turn, retry: false) },
                             onRetry: { workspace.branch(turn, retry: true) },
@@ -27,8 +28,7 @@ struct ChatView: View {
                 .padding(.bottom, 18)
                 .tactContentWidth(880)
             }
-            .defaultScrollAnchor(.bottom, for: .initialOffset)
-            .defaultScrollAnchor(.bottom, for: .sizeChanges)
+            .transcriptScroll()
             .id(workspace.selected)
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -63,48 +63,6 @@ struct ChatView: View {
                 }
             }
             .sheet(isPresented: $showingHistory) { HistoryView() }
-        }
-    }
-}
-
-
-private struct NewChatOptions: View {
-    @Environment(Workspace.self) private var workspace
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Menu {
-                ForEach(workspace.data.agents) { agent in
-                    Button {
-                        workspace.start(agent)
-                    } label: {
-                        if agent.id == workspace.chatAgent.id {
-                            Label(agent.name, systemImage: "checkmark")
-                        } else {
-                            Text(agent.name)
-                        }
-                    }
-                }
-            } label: {
-                HStack(spacing: 10) {
-                    AgentMark(agent: workspace.chatAgent, size: 44)
-                    Text(workspace.chatAgent.name).font(.title2.weight(.semibold))
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .foregroundStyle(.primary)
-            }
-            .accessibilityLabel("Choose agent, \(workspace.chatAgent.name)")
-
-            Button {
-                workspace.presentation = .providerSettings
-            } label: {
-                Label(workspace.data.provider.model, systemImage: "cpu")
-                    .font(.subheadline)
-                    .frame(minHeight: 44)
-            }
-            .accessibilityHint("Change provider or model")
         }
     }
 }

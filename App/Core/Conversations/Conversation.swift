@@ -9,17 +9,6 @@ struct Agent: Identifiable, Codable, Hashable {
     var instructions = "Answer directly. Distinguish facts from guesses. Never claim to have performed an action you cannot perform."
 }
 
-struct Turn: Identifiable, Codable {
-    var id = UUID()
-    let prompt: String
-    let model: String
-    var date = Date()
-    var events: [String]?
-    var copiedFrom: UUID?
-    var reply = ""
-    var status = "Running"
-}
-
 struct Conversation: Identifiable, Codable {
     var id = UUID()
     var bot: Bool?

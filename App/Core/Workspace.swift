@@ -65,6 +65,11 @@ enum WorkspacePresentation: Identifiable {
             for i in data.chats.indices where data.chats[i].turns.last?.status == "Running" {
                 let j = data.chats[i].turns.count - 1
                 data.chats[i].turns[j].status = "Interrupted"
+                var steps = data.chats[i].turns[j].steps ?? []
+                for index in steps.indices where steps[index].state.active {
+                    steps[index].finish(.interrupted)
+                }
+                data.chats[i].turns[j].steps = steps
             }
         } catch {
             canSave = false

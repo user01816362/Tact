@@ -8,6 +8,7 @@ struct GroupMessageRow: View {
     let onRetry: () -> Void
     let canRetry: Bool
     let onDetails: () -> Void
+    let onOpenTask: () -> Void
     let onOpenParent: (UUID) -> Void
 
     var body: some View {
@@ -26,6 +27,10 @@ struct GroupMessageRow: View {
                         Button("Regenerate", systemImage: "arrow.clockwise", action: onRetry)
                             .disabled(!canRetry || message.state == "Running")
                     }
+                    Button("Open task", systemImage: "text.bubble", action: onOpenTask)
+                    Button("Copy message", systemImage: "doc.on.doc") {
+                        UIPasteboard.general.string = message.body
+                    }.disabled(message.body.isEmpty)
                     Button("Message details", systemImage: "info.circle", action: onDetails)
                 } label: {
                     Image(systemName: "ellipsis")

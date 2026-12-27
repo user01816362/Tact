@@ -32,17 +32,26 @@ extension Provider {
         return String(result.prefix(12000))
     }
 
-    func delegate(_ assignments: [String]) async throws -> String {
-        try await withThrowingTaskGroup(of: (Int, String).self) { group in
+    @MainActor
+    func delegate(_ assignments: [String], progress: (Int, ToolStep.State) -> Void) async throws -> String {
+        try await withThrowingTaskGroup(of: (Int, Result<String, Error>).self) { group in
             for (index, assignment) in assignments.enumerated() {
                 group.addTask {
                     try Task.checkCancellation()
-                    return (index, try await child(assignment))
+                    do { return (index, .success(try await child(assignment))) }
+                    catch { return (index, .failure(error)) }
                 }
             }
             var ordered = Array(repeating: "", count: assignments.count)
             for try await (index, answer) in group {
-                ordered[index] = "Agent \(index + 1)\n\(answer)"
+                switch answer {
+                case .success(let text):
+                    progress(index, .completed)
+                    ordered[index] = "Agent \(index + 1)\n\(text)"
+                case .failure(let error):
+                    progress(index, Task.isCancelled ? .stopped : .failed)
+                    throw error
+                }
             }
             return ordered.joined(separator: "\n\n")
         }

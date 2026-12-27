@@ -4,6 +4,7 @@ struct GroupChat: View {
     @Environment(Workspace.self) private var workspace
     let id: UUID
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var taskID: UUID?
     @State private var detail: RoomMessage?
 
     var body: some View {
@@ -30,6 +31,7 @@ struct GroupChat: View {
                                 },
                                 canRetry: workspace.running == nil,
                                 onDetails: { detail = message },
+                                onOpenTask: { taskID = message.task },
                                 onOpenParent: { parentID in
                                     withAnimation(reduceMotion ? nil : .snappy) { reader.scrollTo(parentID, anchor: .center) }
                                 }
@@ -41,8 +43,7 @@ struct GroupChat: View {
                     .padding(.vertical, 18)
                     .tactContentWidth(880)
                 }
-                .defaultScrollAnchor(.bottom, for: .initialOffset)
-                .defaultScrollAnchor(.bottom, for: .sizeChanges)
+                .transcriptScroll()
                 .scrollDismissesKeyboard(.interactively)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     GroupComposer(room: room, draft: Binding(
@@ -63,6 +64,9 @@ struct GroupChat: View {
                         workspace.presentation = .providerSettings
                     }
                 }
+            }
+            .navigationDestination(item: $taskID) { task in
+                GroupTaskView(roomID: id, taskID: task, showsGroupLink: false)
             }
             .sheet(item: $detail) { message in
                 GroupMessageDetailsView(roomID: id, message: message)

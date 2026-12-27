@@ -1,0 +1,45 @@
+import Foundation
+
+struct ToolStep: Codable, Identifiable, Sendable {
+    enum Permission: String, Codable { case pending, automatic, allowed, denied }
+    enum State: String, Codable {
+        case waiting, running, completed, declined, failed, stopped, interrupted
+        var active: Bool { self == .waiting || self == .running }
+    }
+
+    var id = UUID()
+    let operation: String
+    let filename: String?
+    var started = Date()
+    var permission: Permission = .pending
+    var state: State = .waiting
+    var children: [Assignment]?
+
+    struct Assignment: Codable, Identifiable, Sendable {
+        var id = UUID()
+        let title: String
+        var state: State = .running
+    }
+
+    var isMemory: Bool { operation == "remember" || (operation == "write_file" && filename?.lowercased() == "memory.md") }
+
+    var title: String {
+        if isMemory { return state == .completed ? "Memory updated" : "Replace memory" }
+        switch operation {
+        case "delegate": return "Delegate work"
+        case "list_files": return "List files"
+        case "read_file": return "Read file"
+        case "write_file": return "Save file"
+        case "recall": return "Read memory"
+        case "check_swift_syntax": return "Check Swift syntax"
+        default: return "Unknown tool"
+        }
+    }
+
+    mutating func finish(_ outcome: State) {
+        state = outcome
+        for index in (children ?? []).indices where children?[index].state.active == true {
+            children?[index].state = outcome == .failed ? .stopped : outcome
+        }
+    }
+}

@@ -1,5 +1,4 @@
 import SwiftUI
-import Charts
 
 struct ReplyView: View {
     let text: String
@@ -18,26 +17,34 @@ struct ReplyView: View {
                         .padding(.top, block.id == blocks.first?.id ? 0 : 6)
                 case let .code(language, code):
                     CodeBlock(language: language, code: code)
-                }
-            }
-            if !blocks.isEmpty {
-                HStack {
-                    Spacer()
-                    Button("Copy response", systemImage: "doc.on.doc") {
-                        UIPasteboard.general.string = text
+                case .quote(let source):
+                    MarkdownBody(source: source)
+                        .foregroundStyle(.secondary)
+                        .padding(.leading, 14)
+                        .overlay(alignment: .leading) { Capsule().fill(.tertiary).frame(width: 3) }
+                case .rule:
+                    Divider().padding(.vertical, 4)
+                case let .list(marker, text, indent):
+                    HStack(alignment: .firstTextBaseline, spacing: 9) {
+                        switch marker {
+                        case "checked": Image(systemName: "checkmark.circle.fill").accessibilityLabel("Checked")
+                        case "unchecked": Image(systemName: "circle").accessibilityLabel("Unchecked")
+                        default: Text(verbatim: marker).monospacedDigit()
+                        }
+                        MarkdownBody(source: text)
                     }
-                    .font(.subheadline)
-                    .labelStyle(.iconOnly)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .buttonStyle(.borderless)
+                    .padding(.leading, CGFloat(indent) * 16)
+                    .accessibilityElement(children: .combine)
+                case .table(let table):
+                    MarkdownGrid(table: table)
                 }
-                .padding(.top, 2)
             }
         }
+        .modifier(ReplyLinks())
     }
 }
 
-private struct MarkdownBody: View {
+struct MarkdownBody: View {
     let source: String
 
     var body: some View {
@@ -49,34 +56,45 @@ private struct MarkdownBody: View {
     }
 }
 
-private struct CodeBlock: View {
-    let language: String
-    let code: String
+private struct MarkdownGrid: View {
+    let table: ReplyTable
 
     var body: some View {
-        VStack(alignment: .leading) {
-            HStack {
-                Text(language.isEmpty ? "Code" : language).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                Spacer()
-                Button("Copy code", systemImage: "doc.on.doc") {
-                    UIPasteboard.general.string = code
+        ScrollView(.horizontal) {
+            Grid(alignment: .leading, horizontalSpacing: 22, verticalSpacing: 9) {
+                GridRow {
+                    ForEach(table.headings.indices, id: \.self) { column in
+                        cell(table.headings[column])
+                            .fontWeight(.semibold)
+                            .gridColumnAlignment(alignment(table.alignment[column]))
+                            .accessibilityAddTraits(.isHeader)
+                    }
                 }
-                .labelStyle(.titleAndIcon)
-                .font(.caption)
-                .buttonStyle(.borderless)
-            }
-            if language.lowercased() == "chart", let values = try? JSONDecoder().decode([String: Double].self, from: Data(code.utf8)),
-               (1...24).contains(values.count), values.values.allSatisfy({ abs($0) < 1e15 }) {
-                Chart(values.keys.sorted(), id: \.self) { label in
-                    BarMark(x: .value("Value", values[label] ?? 0), y: .value("Category", label))
-                }.frame(height: max(120, CGFloat(values.count) * 36))
-            } else {
-                ScrollView(.horizontal) {
-                    Text(verbatim: code)
-                        .font(.callout.monospaced())
-                        .textSelection(.enabled)
+                Divider().gridCellUnsizedAxes(.horizontal)
+                ForEach(table.rows.indices, id: \.self) { row in
+                    GridRow {
+                        ForEach(table.headings.indices, id: \.self) { column in
+                            cell(table.rows[row][column])
+                                .accessibilityLabel("\(table.headings[column]), \(table.rows[row][column])")
+                        }
+                    }
                 }
             }
-        }.padding().background(.quaternary, in: RoundedRectangle(cornerRadius: 14))
+            .font(.subheadline.monospacedDigit())
+            .padding(.vertical, 6)
+        }
+    }
+
+    private func cell(_ value: String) -> some View {
+        MarkdownBody(source: value)
+            .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private func alignment(_ rule: ReplyTable.Alignment) -> HorizontalAlignment {
+        switch rule {
+        case .leading: .leading
+        case .center: .center
+        case .trailing: .trailing
+        }
     }
 }

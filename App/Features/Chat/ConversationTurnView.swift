@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ConversationTurnView: View {
+    let agent: Agent
     let turn: Turn
     let onEdit: () -> Void
     let onRetry: () -> Void
@@ -10,7 +11,18 @@ struct ConversationTurnView: View {
         VStack(alignment: .leading, spacing: 18) {
             PromptMessageView(prompt: turn.prompt, onEdit: onEdit, onRetry: onRetry, canRetry: canRetry)
 
-            TurnResponse(turn: turn)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    AgentMark(agent: agent, size: 28)
+                    Text(agent.name).font(.subheadline.weight(.semibold))
+                    Spacer(minLength: 4)
+                    if turn.status != "Running", !turn.reply.isEmpty {
+                        CopyTextButton(value: turn.reply, title: "Copy response")
+                            .labelStyle(.iconOnly).foregroundStyle(.secondary)
+                    }
+                }
+                TurnResponse(turn: turn)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -21,8 +33,12 @@ struct TurnResponse: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let events = turn.events, !events.isEmpty {
-                ToolActivityDisclosure(events: events)
+            if let steps = turn.steps, !steps.isEmpty {
+                ToolActivityDisclosure(steps: steps)
+            } else if let events = turn.events, !events.isEmpty {
+                DisclosureGroup("Tool activity") {
+                    Text(verbatim: events.joined(separator: "\n")).font(.subheadline).textSelection(.enabled)
+                }
             }
 
             if !turn.reply.isEmpty {
@@ -30,7 +46,7 @@ struct TurnResponse: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            if turn.status != "Completed" {
+            if turn.status != "Completed" && turn.steps?.last?.state.active != true {
                 TurnProgressView(status: turn.status)
             }
         }
@@ -64,26 +80,6 @@ private struct PromptMessageView: View {
                 }
         }
         .frame(maxWidth: .infinity)
-    }
-}
-
-private struct ToolActivityDisclosure: View {
-    let events: [String]
-
-    var body: some View {
-        DisclosureGroup {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(verbatim: events.map { "• " + $0 }.joined(separator: "\n"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
-            }
-            .padding(.top, 8)
-        } label: {
-            Label("Tool activity · \(events.count)", systemImage: "wrench.and.screwdriver")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
-        }
     }
 }
 

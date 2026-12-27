@@ -9,8 +9,7 @@ struct BrowserSection: View {
         let value = address.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !value.isEmpty else { return nil }
         let input = value.contains("://") ? value : "https://" + value
-        guard let url = URL(string: input), url.scheme?.lowercased() == "https",
-              let host = url.host, !host.isEmpty, url.user == nil, url.password == nil else { return nil }
+        guard let url = URL(string: input), url.isBrowserPage else { return nil }
         return url
     }
 
@@ -48,7 +47,7 @@ extension View {
     }
 }
 
-private struct ProfileBrowser: UIViewRepresentable {
+struct ProfileBrowser: UIViewRepresentable {
     let id: UUID
     let url: URL
 
@@ -62,4 +61,10 @@ private struct ProfileBrowser: UIViewRepresentable {
     }
 
     func updateUIView(_ web: WKWebView, context: Context) {}
+}
+
+extension URL {
+    var isBrowserPage: Bool {
+        scheme?.lowercased() == "https" && host?.isEmpty == false && user == nil && password == nil
+    }
 }

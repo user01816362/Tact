@@ -44,6 +44,7 @@ jobs:
           echo "SWIFT_TAG=$tag" >> "$GITHUB_ENV"
           echo "swift=$tag" >> "$GITHUB_OUTPUT"
       - run: bash Scripts/check.sh
+      - run: bash Scripts/verify-transcript.sh
       - run: python3 Tools/Compiler/test_reuse.py
       - run: bash Tools/Compiler/prepare.sh
       - name: Restore published compiler

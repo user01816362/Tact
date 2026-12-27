@@ -29,6 +29,8 @@ The presets use Chat Completions compatibility endpoints. Model availability and
 - Choose **Add attachment** below the message field to insert plain text, source, JSON or a PDF with selectable text. Review the draft before sending. The file limit is 4 MiB and extracted text must fit in 64,000 UTF-8 bytes.
 - Open a prompt’s menu and choose **Edit in new chat** or **Try again in new chat**. The new conversation copies earlier turns. The original remains in History.
 - Open **Conversation history** from Chat’s overflow menu. Search by agent name, prompt or answer. Open **Activity** to revisit a run. A stopped or failed answer stays visible and is skipped when preparing future context.
+- Scroll up to read an earlier answer. Use **Jump to latest** to return to the end. Open an HTTPS link in the active profile’s browser. Copy a complete reply using the button beside the agent’s name.
+- Replies can include headings, numbered or bulleted lists, task checkboxes, quotes and pipe tables. Use at least three dashes per table separator. Tables larger than 12 columns or 100 data rows remain text. Checkboxes display the author’s report and cannot change a task.
 - Ask for a fenced `chart` block containing a JSON object such as `{"Mon":3,"Tue":5}`. Tact displays up to 24 numeric entries as bars. Other fenced blocks display as copyable text.
 
 ## Set tool access
@@ -45,12 +47,14 @@ Create or edit an agent under **Agents**. Choose an icon and color, or keep the 
 
 Agents can list, read and replace text files in their own folder. Each write accepts up to 64 KiB. Memory occupies `memory.md`. Tool results go to the selected provider. Delegation permits one batch of up to three independent requests per turn. Each child receives its assignment and has no tools.
 
+Expand the action count above a reply to see what ran. Permission and outcome are recorded separately. A failed write can be allowed. **Memory updated** appears only after the file write succeeds. Each delegated assignment has a separate outcome. Tact stores up to 100 characters of each assignment in the conversation. Older entries retain their original event text.
+
 ## Run a discussion
 
 1. Create two to six agents with distinct instructions. For example, ask one to propose a plan and another to identify omissions.
 2. Open **Bots → Create group**, name the group and select members.
 3. Choose one recipient or **Everyone**. One round gives each selected member a turn in the order shown. Three rounds with six members can make 18 provider requests. Group turns use text only.
-4. Open a message menu. **Reply** selects its branch. **Regenerate** asks the same agent to answer the original parent again. **Details** shows identifiers and the recorded model. Tap the quoted parent to return to it.
+4. Open a message menu. **Reply** selects its branch. **Regenerate** asks the same agent to answer the original parent again. **Open task** shows all messages for that request. **Message details** shows identifiers and the recorded model. Tap the quoted parent to return to it.
 
 ## Manage connections
 

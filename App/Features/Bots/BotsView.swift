@@ -71,6 +71,11 @@ struct BotTranscript: View {
                             HStack {
                                 AgentMark(agent: chat.agent, size: 30)
                                 Text(chat.agent.name).font(.headline)
+                                Spacer()
+                                if !turn.reply.isEmpty && turn.status != "Running" {
+                                    CopyTextButton(value: turn.reply, title: "Copy response")
+                                        .labelStyle(.iconOnly).foregroundStyle(.secondary)
+                                }
                             }
                             TurnResponse(turn: turn)
                         }
@@ -79,6 +84,7 @@ struct BotTranscript: View {
                 .padding()
                 .tactContentWidth(880)
             }
+            .transcriptScroll()
             .navigationTitle("Bot conversation")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
