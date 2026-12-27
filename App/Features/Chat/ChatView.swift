@@ -5,6 +5,7 @@ struct ChatView: View {
     @State private var showingHistory = false
 
     var body: some View {
+        @Bindable var workspace = workspace
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 28) {
@@ -31,18 +32,18 @@ struct ChatView: View {
             .transcriptScroll()
             .id(workspace.selected)
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                ChatComposer()
-                    .padding(.horizontal, 12)
-                    .padding(.top, 8)
-                    .padding(.bottom, 6)
-                    .background(.background)
+            .safeAreaBar(edge: .bottom, spacing: 0) {
+                ChatComposer(text: $workspace.draft, conversationID: workspace.selected,
+                             agent: workspace.chatAgent, send: workspace.send)
             }
             .navigationTitle(workspace.chat?.agent.name ?? "New chat")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    ProfileSwitcherButton()
+                    Button("History", systemImage: "clock.arrow.circlepath") { showingHistory = true }
+                }
+                ToolbarItem(placement: .principal) {
+                    ChatTitle()
                 }
                 ToolbarItem(placement: .topBarPinnedTrailing) {
                     Button("New chat", systemImage: "square.and.pencil") {
@@ -54,9 +55,7 @@ struct ChatView: View {
                     .disabled(workspace.chat == nil)
                 }
                 ToolbarOverflowMenu {
-                    Button("Conversation history", systemImage: "clock.arrow.circlepath") {
-                        showingHistory = true
-                    }
+                    Button("Settings", systemImage: "gearshape") { workspace.presentation = .profileSettings }
                     Button("Provider and model", systemImage: "cpu") {
                         workspace.presentation = .providerSettings
                     }

@@ -39,7 +39,6 @@ struct ActivityView: View {
             }
             .navigationTitle("Activity")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { ProfileSwitcherButton() }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Picker("Recent activity", selection: $filter) {
@@ -65,7 +64,7 @@ private struct ActivityLink: View {
     private var symbol: String {
         switch item.kind {
         case .agent: "person"
-        case .bot: "antenna.radiowaves.left.and.right"
+        case .bot: "text.bubble"
         case .group: "person.3"
         }
     }

@@ -12,7 +12,7 @@ struct TelegramBot: View {
 
     var body: some View {
         Form {
-            Section("Bot credentials") {
+            Section("Channel credentials") {
                 SecureField("Bot token", text: $token)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -37,7 +37,7 @@ struct TelegramBot: View {
                         .foregroundStyle(.secondary)
                 }
             } footer: {
-                Text("Use a dedicated bot without a webhook. Leave the group ID empty for private messages. In a group, only /tact messages from the allowed sender are forwarded, and replies are visible to the group. Other updates are discarded. This connection uses the agent’s current tool permissions.")
+                Text("Use a dedicated bot without a webhook. Leave the group ID empty for private messages. In a group the allowed sender can use /tact, a leading @mention or a reply. Everyone there can see responses. This channel uses the same files and tool access as its owner.")
             }
         }
         .navigationTitle("Messaging connection")
@@ -49,31 +49,23 @@ struct TelegramBot: View {
             guard listening, let owner = Int64(chat) else { return }
             let api = TelegramAPI(token: token)
             let started = Int(Date.now.timeIntervalSince1970)
-            let account = String(token.prefix(while: { $0.isNumber }))
             var offset = 0
             do {
+                status = "Checking account"
+                let account = try await api.identity()
                 while !Task.isCancelled {
-                    status = "Listening"
+                    status = "Listening as @\(account.username)"
                     let updates: TelegramAPI.Batch = try await api.request(
                         "getUpdates", ["offset": offset, "timeout": 20], observe: { retry = $0 }
                     )
                     for update in updates.result {
                         try Task.checkCancellation()
                         offset = update.update_id + 1
-                        guard let message = update.message, message.from?.id == owner, message.date >= started,
-                              let text = message.text else { continue }
-                        let prompt: String
-                        if groupID.isEmpty {
-                            guard message.chat.type == "private", message.chat.id == owner else { continue }
-                            prompt = text
-                        } else {
-                            guard message.chat.id == Int64(groupID), ["group", "supergroup"].contains(message.chat.type),
-                                  text.hasPrefix("/tact ") else { continue }
-                            prompt = String(text.dropFirst(6))
-                        }
-                        guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
-                        let route = BotRoute(account: account, sender: owner, chat: message.chat.id,
-                                             endpoint: workspace.data.provider.endpoint)
+                        guard let message = update.message, message.date >= started,
+                              let prompt = message.prompt(owner: owner, group: Int64(groupID), account: account) else { continue }
+                        let route = BotRoute(account: String(account.id), sender: owner, chat: message.chat.id,
+                                             endpoint: workspace.data.provider.endpoint,
+                                             topic: message.is_topic_message == true ? message.message_thread_id : nil)
                         while let active = workspace.task {
                             status = "Waiting for the current task"
                             await active.value
@@ -87,17 +79,17 @@ struct TelegramBot: View {
                         try await BotDelivery.deliver(reply.text, record: { progress in
                             try workspace.markDelivery(reply, status: progress)
                         }) { part in
-                            let receipt: TelegramAPI.Receipt = try await api.request(
-                                "sendMessage", ["chat_id": String(route.chat), "text": part]
-                            )
-                            guard receipt.ok else { throw BotDelivery.Issue.unconfirmed }
+                            let sent = try await api.send(part, route: route, replyingTo: message.message_id)
+                            try workspace.recordReceipt(reply, message: sent)
                         }
                     }
                 }
             } catch {
                 if !Task.isCancelled {
                     retry = nil
-                    if case BotDelivery.Issue.tooLong = error {
+                    if case TelegramAPI.Error.webhook = error {
+                        status = "Stopped. This account already has a webhook. Choose a dedicated account."
+                    } else if case BotDelivery.Issue.tooLong = error {
                         status = "Stopped. The reply is too long to send. Copy it from the bot conversation."
                     } else if case Provider.Failure.storage = error {
                         status = "Stopped. Couldn’t save delivery progress. Check the recipient’s chat."

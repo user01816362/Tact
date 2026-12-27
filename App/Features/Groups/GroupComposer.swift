@@ -6,7 +6,9 @@ struct GroupComposer: View {
     @Binding var draft: GroupDraft
 
     private var members: [Agent] {
-        room.members.compactMap { id in workspace.data.agents.first { $0.id == id } }
+        room.members.compactMap { id in
+            workspace.data.participants.first { $0.id == id && workspace.data.bot(id)?.paused != true }
+        }
     }
 
     var body: some View {
@@ -23,8 +25,13 @@ struct GroupComposer: View {
                         .frame(minWidth: 44, minHeight: 44)
                 }
             }
-            MessageField(prompt: "Message the group", text: $draft.text)
-            HStack(spacing: 10) {
+            let target = members.first { $0.id == draft.target }
+            if let target {
+                Text("To \(target.name)").font(.caption).foregroundStyle(.secondary)
+            } else if draft.rounds > 1 {
+                Text("\(draft.rounds) rounds").font(.caption).foregroundStyle(.secondary)
+            }
+            MessageBar(prompt: "Message or @mention", text: $draft.text, conversationID: room.id, send: send) {
                 Menu {
                     Picker("Recipient", selection: $draft.target) {
                         Text("Everyone").tag(nil as UUID?)
@@ -40,23 +47,10 @@ struct GroupComposer: View {
                         }
                     }
                 } label: {
-                    if let member = members.first(where: { $0.id == draft.target }) {
-                        Label("To \(member.name)", systemImage: "person")
-                    } else if draft.rounds == 1 {
-                        Label("Everyone · 1 round", systemImage: "person.3")
-                    } else {
-                        Label("Everyone · \(draft.rounds) rounds", systemImage: "person.3")
-                    }
+                    Label(target?.name ?? "Everyone", systemImage: target == nil ? "person.3" : "person")
                 }
-                .font(.subheadline)
-                .frame(minHeight: 44)
+                .menuStyle(.button)
                 .accessibilityHint("Choose who replies and how many times")
-                Spacer(minLength: 0)
-                RunAction(
-                    conversationID: room.id,
-                    canSend: !draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                    send: send
-                )
             }
         }
         .tactContentWidth(880)

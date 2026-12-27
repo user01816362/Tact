@@ -6,7 +6,7 @@ struct StorageSummary: View {
 
     var body: some View {
         let history = workspace.root.appending(path: "Workspace.json")
-        let folders = workspace.data.agents.map { AgentTools(id: $0.id, base: workspace.root).root }
+        let folders = workspace.data.participants.map { AgentTools(id: $0.id, base: workspace.root).root }
         let paths = [workspace.documents, history] + folders
         let usage = Usage(workspace.data)
 
@@ -35,8 +35,8 @@ struct StorageSummary: View {
         } footer: {
             Text("Counts include stopped and failed runs. They exclude copied context and don’t measure token costs.")
         }
-        Section("Agents") {
-            ForEach(workspace.data.agents) { agent in
+        Section("Agents and bots") {
+            ForEach(workspace.data.participants) { agent in
                 DisclosureGroup {
                     let folder = AgentTools(id: agent.id, base: workspace.root).root
                     LabeledContent("Files and memory", value: byteCount(folder))

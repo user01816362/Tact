@@ -45,11 +45,19 @@ struct PreviewApp: App {
         let request = Turn(prompt: "Shorten the opening paragraph", model: "Sample model",
                            date: .now.addingTimeInterval(-3600),
                            reply: "The new library opens on Saturday at 10 a.m.", status: "Completed")
-        let bot = Conversation(bot: true, agent: editor, turns: [request])
-        let note = RoomMessage(task: UUID(), author: reader.id, speaker: reader.name,
+        var writer = ChatBot()
+        writer.copyInstructions(from: editor)
+        writer.pinned = true
+        var researcher = ChatBot()
+        researcher.copyInstructions(from: reader)
+        workspace.data.bots = [writer, researcher]
+        let bot = Conversation(bot: true, botID: writer.id, agent: writer.identity, turns: [request])
+        precondition(workspace.data.participants.count == 5 && writer.id != editor.id)
+        let note = RoomMessage(task: UUID(), author: researcher.id, speaker: reader.name,
                                parent: nil, retryOf: nil, date: .now.addingTimeInterval(-1800),
                                body: "The city confirmed the opening date yesterday.")
-        workspace.data.rooms = [BotRoom(name: "Library opening", members: [reader.id, editor.id], messages: [note])]
+        let room = BotRoom(name: "Library opening", members: [researcher.id, writer.id], messages: [note])
+        workspace.data.rooms = [room]
         workspace.data.chats = [direct, bot]
         workspace.openChat(direct.id)
         switch screen {
@@ -62,6 +70,14 @@ struct PreviewApp: App {
             workspace.data.chats[0].turns = [interruptedTurn(planner: planner, plan: plan)]
         case "agents": workspace.tab = .agents
         case "bots": workspace.tab = .bots
+        case "botchat":
+            workspace.tab = .bots
+            workspace.botPath = [.chat(writer.id, session: bot.id)]
+            workspace.drafts[bot.id] = "Now write a shorter version for the notice on the front door."
+        case "group":
+            workspace.tab = .bots
+            workspace.botPath = [.group(room.id)]
+            workspace.groupDrafts[room.id] = GroupDraft(text: "@Editor Write the announcement.")
         case "activity": workspace.tab = .activity
         case "library":
             let url = workspace.documents.appending(path: "Meeting notes.txt")

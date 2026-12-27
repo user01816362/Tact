@@ -10,7 +10,7 @@ struct GroupDraft {
 extension Workspace {
     var chat: Conversation? {
         guard let selected else { return nil }
-        return data.chats.first { $0.id == selected && $0.bot != true }
+        return data.chats.first { $0.id == selected && !$0.isBot }
     }
 
     var chatAgent: Agent {
@@ -31,7 +31,7 @@ extension Workspace {
     }
 
     func openChat(_ id: UUID) {
-        guard data.chats.contains(where: { $0.id == id && $0.bot != true }) else { return }
+        guard data.chats.contains(where: { $0.id == id && !$0.isBot }) else { return }
         selected = id
         tab = .chat
     }
@@ -58,15 +58,7 @@ extension Workspace {
     }
 
     func branch(_ turn: Turn, retry: Bool) {
-        guard let chat, let index = chat.turns.firstIndex(where: { $0.id == turn.id }) else { return }
-        var branch = Conversation(agent: chat.agent)
-        branch.turns = chat.turns.prefix(index).map { original in
-            var copy = original
-            copy.recovery = nil
-            copy.copiedFrom = original.copiedFrom ?? original.id
-            copy.id = UUID()
-            return copy
-        }
+        guard let branch = chat?.branch(before: turn.id) else { return }
         data.chats.insert(branch, at: 0)
         selected = branch.id
         draft = turn.prompt

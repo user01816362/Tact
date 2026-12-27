@@ -66,7 +66,13 @@ The model draws on [A2A task and context semantics](https://a2a-protocol.org/lat
 
 ## Keep credentials and data separate
 
-[Profiles.swift](../App/Core/Profiles.swift) manages local identities. [Workspace.swift](../App/Core/Workspace.swift) persists conversation state. [Provider.swift](../App/Core/Providers/Provider.swift) scopes Keychain accounts to the profile and endpoint. Browser stores use profile or agent identifiers. Only [RunSummary.swift](../Shared/RunSummary.swift) crosses the widget boundary.
+[Profiles.swift](../App/Core/Profiles.swift) manages local identities. [Workspace.swift](../App/Core/Workspace.swift) persists conversation state. [Provider.swift](../App/Core/Providers/Provider.swift) scopes Keychain accounts to the profile and endpoint. Browser stores use profile, agent or bot identifiers.
+
+[ChatBot](../App/Core/Conversations/ChatBot.swift) owns an independent identity. [Private sessions](../App/Core/Conversations/BotSessions.swift) reuse the on-device chat loop, including tools, approvals and checkpoints. A channel route or a legacy bot flag without a private bot ID denotes an external conversation. A private branch retains its bot ID. A channel transcript cannot branch into private history.
+
+[Codync](https://github.com/leepokai/Codync/blob/d31bb8aad5a29d1ee41fd31c689a087a6d166ae1/apps/ios/Views/BotListView.swift#L322-L349) informed creation and immediate chat navigation. [CopilotKit](https://github.com/CopilotKit/OpenBot/blob/b267acafb2f9aed9a8c8182c3fdb774f6b28ad63/mobile/app/bot.tsx) informed per-bot chat history. [OpenBot Hub](https://github.com/openbot-hub/openbot/blob/64f67abc536a03ab463204726852be4d787d9814/src/backend/channel-service.ts#L1701-L1730) informed mention routing.
+
+Only [RunSummary.swift](../Shared/RunSummary.swift) crosses the widget boundary.
 
 Keep transcripts out of diagnostics. User-supplied prompts and model output may contain sensitive text. Protect the archive even if a provider is disconnected.
 

@@ -3,12 +3,13 @@ import SwiftUI
 struct AgentWorkspace: View {
     @Environment(Workspace.self) private var workspace
     let agent: Agent
+    var showsConnections = true
 
     @State private var page: URL?
 
     var body: some View {
         List {
-            Section {
+            if showsConnections {
                 NavigationLink {
                     ConnectionsView(agent: agent)
                 } label: {

@@ -7,7 +7,7 @@ struct HistoryView: View {
 
     private var matches: [Conversation] {
         workspace.data.chats.filter { chat in
-            chat.bot != true && (!chat.turns.isEmpty || workspace.drafts[chat.id] != nil)
+            !chat.isBot && (!chat.turns.isEmpty || workspace.drafts[chat.id] != nil)
                 && (search.isEmpty || chat.agent.name.localizedCaseInsensitiveContains(search)
                 || workspace.drafts[chat.id]?.localizedCaseInsensitiveContains(search) == true
                 || chat.turns.contains { $0.prompt.localizedCaseInsensitiveContains(search) || $0.reply.localizedCaseInsensitiveContains(search) })

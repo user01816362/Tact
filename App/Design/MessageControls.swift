@@ -1,20 +1,43 @@
 import SwiftUI
 
-struct MessageField: View {
+struct MessageBar<Leading: View>: View {
     let prompt: LocalizedStringKey
     @Binding var text: String
+    let conversationID: UUID?
+    let send: () -> Void
+    @ViewBuilder let leading: () -> Leading
 
     var body: some View {
-        TextField(prompt, text: $text, axis: .vertical)
-            .lineLimit(1...6)
-            .textFieldStyle(.plain)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 11)
-            .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20))
+        GlassEffectContainer(spacing: 4) {
+            HStack(alignment: .bottom, spacing: 8) {
+                leading()
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .controlSize(.large)
+                    .frame(width: 48, height: 48)
+                TextField(prompt, text: $text, axis: .vertical)
+                    .lineLimit(1...6)
+                    .textFieldStyle(.plain)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 11)
+                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                    .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                RunAction(conversationID: conversationID,
+                          canSend: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, send: send)
+                    .labelStyle(.iconOnly)
+                    .buttonBorderShape(.circle)
+                    .controlSize(.large)
+                    .frame(width: 48, height: 48)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .tactContentWidth(880)
     }
 }
 
-struct RunAction: View {
+private struct RunAction: View {
     @Environment(Workspace.self) private var workspace
     let conversationID: UUID?
     let canSend: Bool
@@ -27,23 +50,20 @@ struct RunAction: View {
                     guard workspace.running == conversationID else { return }
                     workspace.stop()
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
+                .buttonStyle(.glassProminent)
+                .tint(.red)
             } else {
                 Button("View activity", systemImage: "clock") { workspace.tab = .activity }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.circle)
-                    .controlSize(.large)
+                    .buttonStyle(.glass)
                     .accessibilityHint("Another conversation is running")
             }
+        } else if canSend {
+            Button("Send", systemImage: "arrow.up", action: send)
+                .buttonStyle(.glassProminent)
         } else {
             Button("Send", systemImage: "arrow.up", action: send)
-                .labelStyle(.iconOnly)
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.circle)
-                .controlSize(.large)
-                .disabled(!canSend)
+                .buttonStyle(.glass)
+                .disabled(true)
         }
     }
 }

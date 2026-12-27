@@ -46,7 +46,7 @@ There is no static operating-system distribution list. Source names, description
 | --- | --- | --- |
 | Conversations | Streaming, [request recovery](Recovery.md), attachments, branches, Markdown, charts and per-thread drafts in memory | Live speech and editable smart send |
 | Agents | Instructions, symbols, colors, scoped files, memory, per-tool controls, per-call approval, saved progress and bounded text delegation | Independent child lifecycles and enforced resource policies |
-| Bots | Foreground connections, routed transcripts, delivery status, group rounds, replies and retries | Persistent deployments with triggers and independent memory |
+| Bots | Private chats, independent memory, model overrides, optional channels, delivery status, group mentions, replies and retries | Persistent deployments with triggers |
 | Activity | Local run details, task IDs, filters, local notifications and widget snapshots | Verified host identity, reconnect and durable events |
 | Accounts | Local profiles, HTTPS endpoints, key storage and model discovery | Supported provider sign-in flows |
 | Storage | Per-agent usage, preview, export, cache cleanup and history deletion | External folders, quotas and recovery |
@@ -55,7 +55,7 @@ There is no static operating-system distribution list. Source names, description
 
 ## Navigation and user flow
 
-Keep **Chat**, **Agents**, **Bots**, **Activity** and **Library** available from the tab bar or sidebar. The profile menu opens Settings from each destination.
+Keep **Chat**, **Agents**, **Bots**, **Activity** and **Library** available from the tab bar or sidebar. The profile menu lives in Settings.
 
 ### First-run path
 
@@ -73,7 +73,7 @@ The client can still provide foreground chat without a host. It must show which 
 | --- | --- |
 | **Chat** | Choose agent/model → compose text or visible live dictation → review attachments/transcript → send → inspect streamed response and tool events → approve or deny a scoped action → open output or continue the thread. Auto-send is opt-in, delayed, editable, and cancelable. |
 | **Agents** | Create or select a profile → set instructions, provider, tools, memory, and workspace → start a conversation or inspect that agent’s runs. Agent identity is separate from its deployment. |
-| **Bots** | Create a deployment from an agent → choose host, connector, trigger, memory scope, and effective tool policy → verify connection → monitor, pause, revoke, or open the deployment’s conversation. Groups show each participant and child run in sequence. |
+| **Bots** | Create a bot → open a private chat → start threads, manage memory, pause or configure optional channels in its settings. Groups show each participant and child run in sequence. |
 | **Activity** | Filter queued, running, waiting for approval, completed, failed, canceled, and disconnected work → open a run → inspect events, child agents, approvals, diffs, logs, and artifacts → resume only when the runtime confirms the prior state. |
 | **Library** | Browse profile files, selected workspaces, imports, and generated artifacts → inspect, preview, share, or delete. Keep registry image discovery under the **Operating systems** section in profile and storage settings. |
 

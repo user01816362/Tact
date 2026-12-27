@@ -5,4 +5,5 @@ struct BotRoute: Codable, Equatable, Sendable {
     let sender: Int64
     let chat: Int64
     let endpoint: String
+    var topic: Int?
 }

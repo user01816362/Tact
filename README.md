@@ -9,7 +9,7 @@ audience: [users]
 
 # Tact
 
-> **BLUF:** Tact is a native iPhone and iPad app for model chat, local agent tools and group discussions. The app targets iOS and iPadOS 27. Durable host execution and operating-system runtime support remain in development. Nightlies are unsigned development builds. Bring a provider API key and a signing tool.
+> **BLUF:** Tact is a native iPhone and iPad app for model chat, local agent tools, private bot chats and group discussions. The app targets iOS and iPadOS 27. Durable host execution and operating-system runtime support remain in development. Nightlies are unsigned development builds. Bring a provider API key and a signing tool.
 
 **Contents**
 
@@ -25,7 +25,7 @@ audience: [users]
 
 ## Start a conversation
 
-Open the profile menu from any main tab and choose **Provider and model**. Select a preset or enter a compatible HTTPS endpoint, API key and model ID, then tap **Save**. Send a short message. Open a prompt’s menu to edit or regenerate it in a separate conversation.
+Tap the title in Chat and choose **Provider and model**. Select a preset or enter a compatible HTTPS endpoint, API key and model ID, then tap **Save**. Send a short message. Open a prompt’s menu to edit or regenerate it in a separate conversation.
 
 Tact sends the current agent instructions and completed conversation turns to the selected endpoint. Review the destination before sending an existing conversation to another provider.
 

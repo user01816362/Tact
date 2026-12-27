@@ -9,15 +9,15 @@ struct ConnectionsView: View {
                 NavigationLink {
                     TelegramBot(agent: agent)
                 } label: {
-                    Label("Telegram bot", systemImage: "paperplane")
+                    Label("Telegram", systemImage: "paperplane")
                 }
             } header: {
                 Text(agent.name)
             } footer: {
-                Text("Keep the connection open to receive messages.")
+                Text("Optional. Private chats work without a channel. Keep the connection open to receive channel messages.")
             }
         }
         .listStyle(.insetGrouped)
-        .navigationTitle("Connections")
+        .navigationTitle("Channels")
     }
 }

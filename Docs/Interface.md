@@ -28,7 +28,7 @@ Tact uses native SwiftUI navigation, focused chat controls, and profile-scoped w
 
 ## 0. Executive summary
 
-> **BLUF:** Five top-level destinations keep Chat, Agents, Bots, Activity and Library reachable. A profile menu is present on each destination. Chat separates the writing surface from its attachment, permission and send actions. Navigation uses system Liquid Glass; content uses native lists, forms, typography and semantic colors.[^glass][^tabs]
+> **BLUF:** Five top-level destinations keep Chat, Agents, Bots, Activity and Library reachable. Settings contains the profile menu. Chat, private bot conversations and groups share one row of Liquid Glass controls. Navigation uses system Liquid Glass; content uses native lists, forms, typography and semantic colors.[^glass][^tabs]
 
 ## 1. Navigation map
 
@@ -38,8 +38,8 @@ The tab view adapts to a sidebar when the available context supports it. Each de
 accTitle: Tact screen navigation
 accDescr: Five primary tabs lead to focused agent, group, browser, source and settings screens.
 flowchart TD
-    A[Profile menu] --> B[Switch profile]
-    A --> C[Settings]
+    CH --> C[Settings]
+    C --> B[Switch profile]
     C --> P[Manage profiles]
     C --> M[Provider and model]
     C --> N[Notifications]
@@ -64,7 +64,7 @@ flowchart TD
 |---|---|---|
 | Chat | Compose and follow a direct conversation | History, provider and model, new chat, message actions |
 | Agents | Start or configure an agent | Files, memory, browser and connections |
-| Bots | Manage groups and connected conversations | Select a group member or round count |
+| Bots | Open a bot or group chat | Create a bot, open history, configure tools or channels |
 | Activity | Inspect the selected run or group task | Filter recent work by agent, bot or group |
 | Library | Browse local files and the web | Import, preview, delete and export files |
 
@@ -72,13 +72,13 @@ flowchart TD
 
 ### Chat
 
-A new chat shows the current agent and model as controls. A saved chat uses the agent name as its title. The profile control stays at the leading edge, new chat stays available at the trailing edge, and history plus provider settings live in the toolbar overflow. This uses the iOS 27 toolbar APIs for pinned and secondary actions instead of placing every action beside the title.[^toolbar]
+A new chat shows the current agent and model as controls. A saved chat uses the agent name as its title. History leads the toolbar. The title menu switches agents and opens provider settings. New chat and the overflow menu sit at the trailing edge. This uses the iOS 27 toolbar APIs for pinned and secondary actions instead of placing every action beside the title.[^toolbar]
 
 The transcript aligns prompts to the trailing side. Each answer identifies the agent. The shared renderer handles lists, quotes, tables, code and charts. The reader can scroll up during a reply and jump back to the latest text. New chat offers up to three recent conversations, excluding bot traffic.
 
-Three source reviews informed these choices. [CopilotKit OpenBot’s mobile event handler](https://github.com/CopilotKit/OpenBot/blob/b267acafb2f9aed9a8c8182c3fdb774f6b28ad63/mobile/src/live-run.ts#L253-L296) distinguishes tool arguments from results. [OpenBot Hub’s memory changes](https://github.com/openbot-hub/openbot/blob/86b3ac94a3263c25f363758a10d8a48976f17b68/apps/mobile/src/features/chat/components/chat-memory-changes.tsx#L10-L35) distinguish writes from unchanged data. Tact records permission and execution separately and keeps previous event text readable. [Codync’s conversation list](https://github.com/leepokai/Codync/blob/743769b2524bec542bc1b86f3cb917b5bb637ad9/apps/ios/Kit/Sources/CodyncUI/Chat/ConversationList.swift#L36-L65) and [task destination](https://github.com/leepokai/Codync/blob/743769b2524bec542bc1b86f3cb917b5bb637ad9/apps/ios/Kit/Sources/CodyncUI/Chat/ChatView.swift#L199-L202) informed the reading controls and the group task link. Tact still lacks durable host tasks, resuming a run after relaunch and cross-device unread positions.
+Three source reviews informed these choices. [CopilotKit OpenBot’s mobile event handler](https://github.com/CopilotKit/OpenBot/blob/b267acafb2f9aed9a8c8182c3fdb774f6b28ad63/mobile/src/live-run.ts#L253-L296) distinguishes tool arguments from results. [OpenBot Hub’s memory changes](https://github.com/openbot-hub/openbot/blob/86b3ac94a3263c25f363758a10d8a48976f17b68/apps/mobile/src/features/chat/components/chat-memory-changes.tsx#L10-L35) distinguish writes from unchanged data. Tact records permission and execution separately and keeps previous event text readable. [Codync’s conversation list](https://github.com/leepokai/Codync/blob/743769b2524bec542bc1b86f3cb917b5bb637ad9/apps/ios/Kit/Sources/CodyncUI/Chat/ConversationList.swift#L36-L65) and [task destination](https://github.com/leepokai/Codync/blob/743769b2524bec542bc1b86f3cb917b5bb637ad9/apps/ios/Kit/Sources/CodyncUI/Chat/ChatView.swift#L199-L202) informed the reading controls and the group task link. Tact still lacks durable host tasks, resuming an approval after relaunch and cross-device unread positions.
 
-The composer has a separate multiline writing area and an action footer. The footer holds attachment, permission state and Send. Stop appears only for the run in this conversation. If another conversation is running, a clock button opens Activity. Provider and model configuration stay in Settings, outside the text-entry cluster. This follows Apple’s guidance to use text views for longer passages and make each control’s purpose clear.[^text]
+The shared [message bar](../App/Design/MessageControls.swift) uses a [Liquid Glass container](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views) in a bottom safe area bar. The multiline field grows upward between circular leading and trailing actions. Automatic tool access stays visible above the bar. Stop appears only for the run in this conversation. If another conversation is running, a clock button opens Activity. Provider and model configuration stay in Settings, outside the text-entry cluster. This follows Apple’s guidance to use text views for longer passages and make each control’s purpose clear.[^text]
 
 ### System images
 
@@ -88,13 +88,13 @@ Open the catalog from the **Operating systems** section in profile and storage s
 
 ### Agent and group workspaces
 
-Agents use system list rows for starting a chat and a row menu for editing or opening files, memory and connections. Agent settings use a native form. Group messages show their speaker, time, parent and status; reply, regenerate and details are grouped in a message menu. The recipient menu below the group message field also sets the round count. The draft keeps its recipient, reply target and rounds when the group closes.
+Agents use system list rows for starting a chat and a row menu for editing or opening files, memory and connections. Agent settings use a native form. Group messages show their speaker, time, parent and status; reply, regenerate and details are grouped in a message menu. The recipient menu beside the group message field also sets the round count. The draft keeps its recipient, reply target and rounds when the group closes.
 
-Agent rows, group messages and bot connections share [AgentMark](../App/Design/AgentMark.swift). The editor offers initials, ten symbols and seven colors. Names remain visible. Bot conversations open a transcript within Bots. Activity shows one entry per task and keeps the current run above filtered history.
+Agent rows, group messages and bot connections share [AgentMark](../App/Design/AgentMark.swift). The editor offers initials, eleven symbols and seven colors. Names remain visible. The bot inbox opens a private chat. Each bot has its own history and settings. Connections are optional. Activity shows one entry per task and keeps the current run above filtered history.
 
 ### Profile, provider and storage settings
 
-Profile selection is available from each primary tab. Settings opens separate screens for profile management, provider and model, operating systems, notifications, and storage and usage. The operating system row opens its own catalog screen with distribution, version, source and download controls. Provider settings separate endpoint credentials from model discovery. Tool approval presents the requested operation and arguments before the two explicit decisions, **Deny** and **Allow once**.
+Profile selection lives in Settings. Open Settings from Chat’s overflow menu or Library. Settings opens separate screens for profile management, provider and model, operating systems, notifications, and storage and usage. The operating system row opens its own catalog screen with distribution, version, source and download controls. Provider settings separate endpoint credentials from model discovery. Tool approval presents the requested operation and arguments before the two explicit decisions, **Deny** and **Allow once**.
 
 ## 3. Visual and interaction rules
 
@@ -122,7 +122,7 @@ Profile selection is available from each primary tab. Settings opens separate sc
 
 ## 5. Verification
 
-Run [Interface review](../.github/workflows/interface.yml) in GitHub Actions and select iPhone, iPad or iPhone Duo. The standard iPhone review uses a numbered model. On a multi-display device the script selects the primary display reported by the simulator. It captures all five tabs, New chat, the retry countdown, an interrupted agent run, the Swift editor and Settings in both appearances. The interrupted run fixture reopens a saved profile and checks tool revocation, discarding recovery and preservation of the visible transcript. Capture waits for the sample app to mount each destination and signal readiness. The simulator uses [sample conversations](../Scripts/Interface/PreviewApp.swift) with the app’s real views. Only this job replaces the entry point in its disposable checkout. Sample credentials and external services are unnecessary. The workflow keeps the PNGs for seven days. Optional log previews are reduced JPEGs encoded as Base64.
+Run [Interface review](../.github/workflows/interface.yml) in GitHub Actions and select iPhone, iPad or iPhone Duo. The standard iPhone review uses a numbered model. On a multi-display device the script selects the primary display reported by the simulator. It captures all five tabs, New chat, the retry countdown, an interrupted agent run, a private bot conversation, a group, the Swift editor and Settings in both appearances. The interrupted run fixture reopens a saved profile and checks tool revocation, discarding recovery and preservation of the visible transcript. Capture waits for the sample app to mount each destination and signal readiness. The simulator uses [sample conversations](../Scripts/Interface/PreviewApp.swift) with the app’s real views. Only this job replaces the entry point in its disposable checkout. Sample credentials and external services are unnecessary. The workflow keeps the PNGs for seven days. Optional log previews are reduced JPEGs encoded as Base64.
 
 Run [`Scripts/check.sh`](../Scripts/check.sh) for Swift parser, workflow YAML and whitespace checks. GitHub Actions type-checks and archives the app. Device rendering requires a separate review, and a parser pass does not verify visual spacing, Dynamic Type, VoiceOver order or runtime presentation behavior. Review those states on iPhone and iPad before release.
 

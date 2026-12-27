@@ -9,7 +9,7 @@ struct ToolReview: Identifiable {
 
 extension Workspace {
     func effectiveAgent(_ agent: Agent) -> Agent {
-        agent.restricted(by: data.agents.first { $0.id == agent.id })
+        agent.restricted(by: data.participants.first { $0.id == agent.id })
     }
 
     func agentRun(provider: Provider, history: [[String: String]], agent: Agent, conversation: UUID,
@@ -21,7 +21,7 @@ extension Workspace {
         guard state.exchanges.count < 10 else { throw Provider.Failure.limit }
         for _ in state.exchanges.count..<10 {
             try Task.checkCancellation()
-            guard provider.endpoint == data.provider.endpoint, provider.model == data.provider.model else {
+            guard provider == data.provider(for: agent.id), data.bot(agent.id)?.paused != true else {
                 throw Provider.Failure.changed
             }
             let current = effectiveAgent(agent)
@@ -50,7 +50,7 @@ extension Workspace {
             for call in response.calls {
                 try Task.checkCancellation()
                 let live = effectiveAgent(agent)
-                guard live.permits(call), data.provider == provider else {
+                guard live.permits(call), data.provider(for: agent.id) == provider else {
                     throw Provider.Failure.changed
                 }
                 let step = ToolStep(operation: call.operation, filename: call.arguments["name"].map { String($0.prefix(96)) })
@@ -69,7 +69,7 @@ extension Workspace {
     private func checkpoint(_ recovery: RunRecovery?, conversation: UUID) throws {
         guard let i = data.chats.firstIndex(where: { $0.id == conversation }),
               let j = data.chats[i].turns.indices.last, running == conversation else { throw CancellationError() }
-        if data.chats[i].bot != true {
+        if !data.chats[i].isChannel {
             data.chats[i].turns[j].recovery = recovery
         }
         guard save() else { throw Provider.Failure.storage }

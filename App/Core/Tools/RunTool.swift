@@ -29,7 +29,8 @@ extension Workspace {
                 return .failure("Denied by user.")
             }
             // The review may have been open while the user edited the profile.
-            guard running == conversation, data.provider == provider, effectiveAgent(agent).permits(call) else {
+            guard running == conversation, data.provider(for: agent.id) == provider,
+                  data.bot(agent.id)?.paused != true, effectiveAgent(agent).permits(call) else {
                 throw Provider.Failure.changed
             }
             step.state = .running

@@ -20,6 +20,7 @@ struct RoomMessage: Identifiable, Codable {
     var model: String?
     var endpoint: String?
     var failure: String?
+    var recipients: [UUID]?
 }
 
 extension Workspace {
@@ -31,13 +32,20 @@ extension Workspace {
             presentation = .providerSettings
             return
         }
-        let members = room.members.compactMap { id in data.agents.first { $0.id == id } }
-        let speakers = members.filter { target == nil || target == $0.id }
-        guard !speakers.isEmpty else { return }
+        let available = data.participants.filter { data.bot($0.id)?.paused != true }
+        let members = room.members.compactMap { id in available.first { $0.id == id } }
+        let speakers: [Agent]
+        do { speakers = try GroupRecipients.resolve(text, selected: target, members: members) }
+        catch {
+            issue = "Choose an active group member from the recipient menu. A name may be missing, paused or shared."
+            return
+        }
+        let providers = speakers.map { data.provider(for: $0.id) }
         let taskID = UUID()
         var parent = replyingTo
         if retry == nil {
-            let message = RoomMessage(task: taskID, author: nil, speaker: "You", parent: parent, retryOf: nil, body: text)
+            let message = RoomMessage(task: taskID, author: nil, speaker: "You", parent: parent, retryOf: nil,
+                                      body: text, recipients: speakers.map(\.id))
             data.rooms?[index].messages.append(message)
             parent = message.id
         }
@@ -47,8 +55,10 @@ extension Workspace {
         task = Task {
             var previous = firstParent
             for _ in 0..<(target == nil ? min(3, max(1, rounds)) : 1) {
-                for speaker in speakers {
-                    guard !Task.isCancelled, let transcript = data.rooms?[index].messages else {
+                for (speaker, provider) in zip(speakers, providers) {
+                    guard !Task.isCancelled, data.bot(speaker.id)?.paused != true,
+                          data.provider(for: speaker.id) == provider,
+                          let transcript = data.rooms?[index].messages else {
                         finish("Stopped")
                         return
                     }

@@ -9,8 +9,10 @@ extension Workspace {
 
     func botReply(_ prompt: String, agent: Agent, route: BotRoute, update: Int) async throws -> Outgoing? {
         try Task.checkCancellation()
-        guard running == nil, route.endpoint == data.provider.endpoint,
-              let token = try? data.provider.key(), !token.isEmpty else {
+        let provider = data.provider(for: agent.id)
+        guard running == nil, route.endpoint == provider.endpoint,
+              data.participants.contains(where: { $0.id == agent.id }), data.bot(agent.id)?.paused != true,
+              let token = try? provider.key(), !token.isEmpty else {
             throw Provider.Failure.configuration
         }
         let conversation = data.chats.first { $0.bot == true && $0.agent.id == agent.id && $0.route == route }
@@ -18,7 +20,7 @@ extension Workspace {
         guard !data.chats.contains(where: { chat in
             chat.route?.account == route.account && chat.turns.contains { $0.incomingID == update }
         }) else { return nil }
-        run(prompt, in: conversation, provider: data.provider, incomingID: update)
+        run(prompt, in: conversation, provider: provider, incomingID: update)
         let target = conversation.id
         let job = task
         await withTaskCancellationHandler {
@@ -34,6 +36,14 @@ extension Workspace {
             throw Provider.Failure.incomplete
         }
         return Outgoing(conversation: target, turn: result.id, text: result.reply)
+    }
+
+    func recordReceipt(_ message: Outgoing, message id: Int) throws {
+        guard let i = data.chats.firstIndex(where: { $0.id == message.conversation }),
+              let j = data.chats[i].turns.firstIndex(where: { $0.id == message.turn }) else { throw CancellationError() }
+        let previous = data.chats[i].turns[j].receiptIDs ?? []
+        data.chats[i].turns[j].receiptIDs = previous + [id]
+        // The delivery loop persists this ID together with the confirmed part count.
     }
 
     func markDelivery(_ message: Outgoing, status: String) throws {

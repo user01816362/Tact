@@ -13,7 +13,7 @@ struct Usage {
     init(_ archive: Archive) {
         for chat in archive.chats {
             let requests = chat.turns.count { $0.copiedFrom == nil }
-            if chat.bot == true {
+            if chat.isBot {
                 totals.bot += requests
                 agents[chat.agent.id, default: Counts()].bot += requests
             } else {

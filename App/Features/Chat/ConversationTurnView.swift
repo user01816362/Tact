@@ -13,7 +13,6 @@ struct ConversationTurnView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
-                    AgentMark(agent: agent, size: 28)
                     Text(agent.name).font(.subheadline.weight(.semibold))
                     Spacer(minLength: 4)
                     if turn.status != "Running", !turn.reply.isEmpty {

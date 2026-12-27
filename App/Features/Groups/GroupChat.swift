@@ -15,7 +15,7 @@ struct GroupChat: View {
                     LazyVStack(alignment: .leading, spacing: 22) {
                         ForEach(room.messages) { message in
                             GroupMessageRow(
-                                agent: message.author.flatMap { author in workspace.data.agents.first { $0.id == author } },
+                                agent: message.author.flatMap { author in workspace.data.participants.first { $0.id == author } },
                                 message: message,
                                 parent: message.parent.flatMap { lookup[$0] },
                                 onReply: { workspace.groupDrafts[id, default: GroupDraft()].replyingTo = message.id },
@@ -45,15 +45,11 @@ struct GroupChat: View {
                 }
                 .transcriptScroll()
                 .scrollDismissesKeyboard(.interactively)
-                .safeAreaInset(edge: .bottom, spacing: 0) {
+                .safeAreaBar(edge: .bottom, spacing: 0) {
                     GroupComposer(room: room, draft: Binding(
                         get: { workspace.groupDrafts[id] ?? GroupDraft() },
                         set: { workspace.groupDrafts[id] = $0 }
                     ))
-                    .padding(.horizontal, 12)
-                    .padding(.top, 8)
-                    .padding(.bottom, 6)
-                    .background(.background)
                 }
             }
             .navigationTitle(room.name)

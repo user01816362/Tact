@@ -38,7 +38,7 @@ A direct chat stores the endpoint and whether the request was text only. Retry r
 
 Retry and Resume require the same provider endpoint and model. Tact checks current permissions before reusing previously saved tool results. It replaces partial text for the unfinished model request. Completed actions are supplied as context. A streamed tool request requires the final `[DONE]` event. Before dispatching tools Tact checks the complete batch, validates tool permissions, rejects duplicate call IDs and identical repeated writes, then removes the checkpoint. If the app closes during a tool batch, check the resulting files before starting another run.
 
-Completion, Stop, discarding the saved progress, sending another turn in the thread or deleting its history removes the recovery point. Groups and bot requests have no automatic resume after interruption. Local recovery does not keep a task executing after the app closes.
+Completion, Stop, discarding the saved progress, sending another turn in the thread or deleting its history removes the recovery point. Private bot chats use the same recovery controls. Groups and external channel requests have no automatic resume after interruption. Local recovery does not keep a task executing after the app closes.
 
 ## Device checks
 

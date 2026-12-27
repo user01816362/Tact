@@ -17,7 +17,9 @@ struct LibraryView: View {
             .browserDestination($page, storeID: workspace.profile)
             .navigationTitle("Library")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { ProfileSwitcherButton() }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Settings", systemImage: "gearshape") { workspace.presentation = .profileSettings }
+                }
                 ToolbarItem(placement: .topBarPinnedTrailing) {
                     Menu("Add file", systemImage: "plus") {
                         Button("Import file", systemImage: "square.and.arrow.down") { importing = true }

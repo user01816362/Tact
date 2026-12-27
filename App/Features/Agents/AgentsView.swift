@@ -25,9 +25,6 @@ struct AgentsView: View {
             }
             .navigationTitle("Agents")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    ProfileSwitcherButton()
-                }
                 ToolbarItem(placement: .topBarPinnedTrailing) {
                     Button("Add agent", systemImage: "plus") {
                         editor = Agent(name: "", instructions: "")

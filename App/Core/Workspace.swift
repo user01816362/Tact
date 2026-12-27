@@ -22,6 +22,7 @@ enum WorkspacePresentation: Identifiable {
     var data = Archive()
     var selected: UUID?
     var newAgentID: UUID?
+    var botPath: [BotDestination] = []
     var drafts: [UUID: String] = [:]
     var groupDrafts: [UUID: GroupDraft] = [:]
     var filesRevision = 0
@@ -57,7 +58,7 @@ enum WorkspacePresentation: Identifiable {
             data.provider.namespace = legacy ? nil : profile
             if data.agents.isEmpty { data.agents = [Agent()] }
             data.chats.removeAll { $0.turns.isEmpty }
-            selected = data.chats.first { $0.bot != true }?.id
+            selected = data.chats.first { !$0.isBot }?.id
             for i in (data.rooms ?? []).indices {
                 if let j = data.rooms?[i].messages.indices.last, data.rooms?[i].messages[j].state == "Running" {
                     data.rooms?[i].messages[j].state = "Interrupted"
@@ -95,8 +96,8 @@ enum WorkspacePresentation: Identifiable {
         if let i = data.chats.firstIndex(where: { $0.id == running }),
            let j = data.chats[i].turns.indices.last {
             data.chats[i].turns[j].status = status
-            if status == "Completed" && data.chats[i].bot == true { data.chats[i].turns[j].delivery = "Not sent" }
-            if status != "Failed" || data.chats[i].bot == true { data.chats[i].turns[j].recovery = nil }
+            if status == "Completed" && data.chats[i].isChannel { data.chats[i].turns[j].delivery = "Not sent" }
+            if status != "Failed" || data.chats[i].isChannel { data.chats[i].turns[j].recovery = nil }
         }
         notify("Task " + status.lowercased())
         retry = nil

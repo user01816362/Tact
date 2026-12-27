@@ -1,0 +1,86 @@
+import SwiftUI
+
+struct BotChat: View {
+    @Environment(Workspace.self) private var workspace
+    let id: UUID
+    @State var session: UUID?
+    @State private var history = false
+    @State private var settings = false
+
+    var body: some View {
+        if let bot = workspace.data.bot(id) {
+            let current = workspace.data.sessions(for: id).first { $0.id == session }
+            let key = current?.id ?? id
+            let draft = Binding(
+                get: { workspace.drafts[key] ?? "" },
+                set: { workspace.drafts[key] = $0.isEmpty ? nil : $0 }
+            )
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 28) {
+                    if current?.turns.isEmpty != false {
+                        VStack(spacing: 12) {
+                            AgentMark(agent: bot.identity, size: 56)
+                            Text(bot.identity.name).font(.title2.weight(.semibold))
+                            Text(verbatim: bot.identity.instructions)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(4)
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 24)
+                    }
+                    ForEach(current?.turns ?? []) { turn in
+                        ConversationTurnView(
+                            agent: bot.identity, turn: turn,
+                            onEdit: { branch(turn, retry: false) },
+                            onRetry: { branch(turn, retry: true) },
+                            canRetry: workspace.running == nil && !bot.paused
+                        )
+                    }
+                }
+                .padding(20)
+                .tactContentWidth(880)
+            }
+            .transcriptScroll()
+            .id(key)
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaBar(edge: .bottom, spacing: 0) {
+                if bot.paused {
+                    Button("Resume bot", systemImage: "play.fill") {
+                        var next = bot
+                        next.paused = false
+                        workspace.saveBot(next)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .padding(.vertical, 8)
+                } else {
+                    ChatComposer(text: draft, conversationID: current?.id,
+                                 agent: workspace.effectiveAgent(current?.agent ?? bot.identity)) {
+                        if let sent = workspace.sendToBot(id, session: current?.id) { session = sent }
+                    }
+                }
+            }
+            .navigationTitle(bot.identity.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarPinnedTrailing) {
+                    Button("New chat", systemImage: "square.and.pencil") { session = nil }
+                        .disabled(current == nil)
+                }
+                ToolbarOverflowMenu {
+                    Button("Chat history", systemImage: "clock.arrow.circlepath") { history = true }
+                    Button("Bot settings", systemImage: "slider.horizontal.3") { settings = true }
+                }
+            }
+            .sheet(isPresented: $history) { BotSessions(id: id, selection: $session) }
+            .navigationDestination(isPresented: $settings) { BotSettings(id: id) }
+        } else {
+            ContentUnavailableView("Bot unavailable", systemImage: "text.bubble")
+        }
+    }
+
+    private func branch(_ turn: Turn, retry: Bool) {
+        if let next = workspace.branchBot(id, session: session, turn: turn, retry: retry) { session = next }
+    }
+}

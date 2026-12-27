@@ -32,8 +32,14 @@ struct TurnDetailView: View {
                     if workspace.running == chatID && chat.turns.last?.id == turnID {
                         Button("Stop", systemImage: "stop.fill") { workspace.stop() }
                     }
-                    if chat.bot == true {
-                        NavigationLink("Open bot conversation") { BotTranscript(id: chatID) }
+                    if chat.isChannel {
+                        NavigationLink("Open channel conversation") { ChannelTranscript(id: chatID) }
+                    } else if let botID = chat.botID {
+                        Button("Open bot chat", systemImage: "text.bubble") {
+                            dismiss()
+                            workspace.botPath = [.chat(botID, session: chatID)]
+                            workspace.tab = .bots
+                        }
                     } else {
                         Button("Open chat", systemImage: "bubble.left") {
                             dismiss()

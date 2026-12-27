@@ -29,17 +29,13 @@ extension Workspace {
         let agent = effectiveAgent(current.agent)
         var messages = [["role": "system", "content": agent.instructions +
                          "\nFor a bar chart use a fenced chart block with a JSON object mapping labels to numeric values."]]
-        for prior in current.turns.dropLast() where prior.status == "Completed" {
-            if current.bot == true && prior.delivery != "Sent" { continue }
-            messages.append(["role": "user", "content": prior.prompt])
-            messages.append(["role": "assistant", "content": prior.reply])
-        }
+        messages += current.completedMessages
         messages.append(["role": "user", "content": turn.prompt])
         let history = messages
         let id = current.id
         running = id
         let chatOnly = recovery?.chatOnly == true || agent.permittedTools.isEmpty
-        if chatOnly && current.bot != true,
+        if chatOnly && !current.isChannel,
            let i = data.chats.firstIndex(where: { $0.id == id }),
            let j = data.chats[i].turns.indices.last {
             data.chats[i].turns[j].recovery = RunRecovery(endpoint: provider.endpoint, chatOnly: true)

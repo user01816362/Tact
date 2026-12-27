@@ -13,7 +13,7 @@ struct WorkspaceView: View {
             Tab("Agents", systemImage: "person.2", value: WorkspaceTab.agents) {
                 AgentsView()
             }
-            Tab("Bots", systemImage: "antenna.radiowaves.left.and.right", value: WorkspaceTab.bots) {
+            Tab("Bots", systemImage: "text.bubble", value: WorkspaceTab.bots) {
                 BotsView()
             }
             Tab("Activity", systemImage: "clock", value: WorkspaceTab.activity) {
@@ -34,6 +34,7 @@ struct WorkspaceView: View {
                 NavigationStack {
                     ProfileSettings()
                         .toolbar {
+                            ToolbarItem(placement: .topBarLeading) { ProfileSwitcherButton() }
                             ToolbarItem(placement: .confirmationAction) {
                                 Button("Done") { workspace.presentation = nil }
                             }

@@ -1,0 +1,45 @@
+import Foundation
+
+enum BotChecks {
+    static func verify() throws {
+        let original = Agent(access: .automatic, name: "Research")
+        var bot = ChatBot()
+        bot.copyInstructions(from: original)
+        precondition(bot.id != original.id && bot.identity.access == .ask)
+        let first = Turn(prompt: "Question", model: "Fixture", reply: "Answer", status: "Completed")
+        let latest = Turn(prompt: "Next", model: "Fixture")
+        let local = Conversation(bot: true, botID: bot.id, agent: bot.identity, turns: [first, latest])
+        let restored = try JSONDecoder().decode(Conversation.self, from: JSONEncoder().encode(local))
+        precondition(restored.isBot && !restored.isChannel && restored.completedMessages.count == 2)
+        let branch = restored.branch(before: latest.id)
+        precondition(branch?.botID == bot.id && branch?.id != local.id && branch?.turns.first?.copiedFrom == first.id)
+        var channel = Conversation(bot: true, agent: bot.identity, turns: [first, latest])
+        precondition(channel.isChannel && channel.completedMessages.isEmpty && channel.branch(before: latest.id) == nil)
+        channel.turns[0].delivery = "Sent"
+        precondition(channel.completedMessages.count == 2)
+        let other = Agent(name: "Research Desk")
+        let members = [original, other]
+        let selected = try GroupRecipients.resolve("@Research Desk, @Research @Research check", selected: nil, members: members)
+        precondition(selected.map(\.id) == [other.id, original.id])
+        do {
+            _ = try GroupRecipients.resolve("@Researcher hi", selected: nil, members: members)
+            fatalError("Sent unknown mention to everyone")
+        } catch GroupRecipients.Issue.unavailable {}
+        do {
+            _ = try GroupRecipients.resolve("@Research hi", selected: nil, members: members + [bot.identity])
+            fatalError("Routed an ambiguous mention")
+        } catch GroupRecipients.Issue.ambiguous {}
+        let account = TelegramAPI.Identity.Account(id: 77, username: "Helper")
+        func prompt(_ text: String, owner: Int64 = 42, reply: Int64? = nil) -> String? {
+            let message = TelegramAPI.Batch.Update.Message(
+                from: .init(id: 42), message_id: 7, message_thread_id: 34, is_topic_message: true,
+                reply_to_message: reply.map { .init(from: .init(id: $0)) }, chat: .init(id: -1, type: "group"),
+                text: text, date: 1)
+            return message.prompt(owner: owner, group: -1, account: account)
+        }
+        precondition(prompt("@HELPER, hello") == "hello" && prompt("/tact@Helper hello") == "hello")
+        precondition(prompt("@Helper2 hello") == nil && prompt("/tact hi", owner: 11) == nil)
+        precondition(prompt("followup", reply: 77) == "followup" && prompt("other", reply: 88) == nil)
+        print("Private bot identity, history, branches, mentions and channel boundaries passed")
+    }
+}

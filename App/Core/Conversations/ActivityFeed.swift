@@ -25,7 +25,7 @@ extension Archive {
                 let current = chat.id == running && turn.id == chat.turns.last?.id
                 items.append(ActivityItem(
                     id: turn.id, conversationID: chat.id,
-                    kind: chat.bot == true ? .bot : .agent,
+                    kind: chat.isBot ? .bot : .agent,
                     title: String(turn.prompt.prefix(200)), detail: chat.agent.name,
                     date: turn.date, status: current && waiting ? "Approval needed" : turn.status,
                     isCurrent: current

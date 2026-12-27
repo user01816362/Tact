@@ -2,7 +2,6 @@ import SwiftUI
 
 struct ProfileSwitcherButton: View {
     @Environment(Profiles.self) private var profiles
-    @Environment(Workspace.self) private var workspace
 
     var body: some View {
         Menu {
@@ -21,17 +20,11 @@ struct ProfileSwitcherButton: View {
                     }
                 }
             }
-            Button("Provider and model", systemImage: "cpu") {
-                workspace.presentation = .providerSettings
-            }
-            Button("Settings", systemImage: "gearshape") {
-                workspace.presentation = .profileSettings
-            }
         } label: {
             Image(systemName: "person.crop.circle")
         }
         .accessibilityLabel("Profile, \(profiles.name)")
-        .accessibilityHint("Switch profile or open profile settings")
+        .accessibilityHint("Switch profiles")
     }
 }
 
