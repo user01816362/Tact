@@ -6,44 +6,34 @@ struct BotsView: View {
     @State private var creatingGroup = false
     @State private var query = ""
 
-    private var matches: [ChatBot] {
-        let chats = workspace.data.chats
-        var recent = [UUID: Date]()
-        for chat in chats where !chat.isChannel {
-            if let id = chat.botID, recent[id] == nil { recent[id] = chat.turns.last?.date }
-        }
-        return (workspace.data.bots ?? []).filter { bot in
-            query.isEmpty || bot.identity.name.localizedCaseInsensitiveContains(query) ||
-            workspace.data.sessions(for: bot.id).contains { session in
-                session.turns.contains { $0.prompt.localizedCaseInsensitiveContains(query)
-                    || $0.reply.localizedCaseInsensitiveContains(query) }
-            }
-        }.sorted { left, right in
-            if left.pinned != right.pinned { return left.pinned }
-            return (recent[left.id] ?? .distantPast) > (recent[right.id] ?? .distantPast)
-        }
-    }
-
     var body: some View {
         @Bindable var workspace = workspace
         NavigationStack(path: $workspace.botPath) {
-            let bots = matches
-            let rooms = (workspace.data.rooms ?? []).filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
+            let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            let inbox = BotInbox(bots: workspace.data.bots ?? [], rooms: workspace.data.rooms ?? [],
+                                 chats: workspace.data.chats, query: search)
             let channels = workspace.data.chats.filter { $0.isChannel }
             List {
-                ForEach(bots) { bot in
-                    BotInboxRow(bot: bot) {
-                        workspace.botPath.append(.chat(bot.id, session: workspace.data.sessions(for: bot.id).first?.id))
-                    }
-                }
-                if !rooms.isEmpty {
-                    Section("Groups") {
-                        ForEach(rooms) { room in
-                            NavigationLink(value: BotDestination.group(room.id)) { GroupRow(room: room) }
+                ForEach(inbox.entries) { item in BotInboxRow(item: item) }
+                if !inbox.hits.isEmpty {
+                    Section("Messages") {
+                        ForEach(inbox.hits) { match in
+                            NavigationLink(value: match.destination) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack {
+                                        Text(match.name).font(.headline)
+                                        Spacer()
+                                        Text(match.date, style: .date).font(.caption).foregroundStyle(.secondary)
+                                    }
+                                    Text(verbatim: match.preview).font(.subheadline)
+                                        .foregroundStyle(.secondary).lineLimit(2)
+                                }
+                                .padding(.vertical, 4)
+                            }
                         }
                     }
                 }
-                if !channels.isEmpty && query.isEmpty {
+                if !channels.isEmpty && search.isEmpty {
                     Section {
                         NavigationLink {
                             ChannelHistory(chats: channels)
@@ -55,15 +45,16 @@ struct BotsView: View {
             }
             .listStyle(.plain)
             .overlay {
-                if bots.isEmpty && rooms.isEmpty {
-                    if !query.isEmpty { ContentUnavailableView.search(text: query) }
+                if inbox.entries.isEmpty && inbox.hits.isEmpty {
+                    if !search.isEmpty { ContentUnavailableView.search(text: search) }
                     else if channels.isEmpty {
                         ContentUnavailableView {
                             Label("No bots yet", systemImage: "text.bubble")
                         } description: {
-                            Text("Create a bot with its own instructions, tools and memory.")
+                            Text("Chat with one bot or bring several into a group.")
                         } actions: {
                             Button("New bot", systemImage: "plus") { creating = true }.buttonStyle(.glassProminent)
+                            Button("New group", systemImage: "person.2.badge.plus") { creatingGroup = true }
                         }
                     }
                 }
@@ -71,24 +62,24 @@ struct BotsView: View {
             .searchable(text: $query, prompt: "Bots, groups and messages")
             .navigationTitle("Bots")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("New group", systemImage: "person.2.badge.plus") { creatingGroup = true }
+                }
                 ToolbarItem(placement: .topBarPinnedTrailing) {
-                    Menu("New", systemImage: "plus") {
-                        Button("New bot", systemImage: "text.bubble") { creating = true }
-                        Button("New group", systemImage: "person.2") { creatingGroup = true }
-                    }
+                    Button("New bot", systemImage: "plus") { creating = true }
                 }
             }
             .navigationDestination(for: BotDestination.self) { destination in
                 switch destination {
-                case .chat(let id, let session): BotChat(id: id, session: session)
-                case .group(let id): GroupChat(id: id)
+                case .chat(let id, let session, let focus): BotChat(id: id, session: session, focus: focus)
+                case .group(let id, let focus): GroupChat(id: id, focus: focus)
                 }
             }
             .sheet(isPresented: $creating) {
                 BotEditor(bot: ChatBot(), created: { workspace.botPath.append(.chat($0, session: nil)) })
             }
             .sheet(isPresented: $creatingGroup) {
-                GroupPicker { workspace.botPath.append(.group($0)) }
+                GroupPicker(setup: GroupSetup()) { workspace.botPath.append(.group($0)) }
             }
         }
     }

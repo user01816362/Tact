@@ -3,79 +3,83 @@ import SwiftUI
 struct GroupPicker: View {
     @Environment(Workspace.self) private var workspace
     @Environment(\.dismiss) private var dismiss
-    @State private var members: Set<UUID> = []
-    @State private var name = ""
+    @State var setup: GroupSetup
+    let saved: (UUID) -> Void
     @State private var creating = false
-    let created: (UUID) -> Void
+    @State private var query = ""
+    @State private var confirm = false
+    @State private var error: String?
+
+    private var roster: [Agent] {
+        let existing = workspace.data.rooms?.first { $0.id == setup.id }?.members ?? []
+        return workspace.data.participants.filter { member in
+            existing.contains(member.id) || workspace.data.bot(member.id)?.paused == false
+        }
+    }
 
     var body: some View {
-        let bots = (workspace.data.bots ?? []).filter { !$0.paused }
         NavigationStack {
             Form {
-                Section("Group") { TextField("Name", text: $name) }
-                Section("Choose 2 to 6 bots") {
-                    ForEach(bots) { bot in
-                        Toggle(isOn: Binding(
-                            get: { members.contains(bot.id) },
-                            set: { enabled in
-                                if enabled { members.insert(bot.id) }
-                                else { members.remove(bot.id) }
-                            }
-                        )) {
-                            HStack {
-                                AgentMark(agent: bot.identity, size: 32)
-                                Text(bot.identity.name)
-                            }
-                        }
-                        .disabled(members.count >= 6 && !members.contains(bot.id))
-                    }
-                    if members.count < 6 {
-                        Button("New bot", systemImage: "plus") { creating = true }
+                Section {
+                    HStack(spacing: 12) {
+                        GroupMark(members: setup.members.compactMap { id in roster.first { $0.id == id } })
+                        TextField(setup.suggestedName(roster), text: $setup.name)
+                            .accessibilityLabel("Group name")
                     }
                 }
+                Section {
+                    ForEach(roster.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }) { member in
+                        let order = setup.members.firstIndex(of: member.id)
+                        MemberChoice(member: member, order: order, paused: workspace.data.bot(member.id)?.paused == true) {
+                            setup.toggle(member.id)
+                        }
+                        .disabled(order == nil && setup.members.count >= 6)
+                    }
+                    if setup.members.count < 6 {
+                        Button("New bot", systemImage: "plus") { creating = true }
+                    }
+                } header: {
+                    Text("Members · \(setup.members.count) of 6")
+                } footer: {
+                    Text("Select 2 to 6 bots in reply order. Leave the name blank to use their names.")
+                }
+                if let error { Text(error).foregroundStyle(.red) }
             }
-            .navigationTitle("New group")
+            .searchable(text: $query, prompt: "Find a bot")
+            .navigationTitle(setup.id == nil ? "New group" : "Edit group")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Create") {
-                        let ids = bots.map(\.id).filter { members.contains($0) }
-                        guard (2...6).contains(ids.count) else { return }
-                        let room = BotRoom(name: name.trimmingCharacters(in: .whitespacesAndNewlines), members: ids)
-                        workspace.data.rooms = (workspace.data.rooms ?? []) + [room]
-                        guard workspace.save() else { workspace.data.rooms?.removeLast(); return }
-                        dismiss()
-                        created(room.id)
+                    Button(setup.id == nil ? "Create" : "Save") {
+                        if let room = workspace.data.rooms?.first(where: { $0.id == setup.id }),
+                           !room.messages.isEmpty, !Set(setup.members).isSubset(of: room.members) {
+                            confirm = true
+                        } else { save() }
                     }
-                    .disabled(!(2...6).contains(members.count) || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(!setup.valid || (setup.id != nil && workspace.running == setup.id))
+                    .confirmationDialog("Share earlier messages?", isPresented: $confirm, titleVisibility: .visible) {
+                        Button("Add members and save", action: save)
+                    } message: {
+                        Text("When new members reply, their models can receive earlier messages from this group.")
+                    }
                 }
             }
             .sheet(isPresented: $creating) {
-                BotEditor(bot: ChatBot(), created: { members.insert($0) })
+                BotEditor(bot: ChatBot(), created: { id in
+                    setup.toggle(id)
+                    query = ""
+                })
             }
         }
     }
-}
 
-struct GroupRow: View {
-    let room: BotRoom
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Label(room.name, systemImage: "person.3")
-                .font(.headline)
-            if let last = room.messages.last {
-                Text("\(last.speaker) · \(last.body)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-            } else {
-                Text("\(room.members.count) bots")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
+    private func save() {
+        guard let id = workspace.saveGroup(setup) else {
+            error = workspace.issue ?? "Couldn’t save this group."
+            return
         }
-        .padding(.vertical, 4)
+        dismiss()
+        saved(id)
     }
 }

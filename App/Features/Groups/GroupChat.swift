@@ -3,6 +3,8 @@ import SwiftUI
 struct GroupChat: View {
     @Environment(Workspace.self) private var workspace
     let id: UUID
+    var focus: UUID? = nil
+    @State private var editing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var taskID: UUID?
     @State private var detail: RoomMessage?
@@ -13,17 +15,30 @@ struct GroupChat: View {
             ScrollViewReader { reader in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 22) {
+                        if room.messages.isEmpty {
+                            let members = workspace.data.members(of: room)
+                            VStack(spacing: 10) {
+                                GroupMark(members: members)
+                                Text(members.map(\.name).joined(separator: ", ")).font(.headline)
+                                Text("Everyone available replies in order. Start with @ to ask specific members.")
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .multilineTextAlignment(.center)
+                            .padding(.vertical, 24)
+                        }
                         ForEach(room.messages) { message in
                             GroupMessageRow(
                                 agent: message.author.flatMap { author in workspace.data.participants.first { $0.id == author } },
                                 message: message,
-                                parent: message.parent.flatMap { lookup[$0] },
-                                onReply: { workspace.groupDrafts[id, default: GroupDraft()].replyingTo = message.id },
+                                parent: message.quoted == true || message.retryOf != nil
+                                    ? message.parent.flatMap { lookup[$0] } : nil,
+                                onReply: { reply(to: message) },
                                 onRetry: {
                                     workspace.discuss(
                                         roomID: id,
                                         text: "",
-                                        target: message.author,
+                                        targets: [message.author].compactMap { $0 },
                                         replyingTo: message.parent,
                                         retry: message.id,
                                         rounds: 1
@@ -36,14 +51,19 @@ struct GroupChat: View {
                                     withAnimation(reduceMotion ? nil : .snappy) { reader.scrollTo(parentID, anchor: .center) }
                                 }
                             )
+                            .swipeActions(edge: .leading) {
+                                Button("Reply", systemImage: "arrowshape.turn.up.left") { reply(to: message) }
+                            }
                             .id(message.id)
                         }
                     }
+                    .scrollTargetLayout()
                     .padding(.horizontal, 18)
                     .padding(.vertical, 18)
                     .tactContentWidth(880)
                 }
-                .transcriptScroll()
+                .swipeActionsContainer()
+                .transcriptScroll(focus: focus)
                 .scrollDismissesKeyboard(.interactively)
                 .safeAreaBar(edge: .bottom, spacing: 0) {
                     GroupComposer(room: room, draft: Binding(
@@ -55,7 +75,25 @@ struct GroupChat: View {
             .navigationTitle(room.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Button { editing = true } label: {
+                        VStack(spacing: 1) {
+                            Text(room.name).font(.headline).lineLimit(1)
+                            HStack(spacing: 4) {
+                                Text("\(room.members.count) members")
+                                Image(systemName: "chevron.down").imageScale(.small)
+                            }
+                            .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Edit group and members")
+                }
                 ToolbarOverflowMenu {
+                    Button("Edit group", systemImage: "person.2") { editing = true }
+                    Button(room.pinned == true ? "Unpin" : "Pin", systemImage: room.pinned == true ? "pin.slash" : "pin") {
+                        workspace.togglePin(room)
+                    }
                     Button("Provider and model", systemImage: "cpu") {
                         workspace.presentation = .providerSettings
                     }
@@ -64,11 +102,18 @@ struct GroupChat: View {
             .navigationDestination(item: $taskID) { task in
                 GroupTaskView(roomID: id, taskID: task, showsGroupLink: false)
             }
+            .sheet(isPresented: $editing) {
+                GroupPicker(setup: GroupSetup(room: room)) { _ in }
+            }
             .sheet(item: $detail) { message in
                 GroupMessageDetailsView(roomID: id, message: message)
             }
         } else {
             ContentUnavailableView("Group unavailable", systemImage: "person.3")
         }
+    }
+
+    private func reply(to message: RoomMessage) {
+        workspace.groupDrafts[id, default: GroupDraft()].replyingTo = message.id
     }
 }

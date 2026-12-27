@@ -50,7 +50,12 @@ import Observation
                               var prompt = message.prompt(owner: owner, group: group, account: identity) else { continue }
                         if let file = message.document {
                             guard documents else { continue }
-                            prompt += "\n\n[Attached text]\n" + (try await service.read(file))
+                            do {
+                                prompt += "\n\n[Attached text]\n" + (try await service.read(file))
+                            } catch TelegramAPI.Error.invalid {
+                                workspace.notify("Skipped an unsupported channel attachment")
+                                continue
+                            }
                         }
                         let route = BotRoute(account: String(identity.id), sender: owner, chat: message.chat.id,
                                              endpoint: endpoint,
@@ -65,11 +70,17 @@ import Observation
                             prompt, agent: agent, route: route, update: update.update_id, messageID: message.message_id
                         ) else { continue }
                         status = "Sending reply"
-                        try await BotDelivery.deliver(reply.text, record: { progress in
-                            try workspace.markDelivery(reply, status: progress)
-                        }) { part in
-                            let sent = try await service.send(part, route: route, replyingTo: message.message_id)
-                            try workspace.recordReceipt(reply, message: sent)
+                        do {
+                            try await BotDelivery.deliver(reply.text, record: { progress in
+                                try workspace.markDelivery(reply, status: progress)
+                            }) { part in
+                                let sent = try await service.send(part, route: route, replyingTo: message.message_id)
+                                try workspace.recordReceipt(reply, message: sent)
+                            }
+                            workspace.notify("Channel reply sent")
+                        } catch {
+                            workspace.notify("Check channel delivery")
+                            throw error
                         }
                     }
                 }

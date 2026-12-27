@@ -1,7 +1,7 @@
 ---
 title: "Tact architecture"
 date: 2026-12-26
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 version: 1.0.0
 status: development
 audience: [engineering]
@@ -49,7 +49,7 @@ Direct tasks accept up to eight tool calls per model response and ten rounds. A 
 
 ## Trace a group reply
 
-**Table 1. Local group record identifiers in [GroupRun.swift](../App/Core/Conversations/GroupRun.swift).**
+**Table 1. Local group record identifiers in [BotRoom.swift](../App/Core/Conversations/BotRoom.swift).**
 
 | Field | Meaning |
 | --- | --- |
@@ -60,7 +60,9 @@ Direct tasks accept up to eight tool calls per model response and ten rounds. A 
 | Parent ID | Previous entry on this branch |
 | Retry ID | Original answer when regenerating |
 
-The app walks at most 24 completed ancestors and takes up to 8,000 characters per entry. A retry follows the original parent. It uses the current model and agent configuration, so results can differ. A local UUID identifies a record. It does not authenticate a remote author.
+[GroupRecipients](../App/Core/Conversations/GroupRecipients.swift) resolves mentions against the complete roster before checking paused identities. Both the composer and the runner use this resolver. An explicit selection defines reply order and must agree with any mentions. The archive records recipient IDs and display names at send time. [GroupSetup](../App/Core/Conversations/GroupSetup.swift) preserves the room ID and history across membership edits.
+
+[GroupRun](../App/Core/Conversations/GroupRun.swift) walks at most 24 completed ancestors and takes up to 8,000 characters per entry. A retry follows the original parent. It uses the current model and agent configuration, so results can differ. A local UUID identifies a record. It does not authenticate a remote author.
 
 The model draws on [A2A task and context semantics](https://a2a-protocol.org/latest/specification/), [Codync groups](https://github.com/leepokai/Codync/blob/main/docs/features/groups-and-replies.md) and [OpenBot shared conversations](https://github.com/CopilotKit/OpenBot/blob/main/docs/architecture.md). Tact does not implement A2A network interoperability.
 

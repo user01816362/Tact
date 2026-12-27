@@ -38,18 +38,33 @@ extension Workspace {
         return Outgoing(conversation: target, turn: result.id, text: result.reply)
     }
 
-    func recordReceipt(_ message: Outgoing, message id: Int) throws {
+    private func updateTurn(_ message: Outgoing, apply: (inout Turn) -> Void) throws {
         guard let i = data.chats.firstIndex(where: { $0.id == message.conversation }),
               let j = data.chats[i].turns.firstIndex(where: { $0.id == message.turn }) else { throw CancellationError() }
-        let previous = data.chats[i].turns[j].receiptIDs ?? []
-        data.chats[i].turns[j].receiptIDs = previous + [id]
+        apply(&data.chats[i].turns[j])
+    }
+
+    func recordReceipt(_ message: Outgoing, message id: Int) throws {
         // The delivery loop persists this ID together with the confirmed part count.
+        try updateTurn(message) { $0.receiptIDs = ($0.receiptIDs ?? []) + [id] }
     }
 
     func markDelivery(_ message: Outgoing, status: String) throws {
-        guard let i = data.chats.firstIndex(where: { $0.id == message.conversation }),
-              let j = data.chats[i].turns.firstIndex(where: { $0.id == message.turn }) else { throw CancellationError() }
-        data.chats[i].turns[j].delivery = status
+        try updateTurn(message) { $0.delivery = status }
+        guard save() else { throw Provider.Failure.storage }
+    }
+
+    func performChannelAction(_ action: TelegramAPI.Action, chat: UUID, route: BotRoute,
+                              turn: UUID, replacement: String) async throws {
+        guard let current = data.chats.first(where: { $0.id == chat && $0.route == route }),
+              let original = current.turns.first(where: { $0.id == turn && $0.status == "Completed" }),
+              let api = channels[current.agent.id]?.authorized(for: route) else { throw CancellationError() }
+        try await api.perform(action, route: route, turn: original, replacement: replacement)
+        guard action == .edit || action == .delete else { return }
+        guard let i = data.chats.firstIndex(where: { $0.id == chat && $0.route == route }),
+              let j = data.chats[i].turns.firstIndex(where: { $0.id == turn }) else { throw Provider.Failure.storage }
+        if action == .edit { data.chats[i].turns[j].editedDelivery = replacement }
+        if action == .delete { data.chats[i].turns[j].delivery = "Removed from channel" }
         guard save() else { throw Provider.Failure.storage }
     }
 }

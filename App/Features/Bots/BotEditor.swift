@@ -4,6 +4,7 @@ struct BotEditor: View {
     @Environment(Workspace.self) private var workspace
     @Environment(\.dismiss) private var dismiss
     @State var bot: ChatBot
+    @State private var bindCurrentProvider = false
     var created: ((UUID) -> Void)? = nil
 
     var body: some View {
@@ -23,10 +24,17 @@ struct BotEditor: View {
                 AgentIdentitySection(agent: $bot.identity, title: "Bot")
                 Section {
                     TextField("Use \(workspace.data.provider.model)", text: Binding(
-                        get: { bot.model ?? "" }, set: { bot.model = $0 }
+                        get: { bot.model ?? "" },
+                        set: { bot.model = $0; bindCurrentProvider = true }
                     ))
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
+                    if let endpoint = bot.modelEndpoint, endpoint != workspace.data.provider.endpoint,
+                       bot.model != nil && !bindCurrentProvider {
+                        Text("This saved model belongs to another provider. Chats currently use the profile model.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                        Button("Use this ID with the current provider") { bindCurrentProvider = true }
+                    }
                 } header: {
                     Text("Model ID")
                 } footer: {
@@ -45,7 +53,7 @@ struct BotEditor: View {
                         bot.identity.name = bot.identity.name.trimmingCharacters(in: .whitespacesAndNewlines)
                         let model = bot.model?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                         bot.model = model.isEmpty ? nil : model
-                        if bot.model != workspace.data.bot(bot.id)?.model {
+                        if bindCurrentProvider || bot.model != workspace.data.bot(bot.id)?.model {
                             bot.modelEndpoint = model.isEmpty ? nil : workspace.data.provider.endpoint
                         }
                         guard workspace.saveBot(bot) else { return }

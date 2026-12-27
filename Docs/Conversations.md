@@ -1,7 +1,7 @@
 ---
 title: "Conversations and agents"
 date: 2026-12-26
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 version: 1.0.0
 status: development
 audience: [users]
@@ -55,22 +55,28 @@ Expand the action count above a reply to see what ran. Permission and outcome ar
 
 ## Chat with a bot
 
-Open **Bots → + → New bot**. Choose a name and instructions or start from an existing agent. The copy has its own ID, tool controls, browser data, memory and files. It does not inherit the original agent’s access. A model ID override applies only to the current provider endpoint. Select **Create** to open the first chat. Tact runs the conversation loop on iOS and sends requests to the selected provider. A messaging account and desktop are unnecessary.
+In **Bots**, tap **+** at the top right. Choose a name and instructions or start from an existing agent. The copy has its own ID, tool controls, browser data, memory and files. It does not inherit the original agent’s access. A model ID override applies only to the current provider endpoint. Select **Create** to open the first chat. Tact runs the conversation loop on iOS and sends requests to the selected provider. A messaging account and desktop are unnecessary.
 
-- Tap a bot to return to its most recent chat. Tap **New chat** for a separate thread with the same bot. Tools can access the bot’s memory across threads when permitted.
+- Search the inbox by bot name, group name or message. Under **Messages**, choose a result to open the matching private chat or group at that message.
+- Tap a bot to return to its most recent chat or an unsent new draft. Tap **New chat** for a separate thread with the same bot. Tools can access the bot’s memory across threads when permitted.
 - Select **Chat history** to find, open or delete a thread. Edit or retry a prompt from its menu to create a branch. Private messages stay out of channel delivery.
 - Open **Bot settings** to edit instructions and permissions, manage files and memory or add an optional channel. Start a new chat to apply changed instructions.
-- Swipe right on a bot to pin it. Swipe left to pause it. Pausing cancels ongoing work involving this bot, including a group round. Resume from its chat or settings.
+- Swipe right on a bot to pin it. Swipe left to pause it. Pausing stops a discussion if this bot is one of its selected speakers. Resume from its chat or settings.
 
 ## Run a discussion
 
-1. Create two to six bots with distinct instructions. For example, ask one to propose a plan and another to identify omissions.
-2. Open **Bots → + → New group**, name the group and select members.
-3. Use the recipient menu to choose one bot or **Everyone**. In Everyone mode, start with one or more @names to narrow replies. An ambiguous name stops the send. Mentions select speakers. All participants can see the group transcript. One round gives each selected member a turn in the order shown. Three rounds with six members can make 18 provider requests. Group turns use text only.
-4. Open a message menu. **Reply** selects its branch. **Regenerate** asks the same agent to answer the original parent again. **Open task** shows all messages for that request. **Message details** shows identifiers and the recorded model. Tap the quoted parent to return to it.
+1. In **Bots**, tap **New group** at the top left. You can also open a bot’s menu and choose **New group with this bot**.
+2. Select two to six bots in the order you want them to reply. Use **New bot** to create a missing member. Enter a name or keep the suggestion, then tap **Create**.
+3. Write your message. Tap the people button beside the field to pick specific speakers and their order. **Everyone available** skips paused members. You can also start a message with one or more names, such as **@Editor @Planner Review this timeline**. If a name is shared, remove the mention and use the picker.
+4. Check the names and reply count above the field. Tap **Send**. Each speaker sees earlier replies in this branch. A single speaker answers once. With multiple speakers, you can choose up to three rounds. Six speakers over three rounds can make 18 provider requests.
+5. Swipe right on a message to reply to its branch. Tap a quote to return to its parent. From a message menu, choose **Regenerate** to ask the same bot again, **Open task** to review a request or **Message details** to inspect identifiers and the recorded model.
+
+**Group privacy.** Selecting speakers controls who replies. All group members share the discussion. Use a private bot chat for confidential messages. Group responses are text only and have no access to private tool results, files or memory unless you include them in a message.
+
+Tap the group title to rename it or change membership. Adding a member to an existing discussion asks for confirmation because its model may receive earlier messages. Swipe right on the group in the inbox to pin it.
 
 ## Manage connections
 
-Open a bot and choose **Bot settings → Channels**. Channel transcripts are separate from private chats and appear in **Channel history**. A channel shares its owner’s files, memory and tool permissions. Review them before connecting. Use a dedicated account for a foreground listener. Configure the allowed sender and optional group. In a group use a leading mention of an active account name, a reply to the connected account, or the command shown in settings. Replies can be visible to the whole group. The listener reuses a thread for the same identity, account, sender, chat, topic and provider endpoint within a profile. A busy profile queues the current message in memory. Listening continues across tabs and profile switches while Tact is active. Disconnect in Channels or pause the bot to stop it. iOS can suspend the listener in the background. Tokens stay in memory only. The listener sends long replies in up to eight parts. A longer reply stays in the transcript for manual copying. If delivery is unconfirmed, check the recipient’s chat before resending. Only fully sent replies return to the model as conversation history. An active connection can edit or remove a single-part reply, react to the source message or send a reply as a text file. Confirm the destination first. The original local transcript remains. Opt-in document reading accepts captioned UTF-8 text up to 64 KB. A connection may consume updates intended for other clients.
+Open a bot and choose **Bot settings → Channels**. Channel transcripts are separate from private chats and appear in **Channel history**. A channel shares its owner’s files, memory and tool permissions. Review them before connecting. Use a dedicated account for a foreground listener. Configure the allowed sender and optional group. In a group use a leading mention of an active account name, a reply to the connected account, or the command shown in settings. Replies can be visible to the whole group. The listener reuses a thread for the same identity, account, sender, chat, topic and provider endpoint within a profile. A busy profile queues the current message in memory. Listening continues across tabs and profile switches while Tact is active. Disconnect in Channels or pause the bot to stop it. iOS can suspend the listener in the background. Tokens stay in memory only. The listener sends long replies in up to eight parts. A longer reply stays in the transcript for manual copying. If delivery is unconfirmed, check the recipient’s chat before resending. Only fully sent replies return to the model as conversation history. An active connection can edit or remove a single-part reply, react to the source message or send a reply as a text file. Confirm the destination first. The original local transcript remains. Opt-in document reading accepts captioned UTF-8 text up to 64 KB. The listener skips an unsupported document and its caption together. Activity shows delivery status separately from generation. A connection may consume updates intended for other clients.
 
 See [group routing](../App/Core/Conversations/GroupRun.swift) and [tool execution](../App/Core/Tools/AgentRun.swift) for the implementation.

@@ -28,6 +28,8 @@ final class FixtureTransport: URLProtocol, @unchecked Sendable {
                 payload = #"{"choices":[{"message":{"content":"Saved once."},"finish_reason":"stop"}]}"#
             default: fatalError("Duplicate provider request")
             }
+        case "group":
+            payload = #"{"choices":[{"message":{"content":"Group reply."},"finish_reason":"stop"}]}"#
         case "getMe": payload = #"{"ok":true,"result":{"id":77,"username":"Helper"}}"#
         case "getWebhookInfo": payload = #"{"ok":true,"result":{"url":""}}"#
         case "getFile": payload = #"{"ok":true,"result":{"file_path":"documents/note.txt","file_size":4}}"#

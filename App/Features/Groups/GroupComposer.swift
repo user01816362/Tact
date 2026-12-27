@@ -4,18 +4,16 @@ struct GroupComposer: View {
     @Environment(Workspace.self) private var workspace
     let room: BotRoom
     @Binding var draft: GroupDraft
+    @State private var choosing = false
 
-    private var members: [Agent] {
-        room.members.compactMap { id in
-            workspace.data.participants.first { $0.id == id && workspace.data.bot(id)?.paused != true }
-        }
-    }
+    private var text: String { draft.text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        VStack(spacing: 8) {
+        let result = Result { try workspace.data.groupSpeakers(room, text: text, targets: draft.targets) }
+        VStack(spacing: 4) {
             if let id = draft.replyingTo, let message = room.messages.first(where: { $0.id == id }) {
                 HStack {
-                    Label("Replying to \(message.speaker) · \(message.body)", systemImage: "arrowshape.turn.up.left")
+                    Label("\(message.speaker) · \(message.body)", systemImage: "arrowshape.turn.up.left")
                         .lineLimit(2)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -24,48 +22,75 @@ struct GroupComposer: View {
                         .labelStyle(.iconOnly)
                         .frame(minWidth: 44, minHeight: 44)
                 }
+                .padding(.horizontal)
             }
-            let target = members.first { $0.id == draft.target }
-            if let target {
-                Text("To \(target.name)").font(.caption).foregroundStyle(.secondary)
-            } else if draft.rounds > 1 {
-                Text("\(draft.rounds) rounds").font(.caption).foregroundStyle(.secondary)
-            }
-            MessageBar(prompt: "Message or @mention", text: $draft.text, conversationID: room.id, send: send) {
-                Menu {
-                    Picker("Recipient", selection: $draft.target) {
-                        Text("Everyone").tag(nil as UUID?)
-                        ForEach(members) { member in
-                            Text(member.name).tag(Optional(member.id))
+            let suggestions = self.suggestions
+            if !suggestions.isEmpty {
+                ScrollView(.horizontal) {
+                    HStack {
+                        ForEach(suggestions) { member in
+                            Button(member.name) { draft.text = "@\(member.name) " }
+                                .buttonStyle(.glass)
                         }
                     }
-                    if draft.target == nil {
-                        Picker("Rounds", selection: $draft.rounds) {
-                            Text("1 round").tag(1)
-                            Text("2 rounds").tag(2)
-                            Text("3 rounds").tag(3)
-                        }
-                    }
-                } label: {
-                    Label(target?.name ?? "Everyone", systemImage: target == nil ? "person.3" : "person")
+                    .padding(.horizontal)
                 }
-                .menuStyle(.button)
-                .accessibilityHint("Choose who replies and how many times")
+                .scrollIndicators(.hidden)
+            }
+            switch result {
+            case .success(let speakers):
+                if !text.isEmpty || !draft.targets.isEmpty || draft.rounds > 1 {
+                    let count = speakers.count * GroupRecipients.rounds(draft.rounds, count: speakers.count)
+                    let names = speakers.map(\.name).joined(separator: ", ")
+                    Button { choosing = true } label: {
+                        HStack {
+                            Text("To \(names)").lineLimit(1)
+                            Spacer()
+                            Text(count == 1 ? "1 reply" : "\(count) replies")
+                        }
+                        .font(.subheadline)
+                        .padding(.horizontal)
+                        .frame(minHeight: 36)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            case .failure(let error):
+                if suggestions.isEmpty {
+                    Text(error.localizedDescription)
+                        .font(.subheadline).foregroundStyle(.secondary).padding(.horizontal)
+                }
+            }
+            MessageBar(prompt: "Message or @mention", text: $draft.text, conversationID: room.id,
+                       valid: (try? result.get()) != nil, send: send) {
+                Button("Choose who replies", systemImage: draft.targets.isEmpty ? "person.2" : "person.2.fill") {
+                    choosing = true
+                }
             }
         }
         .tactContentWidth(880)
+        .sheet(isPresented: $choosing) {
+            ReplySelection(room: room, selection: draft) { targets, rounds in
+                draft.targets = targets
+                draft.rounds = rounds
+            }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        }
+    }
+
+    private var suggestions: [Agent] {
+        guard text.first == "@", draft.targets.isEmpty, !draft.text.hasSuffix(" ") else { return [] }
+        let prefix = String(text.dropFirst()).lowercased()
+        return workspace.data.members(of: room).filter {
+            workspace.data.bot($0.id)?.paused != true && $0.name.lowercased().hasPrefix(prefix)
+        }
     }
 
     private func send() {
-        guard workspace.running == nil else { return }
-        workspace.discuss(
-            roomID: room.id,
-            text: draft.text,
-            target: draft.target,
-            replyingTo: draft.replyingTo ?? room.messages.last?.id,
-            retry: nil,
-            rounds: draft.rounds
-        )
+        guard workspace.running == nil, !text.isEmpty else { return }
+        workspace.discuss(roomID: room.id, text: text, targets: draft.targets,
+                          replyingTo: draft.replyingTo, retry: nil, rounds: draft.rounds)
         if workspace.running == room.id {
             draft.text = ""
             draft.replyingTo = nil

@@ -18,3 +18,8 @@ struct Turn: Identifiable, Codable {
     var reply = ""
     var status = "Running"
 }
+
+extension Turn {
+    var deliveryConfirmed: Bool { delivery == BotDelivery.sent }
+    var activityStatus: String { status == "Completed" ? (delivery ?? status) : status }
+}

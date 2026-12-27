@@ -28,6 +28,7 @@ enum WorkspacePresentation: Identifiable {
     var groupDrafts: [UUID: GroupDraft] = [:]
     var filesRevision = 0
     var issue: String?
+    var activeSpeakers: Set<UUID> = []
     var running: UUID?
     var retry: RetryNotice?
     var review: ToolReview?
@@ -94,14 +95,17 @@ enum WorkspacePresentation: Identifiable {
     }
 
     func finish(_ status: String) {
+        var awaitingDelivery = false
         if let i = data.chats.firstIndex(where: { $0.id == running }),
            let j = data.chats[i].turns.indices.last {
             data.chats[i].turns[j].status = status
-            if status == "Completed" && data.chats[i].isChannel { data.chats[i].turns[j].delivery = "Not sent" }
+            awaitingDelivery = status == "Completed" && data.chats[i].isChannel
+            if awaitingDelivery { data.chats[i].turns[j].delivery = "Not sent" }
             if status != "Failed" || data.chats[i].isChannel { data.chats[i].turns[j].recovery = nil }
         }
-        notify("Task " + status.lowercased())
+        if !awaitingDelivery { notify("Task " + status.lowercased()) }
         retry = nil
+        activeSpeakers.removeAll()
         running = nil
         task = nil
         save()

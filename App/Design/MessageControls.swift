@@ -4,6 +4,7 @@ struct MessageBar<Leading: View>: View {
     let prompt: LocalizedStringKey
     @Binding var text: String
     let conversationID: UUID?
+    var valid = true
     let send: () -> Void
     @ViewBuilder let leading: () -> Leading
 
@@ -24,7 +25,7 @@ struct MessageBar<Leading: View>: View {
                     .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                     .glassEffect(.regular, in: .rect(cornerRadius: 24))
                 RunAction(conversationID: conversationID,
-                          canSend: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, send: send)
+                          canSend: valid && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, send: send)
                     .labelStyle(.iconOnly)
                     .buttonBorderShape(.circle)
                     .controlSize(.large)

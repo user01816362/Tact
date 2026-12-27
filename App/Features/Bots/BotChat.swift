@@ -4,8 +4,10 @@ struct BotChat: View {
     @Environment(Workspace.self) private var workspace
     let id: UUID
     @State var session: UUID?
+    var focus: UUID? = nil
     @State private var history = false
     @State private var settings = false
+    @State private var creatingGroup = false
 
     var body: some View {
         if let bot = workspace.data.bot(id) {
@@ -37,12 +39,14 @@ struct BotChat: View {
                             onRetry: { branch(turn, retry: true) },
                             canRetry: workspace.running == nil && !bot.paused
                         )
+                        .id(turn.id)
                     }
                 }
+                .scrollTargetLayout()
                 .padding(20)
                 .tactContentWidth(880)
             }
-            .transcriptScroll()
+            .transcriptScroll(focus: current?.turns.contains(where: { $0.id == focus }) == true ? focus : nil)
             .id(key)
             .scrollDismissesKeyboard(.interactively)
             .safeAreaBar(edge: .bottom, spacing: 0) {
@@ -70,10 +74,15 @@ struct BotChat: View {
                 }
                 ToolbarOverflowMenu {
                     Button("Chat history", systemImage: "clock.arrow.circlepath") { history = true }
+                    Button("New group with this bot", systemImage: "person.2.badge.plus") { creatingGroup = true }
+                        .disabled(bot.paused)
                     Button("Bot settings", systemImage: "slider.horizontal.3") { settings = true }
                 }
             }
             .sheet(isPresented: $history) { BotSessions(id: id, selection: $session) }
+            .sheet(isPresented: $creatingGroup) {
+                GroupPicker(setup: GroupSetup(including: id)) { workspace.botPath.append(.group($0)) }
+            }
             .navigationDestination(isPresented: $settings) { BotSettings(id: id) }
         } else {
             ContentUnavailableView("Bot unavailable", systemImage: "text.bubble")

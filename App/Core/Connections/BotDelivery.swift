@@ -2,6 +2,7 @@ import Foundation
 
 enum BotDelivery {
     enum Issue: Error { case tooLong, unconfirmed }
+    static let sent = "Sent"
     static let maximumParts = 8
     static let partSize = 4_000
 
@@ -48,7 +49,7 @@ enum BotDelivery {
             do { try await send(text) }
             catch { throw Issue.unconfirmed }
             let confirmed = index + 1
-            try record(confirmed == messages.count ? "Sent" : "\(confirmed) of \(messages.count) sent")
+            try record(confirmed == messages.count ? sent : "\(confirmed) of \(messages.count) sent")
         }
     }
 }

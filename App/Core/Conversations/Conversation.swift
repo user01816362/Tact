@@ -31,7 +31,7 @@ extension Conversation {
     var completedMessages: [[String: String]] {
         var result: [[String: String]] = []
         for prior in turns.dropLast() where prior.status == "Completed" {
-            if isChannel && prior.delivery != "Sent" { continue }
+            if isChannel && !prior.deliveryConfirmed { continue }
             result.append(["role": "user", "content": prior.prompt])
             let answer = isChannel ? prior.editedDelivery ?? prior.reply : prior.reply
             result.append(["role": "assistant", "content": answer])

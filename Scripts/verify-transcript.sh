@@ -3,10 +3,10 @@ set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true ]] || exit 1
 xcrun swiftc -swift-version 6 -parse-as-library \
   App/Core/Network/*.swift App/Core/Providers/{Provider,CompletionBuffer,ChatStream}.swift \
-  App/Core/Conversations/{Agent,BotRoute,ChatBot,Conversation,GroupRecipients,RunRecovery}.swift \
+  App/Core/Conversations/{Agent,BotInbox,BotRoom,BotRoute,ChatBot,Conversation,GroupRecipients,RunRecovery}.swift \
   App/Core/Connections/{ChannelActions,ChannelRouting,TelegramAPI}.swift App/Core/Compiler/StudioInstallation.swift \
   App/Core/Tools/{ToolOutput,ToolCatalog,Delegation}.swift App/Core/Connections/BotDelivery.swift \
-  Scripts/Checks/{AgentChecks,BotChecks,DeliveryChecks,StreamChecks,NetworkChecks}.swift \
+  Scripts/Checks/{AgentChecks,BotChecks,GroupChecks,DeliveryChecks,StreamChecks,NetworkChecks}.swift \
   App/Core/Compiler/SwiftSource.swift App/Core/Tools/ToolStep.swift \
   App/Core/Conversations/Turn.swift App/Features/Rendering/Reply{Table,Block}.swift \
   Scripts/Checks/TranscriptChecks.swift -o "$RUNNER_TEMP/TranscriptChecks"

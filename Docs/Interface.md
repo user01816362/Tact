@@ -1,7 +1,7 @@
 ---
 title: "Interface design"
 date: 2026-12-26
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 version: 1.0.0
 status: development
 audience: [design, engineering]
@@ -52,6 +52,9 @@ flowchart TD
     CH --> H[Conversation history]
     AG --> AW[Agent files and browser]
     BO --> G[Group conversation]
+    BT --> G
+    G --> GE[Edit members]
+    G --> GR[Choose speakers and rounds]
     BO --> BT[Private bot chat]
     BT --> BH[Bot chat history]
     BT --> BS[Bot settings]
@@ -91,9 +94,11 @@ Open the catalog from the **Operating systems** section in profile and storage s
 
 ### Agent and group workspaces
 
-Agents use system list rows for starting a chat and a row menu for editing or opening files, memory and connections. Agent settings use a native form. Group messages show their speaker, time, parent and status; reply, regenerate and details are grouped in a message menu. The recipient menu beside the group message field also sets the round count. The draft keeps its recipient, reply target and rounds when the group closes.
+Agents use system list rows for starting a chat and a row menu for editing or opening files, memory and connections. Agent settings use a native form. The inbox places pinned bots and groups first, then orders conversations by recent activity. Overlapping member marks distinguish groups. The leading toolbar button creates a group. The trailing button creates a bot. Message search opens the matched thread and scrolls to the saved message ID.
 
-Agent rows, group messages and bot connections share [AgentMark](../App/Design/AgentMark.swift). The editor offers initials, eleven symbols and seven colors. Names remain visible. The bot inbox opens a private chat. Each bot has its own history and settings. Connections are optional. Activity shows one entry per task and keeps the current run above filtered history.
+Tap a group title to edit the membership. Swipe right on a message or use its menu to reply. Show a quote only for an explicit reply or regeneration. The group button on the shared Liquid Glass composer opens a sheet for selecting speakers and rounds. The draft keeps these choices and the reply target in memory while switching tabs. The names and estimated reply count appear before sending. A routing error disables Send and shows the reason.
+
+Agent rows, group messages and bot connections share [AgentMark](../App/Design/AgentMark.swift). The editor offers initials, eleven symbols and seven colors. Names remain visible. Each bot has its own history and settings. Connections are optional. Activity shows one entry per task and keeps the current run above filtered history.
 
 ### Profile, provider and storage settings
 

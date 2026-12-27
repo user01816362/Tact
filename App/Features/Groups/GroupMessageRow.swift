@@ -15,13 +15,20 @@ struct GroupMessageRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 8) {
-                if let agent { AgentMark(agent: agent, size: 30) }
-                Text(message.speaker)
-                    .font(.headline)
+                if message.author == nil {
+                    Spacer(minLength: 0)
+                    if let names = message.recipientNames {
+                        Text("To \(names.joined(separator: ", "))")
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    }
+                } else {
+                    if let agent { AgentMark(agent: agent, size: 30) }
+                    Text(message.speaker).font(.headline)
+                    Spacer(minLength: 8)
+                }
                 Text(message.date, style: .time)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Spacer(minLength: 8)
                 Menu {
                     Button("Reply", systemImage: "arrowshape.turn.up.left", action: onReply)
                     if message.author != nil {
@@ -88,8 +95,14 @@ struct GroupMessageDetailsView: View {
                 LabeledContent("Group", value: roomID.uuidString)
                 LabeledContent("Task", value: message.task.uuidString)
                 LabeledContent("Message", value: message.id.uuidString)
-                if let author = message.author { LabeledContent("Agent", value: author.uuidString) }
-                if let parent = message.parent { LabeledContent("Reply to", value: parent.uuidString) }
+                if let author = message.author { LabeledContent("Author", value: author.uuidString) }
+                if let recipients = message.recipients {
+                    ForEach(Array(recipients.enumerated()), id: \.offset) { index, id in
+                        let names = message.recipientNames ?? []
+                        LabeledContent(names.indices.contains(index) ? names[index] : "Recipient", value: id.uuidString)
+                    }
+                }
+                if let parent = message.parent { LabeledContent(message.quoted == true ? "Reply to" : "Parent", value: parent.uuidString) }
                 if let retry = message.retryOf { LabeledContent("Retry of", value: retry.uuidString) }
                 LabeledContent("Date", value: message.date.formatted(date: .abbreviated, time: .shortened))
                 LabeledContent("State", value: message.state)

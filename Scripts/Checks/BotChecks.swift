@@ -15,20 +15,11 @@ enum BotChecks {
         precondition(branch?.botID == bot.id && branch?.id != local.id && branch?.turns.first?.copiedFrom == first.id)
         var channel = Conversation(bot: true, agent: bot.identity, turns: [first, latest])
         precondition(channel.isChannel && channel.completedMessages.isEmpty && channel.branch(before: latest.id) == nil)
+        channel.turns[0].delivery = "Delivery unconfirmed"
+        precondition(channel.turns[0].activityStatus == "Delivery unconfirmed" && channel.completedMessages.isEmpty)
         channel.turns[0].delivery = "Sent"
         precondition(channel.completedMessages.count == 2)
-        let other = Agent(name: "Research Desk")
-        let members = [original, other]
-        let selected = try GroupRecipients.resolve("@Research Desk, @Research @Research check", selected: nil, members: members)
-        precondition(selected.map(\.id) == [other.id, original.id])
-        do {
-            _ = try GroupRecipients.resolve("@Researcher hi", selected: nil, members: members)
-            fatalError("Sent unknown mention to everyone")
-        } catch GroupRecipients.Issue.unavailable {}
-        do {
-            _ = try GroupRecipients.resolve("@Research hi", selected: nil, members: members + [bot.identity])
-            fatalError("Routed an ambiguous mention")
-        } catch GroupRecipients.Issue.ambiguous {}
+        try GroupChecks.verify(original, bot: bot, local: local, channel: channel)
         let account = TelegramAPI.Identity.Account(id: 77, username: "Helper", active_usernames: ["Alias"])
         let unnamed = try JSONDecoder().decode(TelegramAPI.Identity.self, from: Data(#"{"result":{"id":44}}"#.utf8))
         precondition(unnamed.result.handles.isEmpty)

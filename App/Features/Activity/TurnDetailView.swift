@@ -14,7 +14,7 @@ struct TurnDetailView: View {
                     LabeledContent("Agent", value: chat.agent.name)
                     LabeledContent("Model", value: turn.model)
                     LabeledContent("Started", value: turn.date.formatted())
-                    LabeledContent("Status", value: turn.status)
+                    LabeledContent("Status", value: turn.activityStatus)
                     LabeledContent("Run ID", value: turn.id.uuidString)
                         .textSelection(.enabled)
                         .font(.footnote)

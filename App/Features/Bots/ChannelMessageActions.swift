@@ -17,7 +17,7 @@ struct ChannelMessageActions: View {
                     Button("Like incoming message", systemImage: "hand.thumbsup") { action = .like }
                     Button("Remove reaction", systemImage: "hand.thumbsdown") { action = .unlike }
                 }
-                if turn.receiptIDs?.count == 1 && turn.delivery == "Sent" {
+                if turn.receiptIDs?.count == 1 && turn.deliveryConfirmed {
                     Button("Edit sent reply", systemImage: "pencil") {
                         replacement = turn.editedDelivery ?? turn.reply
                         action = .edit
@@ -63,19 +63,16 @@ struct ChannelMessageActions: View {
     }
 
     private func apply(_ choice: TelegramAPI.Action, to route: BotRoute) {
-        guard !busy, let api = workspace.channels[chat.agent.id]?.authorized(for: route) else { return }
+        guard !busy else { return }
         busy = true
         Task {
             defer { busy = false }
             do {
-                try await api.perform(choice, route: route, turn: turn, replacement: replacement)
-                if let i = workspace.data.chats.firstIndex(where: { $0.id == chat.id && $0.route == route }),
-                   let j = workspace.data.chats[i].turns.firstIndex(where: { $0.id == turn.id }) {
-                    if choice == .edit { workspace.data.chats[i].turns[j].editedDelivery = replacement }
-                    if choice == .delete { workspace.data.chats[i].turns[j].delivery = "Removed from channel" }
-                    workspace.save()
-                }
+                try await workspace.performChannelAction(choice, chat: chat.id, route: route,
+                                                         turn: turn.id, replacement: replacement)
                 notice = "Confirmed by the channel."
+            } catch Provider.Failure.storage {
+                notice = "Confirmed by the channel, but Tact couldn’t save the local update."
             } catch { notice = "Action unconfirmed. Check the channel before trying again." }
         }
     }

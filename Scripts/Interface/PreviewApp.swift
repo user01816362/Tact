@@ -6,6 +6,8 @@ struct PreviewApp: App {
     @State private var profiles = Profiles()
 
     @State private var editing = false
+    @State private var members: BotRoom?
+    @State private var recipients: BotRoom?
 
     var body: some Scene {
         WindowGroup {
@@ -13,6 +15,14 @@ struct PreviewApp: App {
                 .sheet(isPresented: $editing) {
                     SwiftEditor(directory: profiles.active.documents, name: "Schedule.swift",
                                 original: "struct Schedule {\n    var days: [String]\n}\n")
+                        .environment(profiles.active)
+                }
+                .sheet(item: $members) { room in
+                    GroupPicker(setup: GroupSetup(room: room)) { _ in }
+                        .environment(profiles.active)
+                }
+                .sheet(item: $recipients) { room in
+                    ReplySelection(room: room, selection: GroupDraft(targets: room.members, rounds: 2)) { _, _ in }
                         .environment(profiles.active)
                 }
                 .task {
@@ -57,10 +67,18 @@ struct PreviewApp: App {
         workspace.data.bots = [writer, researcher]
         let bot = Conversation(bot: true, botID: writer.id, agent: writer.identity, turns: [request])
         precondition(workspace.data.participants.count == 5 && writer.id != editor.id)
-        let note = RoomMessage(task: UUID(), author: researcher.id, speaker: reader.name,
-                               parent: nil, retryOf: nil, date: .now.addingTimeInterval(-1800),
-                               body: "The city confirmed the opening date yesterday.")
-        let room = BotRoom(name: "Library opening", members: [researcher.id, writer.id], messages: [note])
+        let task = UUID()
+        let question = RoomMessage(task: task, author: nil, speaker: "You", parent: nil, retryOf: nil,
+                                   date: .now.addingTimeInterval(-1820), body: "What can we announce about the library?",
+                                   recipients: [researcher.id, writer.id], recipientNames: [reader.name, editor.name])
+        let note = RoomMessage(task: task, author: researcher.id, speaker: reader.name,
+                               parent: question.id, retryOf: nil, date: .now.addingTimeInterval(-1810),
+                               body: "The city confirmed **Saturday at 10 a.m.** The café will open later.")
+        let announcement = RoomMessage(task: task, author: writer.id, speaker: editor.name,
+                                        parent: note.id, retryOf: nil, date: .now.addingTimeInterval(-1800),
+                                        body: "Join us this Saturday at 10 a.m. for the opening of our new library.")
+        let room = BotRoom(name: "Library opening", members: [researcher.id, writer.id],
+                           messages: [question, note, announcement])
         workspace.data.rooms = [room]
         workspace.data.chats = [direct, bot]
         workspace.openChat(direct.id)
@@ -78,10 +96,12 @@ struct PreviewApp: App {
             workspace.tab = .bots
             workspace.botPath = [.chat(writer.id, session: bot.id)]
             workspace.drafts[bot.id] = "Now write a shorter version for the notice on the front door."
-        case "group":
+        case "group", "members", "recipients":
             workspace.tab = .bots
             workspace.botPath = [.group(room.id)]
-            workspace.groupDrafts[room.id] = GroupDraft(text: "@Editor Write the announcement.")
+            workspace.groupDrafts[room.id] = GroupDraft(text: "@Editor Make it shorter.")
+            if screen == "members" { members = room }
+            if screen == "recipients" { recipients = room }
         case "activity": workspace.tab = .activity
         case "library":
             let url = workspace.documents.appending(path: "Meeting notes.txt")

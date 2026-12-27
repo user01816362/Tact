@@ -2,7 +2,7 @@ import Foundation
 
 struct GroupDraft {
     var text = ""
-    var target: UUID?
+    var targets: [UUID] = []
     var replyingTo: UUID?
     var rounds = 1
 }

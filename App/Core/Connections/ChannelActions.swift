@@ -26,7 +26,7 @@ extension TelegramAPI {
             fields["message_id"] = id
             fields["reaction"] = action == .like ? [["type": "emoji", "emoji": "👍"]] : []
         case .delete, .edit:
-            guard let ids = turn.receiptIDs, ids.count == 1, turn.delivery == "Sent" else { throw Error.invalid }
+            guard let ids = turn.receiptIDs, ids.count == 1, turn.deliveryConfirmed else { throw Error.invalid }
             fields["message_id"] = ids[0]
             if action == .edit {
                 guard (1...4000).contains(replacement.utf16.count) else { throw Error.invalid }

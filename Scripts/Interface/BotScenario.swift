@@ -34,7 +34,52 @@ enum BotScenario {
         precondition(finished?.status == "Completed" && finished?.reply == "Saved once.")
         precondition(finished?.steps?.count == 1 && finished?.recovery == nil && finished?.delivery == nil)
         precondition(FixtureTransport.calls.withLock { $0 } == 3)
+        try await checkGroup(in: reopened, bot: bot)
         try await checkChannel()
+    }
+
+    private static func checkGroup(in workspace: Workspace, bot: ChatBot) async throws {
+        let provider = Provider(namespace: workspace.profile, endpoint: "https://fixture.invalid/group", model: "fixture")
+        workspace.data.provider = provider
+        try provider.save("local-simulator-fixture")
+        defer { try? provider.save("") }
+        let editor = ChatBot(identity: Agent(name: "Editor"), model: "short", modelEndpoint: provider.endpoint)
+        var observer = ChatBot(identity: Agent(name: "Observer"))
+        precondition(workspace.saveBot(editor) && workspace.saveBot(observer))
+        var setup = GroupSetup(including: bot.id)
+        setup.toggle(editor.id)
+        setup.toggle(observer.id)
+        guard let id = workspace.saveGroup(setup) else { fatalError("Missing group") }
+        let order = [editor.id, bot.id]
+        workspace.discuss(roomID: id, text: "Draft a note", targets: order, replyingTo: nil, retry: nil, rounds: 2)
+        precondition(workspace.activeSpeakers == Set(order))
+        observer.paused = true
+        precondition(workspace.saveBot(observer))
+        await workspace.task?.value
+        guard let room = workspace.data.rooms?.first(where: { $0.id == id }) else { fatalError("Lost group") }
+        precondition(room.messages.count == 5 && room.messages.allSatisfy { $0.state == "Completed" })
+        precondition(room.messages.compactMap(\.author) == order + order && Set(room.messages.map(\.task)).count == 1)
+        precondition(room.messages.first?.recipientNames == ["Editor", "Test"])
+        precondition(room.messages.compactMap(\.model) == ["short", "fixture", "short", "fixture"])
+        let first = room.messages[1]
+        workspace.discuss(roomID: id, text: "@Editor, shorten it", targets: [], replyingTo: first.id, retry: nil, rounds: 3)
+        await workspace.task?.value
+        guard let answer = workspace.data.rooms?.first?.messages.last else { fatalError("No reply") }
+        precondition(answer.author == editor.id && answer.state == "Completed")
+        workspace.discuss(roomID: id, text: "", targets: [editor.id], replyingTo: answer.parent, retry: answer.id, rounds: 1)
+        await workspace.task?.value
+        var edit = GroupSetup(room: room)
+        edit.name = "Opening"
+        edit.toggle(observer.id)
+        precondition(workspace.saveGroup(edit) == id)
+        workspace.togglePin(room)
+        let saved = Workspace(profile: workspace.profile)
+        guard let restored = saved.data.rooms?.first, let last = restored.messages.last else { fatalError("Group lost") }
+        precondition(restored.name == "Opening" && restored.pinned == true && restored.messages.count == 8)
+        precondition(restored.messages[5].quoted == true && last.retryOf == answer.id && last.state == "Completed")
+        let context = RoomMessage.branch(endingAt: last.id, in: restored.messages)
+        precondition(context.map(\.id) == [last.id, restored.messages[5].id, first.id, room.messages[0].id])
+        precondition(saved.data.sessions(for: editor.id).isEmpty)
     }
 
     private static func checkChannel() async throws {
