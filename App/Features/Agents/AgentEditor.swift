@@ -105,5 +105,23 @@ private struct AgentPermissionSection: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
+        if (agent.access ?? .off) != .off {
+            Section {
+                ForEach(ToolSpec.available) { tool in
+                    Toggle(tool.title, isOn: Binding(
+                        get: { agent.disabledTools?.contains(tool.id) != true },
+                        set: { allowed in
+                            var disabled = agent.disabledTools ?? []
+                            if allowed { disabled.remove(tool.id) } else { disabled.insert(tool.id) }
+                            agent.disabledTools = disabled
+                        }
+                    ))
+                }
+            } header: {
+                Text("Allowed tools")
+            } footer: {
+                Text("Restrictions apply to existing chats. Start a new chat to use newly granted tools.")
+            }
+        }
     }
 }

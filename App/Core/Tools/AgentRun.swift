@@ -8,54 +8,70 @@ struct ToolReview: Identifiable {
 }
 
 extension Workspace {
-    @MainActor
-    func agentRun(provider: Provider, history: [[String: String]], agent: Agent, conversation: UUID) async throws -> String {
-        guard let url = provider.url else { throw Provider.Failure.configuration }
-        let key = try provider.key()
+    func effectiveAgent(_ agent: Agent) -> Agent {
+        agent.restricted(by: data.agents.first { $0.id == agent.id })
+    }
+
+    func agentRun(provider: Provider, history: [[String: String]], agent: Agent, conversation: UUID,
+                  startingAt recovery: RunRecovery) async throws {
         let tools = AgentTools(id: agent.id, base: root)
-        let session = URLSession(configuration: .ephemeral, delegate: DirectConnection(), delegateQueue: nil)
-        defer { session.invalidateAndCancel() }
-        var messages: [[String: Any]] = history
-        var delegated = false
-        for _ in 0..<10 {
+        var state = recovery
+        var delegated = state.delegated
+        let observe = retryObserver(for: conversation)
+        guard state.exchanges.count < 10 else { throw Provider.Failure.limit }
+        for _ in state.exchanges.count..<10 {
             try Task.checkCancellation()
-            var request = URLRequest(url: url)
-            request.httpMethod = "POST"
-            request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try JSONSerialization.data(withJSONObject: [
-                "model": provider.model, "messages": messages, "tools": AgentTools.definitions
+            guard provider.endpoint == data.provider.endpoint, provider.model == data.provider.model else {
+                throw Provider.Failure.changed
+            }
+            let permitted = effectiveAgent(agent).permittedTools
+            guard !permitted.isEmpty else { throw Provider.Failure.changed }
+            let body = try JSONSerialization.data(withJSONObject: [
+                "model": provider.model, "messages": state.messages(after: history),
+                "tools": permitted.map(\.definition), "stream": provider.streamTools ?? true
             ])
-            let (body, response) = try await session.data(for: request)
-            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            guard status == 200 else { throw Provider.Failure.http(status) }
-            guard let payload = try JSONSerialization.jsonObject(with: body) as? [String: Any],
-                  let choices = payload["choices"] as? [[String: Any]],
-                  let message = choices.first?["message"] as? [String: Any] else { throw Provider.Failure.incomplete }
-            guard let calls = message["tool_calls"] as? [[String: Any]], !calls.isEmpty else {
-                guard let text = message["content"] as? String else { throw Provider.Failure.incomplete }
-                return text
+            guard body.count <= 4_194_304 else { throw Provider.Failure.limit }
+            try checkpoint(state, conversation: conversation)
+            let response = try await provider.completion(body, observe: observe) { fragment in
+                await self.append(fragment, to: conversation)
             }
-            guard calls.count <= 8 else { throw Provider.Failure.incomplete }
-            messages.append(message)
-            for call in calls {
+            try Task.checkCancellation()
+            if response.calls.isEmpty { return }
+            try state.validate(response.calls)
+            guard response.calls.allSatisfy({ effectiveAgent(agent).permits($0) }) else {
+                throw Provider.Failure.changed
+            }
+
+            // A crash partway through a batch must not replay an action with unknown outcome.
+            try checkpoint(nil, conversation: conversation)
+            if !response.content.isEmpty { append("\n\n", to: conversation) }
+            var actions: [RunRecovery.Exchange.Result] = []
+            for call in response.calls {
                 try Task.checkCancellation()
-                guard let callID = call["id"] as? String, let function = call["function"] as? [String: Any],
-                      let name = function["name"] as? String, let input = function["arguments"] as? String,
-                      let args = try? JSONDecoder().decode([String: String].self, from: Data(input.utf8)) else {
-                    throw Provider.Failure.incomplete
+                let live = effectiveAgent(agent)
+                guard live.permits(call), data.provider.endpoint == provider.endpoint else {
+                    throw Provider.Failure.changed
                 }
-                let step = ToolStep(operation: name, filename: args["name"].map { String($0.prefix(96)) })
-                let review = ToolReview(step: step, agentName: agent.name, arguments: input)
-                let permitDelegation = !delegated
-                let output = try await runTool(review, arguments: args, conversation: conversation,
-                                               tools: tools, provider: provider, automatic: agent.access == .automatic,
-                                               permitDelegation: permitDelegation)
-                if name == "delegate", !output.failed { delegated = true }
-                messages.append(["role": "tool", "tool_call_id": callID, "content": output.text])
+                let step = ToolStep(operation: call.operation, filename: call.arguments["name"].map { String($0.prefix(96)) })
+                let request = ToolReview(step: step, agentName: agent.name, arguments: call.input)
+                let output = try await runTool(request, arguments: call.arguments, conversation: conversation,
+                                               tools: tools, provider: provider, automatic: live.access == .automatic,
+                                               permitDelegation: !delegated)
+                if call.operation == "delegate" { delegated = true }
+                actions.append(.init(id: call.id, operation: call.operation, input: call.input, output: output.text))
             }
+            state.exchanges.append(.init(content: response.content, actions: actions))
         }
-        throw Provider.Failure.incomplete
+        throw Provider.Failure.limit
+    }
+
+    private func checkpoint(_ recovery: RunRecovery?, conversation: UUID) throws {
+        guard let i = data.chats.firstIndex(where: { $0.id == conversation }),
+              let j = data.chats[i].turns.indices.last, running == conversation else { throw CancellationError() }
+        if data.chats[i].bot != true {
+            data.chats[i].turns[j].recovery = recovery
+        }
+        guard save() else { throw Provider.Failure.storage }
     }
 
     func decide(_ allow: Bool) {

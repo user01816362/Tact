@@ -3,6 +3,7 @@ import Security
 
 struct Provider: Codable, Equatable {
     var namespace: UUID?
+    var streamTools: Bool?
     var endpoint = "https://api.openai.com/v1/chat/completions"
     var model = "gpt-4.1-mini"
 
@@ -45,12 +46,15 @@ struct Provider: Codable, Equatable {
     }
 
     enum Failure: LocalizedError {
-        case credentials, configuration, http(Int), incomplete
+        case credentials, configuration, incomplete, limit, duplicate, storage, changed
         var errorDescription: String? {
             switch self {
             case .credentials: "Unlock your device and try accessing Keychain again."
             case .configuration: "Check the HTTPS endpoint, model and API key in Settings."
-            case .http(let status): "Provider returned HTTP \(status). Check your account and model."
+            case .limit: "The run reached its tool or response limit."
+            case .duplicate: "The provider repeated a tool call. Tact stopped before running it again."
+            case .storage: "Tact couldn’t save progress. Check available storage before continuing."
+            case .changed: "The model, endpoint or tool permissions changed. Start a new chat."
             case .incomplete: "The provider stopped before completing the reply."
             }
         }

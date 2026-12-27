@@ -8,6 +8,10 @@ struct Turn: Identifiable, Codable {
     var events: [String]?
     var steps: [ToolStep]?
     var copiedFrom: UUID?
+    var recovery: RunRecovery?
+    var failure: String?
+    var incomingID: Int?
+    var delivery: String?
     var reply = ""
     var status = "Running"
 }

@@ -14,6 +14,7 @@ struct ActivityView: View {
                 if let current {
                     Section("In progress") {
                         ActivityLink(item: current)
+                        if let retry = workspace.retry { RetryStatus(notice: retry) }
                     }
                 }
                 if !recent.isEmpty {

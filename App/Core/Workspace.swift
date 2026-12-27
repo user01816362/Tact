@@ -27,6 +27,7 @@ enum WorkspacePresentation: Identifiable {
     var filesRevision = 0
     var issue: String?
     var running: UUID?
+    var retry: RetryNotice?
     var review: ToolReview?
     var decision: CheckedContinuation<Bool, Never>?
     var presentation: WorkspacePresentation?
@@ -77,20 +78,27 @@ enum WorkspacePresentation: Identifiable {
         }
     }
 
-    func save() {
-        guard canSave else { return }
+    @discardableResult
+    func save() -> Bool {
+        guard canSave else { return false }
         do {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(data).write(to: file, options: [.atomic, .completeFileProtection])
-        } catch { issue = error.localizedDescription }
+            return true
+        } catch {
+            issue = error.localizedDescription
+            return false
+        }
     }
 
     func finish(_ status: String) {
         if let i = data.chats.firstIndex(where: { $0.id == running }),
            let j = data.chats[i].turns.indices.last {
             data.chats[i].turns[j].status = status
+            if status != "Failed" || data.chats[i].bot == true { data.chats[i].turns[j].recovery = nil }
         }
         notify("Task " + status.lowercased())
+        retry = nil
         running = nil
         task = nil
         save()

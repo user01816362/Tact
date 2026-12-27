@@ -10,24 +10,15 @@ extension Provider {
     }
 
     private func child(_ assignment: String) async throws -> String {
-        guard let url else { throw Failure.configuration }
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("Bearer " + (try key()), forHTTPHeaderField: "Authorization")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONSerialization.data(withJSONObject: [
+        let body = try JSONSerialization.data(withJSONObject: [
             "model": model,
             "messages": [
                 ["role": "system", "content": "Complete the assigned part of a larger task. You have no tools or access to the parent chat. Return a concise answer and identify any missing evidence."],
                 ["role": "user", "content": assignment]
             ]
         ])
-        let session = URLSession(configuration: .ephemeral, delegate: DirectConnection(), delegateQueue: nil)
-        defer { session.invalidateAndCancel() }
-        let (body, response) = try await session.data(for: request)
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard status == 200 else { throw Failure.http(status) }
-        let answer = try JSONDecoder().decode(Completion.self, from: body)
+        let resultData = try await NetworkClient.data(request(body: body), kind: .generation)
+        let answer = try JSONDecoder().decode(Completion.self, from: resultData)
         guard let result = answer.choices.first?.message.content else { throw Failure.incomplete }
         return String(result.prefix(12000))
     }

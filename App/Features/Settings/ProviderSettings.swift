@@ -110,6 +110,10 @@ private struct ProviderFieldsSection: View {
             TextField("HTTPS endpoint", text: $provider.endpoint)
                 .keyboardType(.URL)
             TextField("Model ID", text: $provider.model)
+            Toggle("Stream agent responses", isOn: Binding(
+                get: { provider.streamTools ?? true },
+                set: { provider.streamTools = $0 }
+            ))
             SecureField("API key", text: $token)
                 .textContentType(.password)
         } header: {

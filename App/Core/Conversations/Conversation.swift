@@ -3,6 +3,7 @@ import Foundation
 struct Agent: Identifiable, Codable, Hashable {
     var id = UUID()
     var access: Access?
+    var disabledTools: Set<String>?
     var symbol: String?
     var accent: String?
     var name = "Tact"
@@ -12,6 +13,7 @@ struct Agent: Identifiable, Codable, Hashable {
 struct Conversation: Identifiable, Codable {
     var id = UUID()
     var bot: Bool?
+    var route: BotRoute?
     var agent: Agent
     var turns: [Turn] = []
     var title: String { turns.first.map { String($0.prompt.prefix(60)) } ?? "New chat" }

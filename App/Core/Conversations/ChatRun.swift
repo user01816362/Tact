@@ -15,66 +15,78 @@ extension Workspace {
         run(prompt, in: conversation, provider: provider)
     }
 
-    private func run(_ prompt: String, in conversation: Conversation, provider: Provider) {
+    func run(_ prompt: String, in conversation: Conversation, provider: Provider, incomingID: Int? = nil) {
         var current = conversation
-        var messages = [["role": "system", "content": current.agent.instructions]]
-        for turn in current.turns where turn.status == "Completed" {
-            messages.append(["role": "user", "content": turn.prompt])
-            messages.append(["role": "assistant", "content": turn.reply])
-        }
-        messages.append(["role": "user", "content": prompt])
-        let turn = Turn(prompt: prompt, model: provider.model)
-        current.turns.append(turn)
+        if let last = current.turns.indices.last { current.turns[last].recovery = nil }
+        current.turns.append(Turn(prompt: prompt, model: provider.model, incomingID: incomingID))
         data.chats.removeAll { $0.id == current.id }
         data.chats.insert(current, at: 0)
-        running = current.id
-        save()
-        let id = current.id
-        messages[0]["content"] = current.agent.instructions + "\nFor a bar chart use a fenced chart block with a JSON object mapping labels to numeric values."
-        let agent = current.agent
+        startTurn(current, provider: provider, recovery: nil)
+    }
+
+    func startTurn(_ current: Conversation, provider: Provider, recovery: RunRecovery?) {
+        guard let turn = current.turns.last else { return }
+        let agent = effectiveAgent(current.agent)
+        var messages = [["role": "system", "content": agent.instructions +
+                         "\nFor a bar chart use a fenced chart block with a JSON object mapping labels to numeric values."]]
+        for prior in current.turns.dropLast() where prior.status == "Completed" {
+            messages.append(["role": "user", "content": prior.prompt])
+            messages.append(["role": "assistant", "content": prior.reply])
+        }
+        messages.append(["role": "user", "content": turn.prompt])
         let history = messages
+        let id = current.id
+        running = id
+        save()
         task = Task {
             do {
-                if (agent.access ?? .off) == .off {
-                    try await provider.stream(history) { text in
+                if agent.permittedTools.isEmpty {
+                    try await provider.stream(history, observe: retryObserver(for: id)) { text in
                         await self.append(text, to: id)
                     }
                 } else {
-                    let reply = try await agentRun(provider: provider, history: history, agent: agent, conversation: id)
-                    append(reply, to: id)
+                    try await agentRun(provider: provider, history: history, agent: agent, conversation: id,
+                                       startingAt: recovery ?? RunRecovery(endpoint: provider.endpoint))
                 }
                 finish(Task.isCancelled ? "Stopped" : "Completed")
             } catch {
-                finish(Task.isCancelled ? "Stopped" : "Failed")
-                if !Task.isCancelled { issue = error.localizedDescription }
+                let cancelled = Task.isCancelled || error is CancellationError
+                if !cancelled, let i = data.chats.firstIndex(where: { $0.id == id }),
+                   let j = data.chats[i].turns.indices.last {
+                    data.chats[i].turns[j].failure = Self.failureMessage(error)
+                    if !Self.canResume(error) { data.chats[i].turns[j].recovery = nil }
+                }
+                finish(cancelled ? "Stopped" : "Failed")
             }
         }
     }
 
-    private func append(_ text: String, to id: UUID) {
-        guard let i = data.chats.firstIndex(where: { $0.id == id }),
+    func append(_ text: String, to id: UUID) {
+        guard running == id, let i = data.chats.firstIndex(where: { $0.id == id }),
               let j = data.chats[i].turns.indices.last else { return }
         data.chats[i].turns[j].reply += text
     }
 
-    func botReply(_ prompt: String, agent: Agent) async throws -> String {
-        guard running == nil, let token = try? data.provider.key(), !token.isEmpty else {
-            throw Provider.Failure.configuration
+    func retryObserver(for id: UUID) -> RetryObserver {
+        { [weak self] notice in
+            guard let self, self.running == id else { return }
+            self.retry = notice
         }
-        let conversation = Conversation(bot: true, agent: agent)
-        let target = conversation.id
-        run(prompt, in: conversation, provider: data.provider)
-        let job = task
-        await withTaskCancellationHandler {
-            await job?.value
-        } onCancel: {
-            job?.cancel()
-            Task { @MainActor in
-                if self.running == target { self.stop() }
+    }
+
+    static func failureMessage(_ error: Error) -> String {
+        if let provider = error as? Provider.Failure { return provider.localizedDescription }
+        return RunError.message(error)
+    }
+
+    private static func canResume(_ error: Error) -> Bool {
+        if let failure = error as? Provider.Failure {
+            switch failure {
+            case .incomplete, .credentials, .configuration: return true
+            default: return false
             }
         }
-        guard let result = data.chats.first(where: { $0.id == target })?.turns.last,
-              result.status == "Completed" else { throw Provider.Failure.incomplete }
-        return result.reply
+        return error is HTTPFailure || error is URLError
     }
+
 }

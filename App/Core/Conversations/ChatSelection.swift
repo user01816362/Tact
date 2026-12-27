@@ -14,8 +14,8 @@ extension Workspace {
     }
 
     var chatAgent: Agent {
-        // A sent thread keeps the instructions and permissions in effect when it began.
-        chat?.agent ?? data.agents.first { $0.id == newAgentID } ?? data.agents[0]
+        if let agent = chat?.agent { return effectiveAgent(agent) }
+        return data.agents.first { $0.id == newAgentID } ?? data.agents[0]
     }
 
     // Unsent text stays in memory, keyed by thread or by agent for a new conversation.
@@ -62,6 +62,7 @@ extension Workspace {
         var branch = Conversation(agent: chat.agent)
         branch.turns = chat.turns.prefix(index).map { original in
             var copy = original
+            copy.recovery = nil
             copy.copiedFrom = original.copiedFrom ?? original.id
             copy.id = UUID()
             return copy

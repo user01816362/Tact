@@ -2,7 +2,8 @@ import Foundation
 
 @main
 enum TranscriptChecks {
-    static func main() throws {
+    static func main() async throws {
+        try await NetworkChecks.verify()
         let input = """
         ## Title
         - [x] Review

@@ -8,6 +8,7 @@ struct TelegramBot: View {
     @State private var groupID = ""
     @State private var listening = false
     @State private var status = ""
+    @State private var retry: RetryNotice?
 
     var body: some View {
         Form {
@@ -25,7 +26,9 @@ struct TelegramBot: View {
             Section {
                 Toggle("Listen while open", isOn: $listening)
                     .disabled(!listening && (token.isEmpty || (!groupID.isEmpty && (Int64(groupID) ?? 0) >= 0) || (Int64(chat) ?? 0) <= 0 || workspace.running != nil))
-                if listening || status.hasPrefix("Stopped") {
+                if let notice = retry ?? (listening && status == "Working" ? workspace.retry : nil) {
+                    RetryStatus(notice: notice)
+                } else if listening || status.hasPrefix("Stopped") {
                     Label(status.isEmpty ? "Starting listener" : status, systemImage: status == "Working" ? "hourglass" : "antenna.radiowaves.left.and.right")
                         .foregroundStyle(.secondary)
                 } else {
@@ -46,11 +49,14 @@ struct TelegramBot: View {
             guard listening, let owner = Int64(chat) else { return }
             let api = TelegramAPI(token: token)
             let started = Int(Date.now.timeIntervalSince1970)
+            let account = String(token.prefix(while: { $0.isNumber }))
             var offset = 0
             do {
                 while !Task.isCancelled {
                     status = "Listening"
-                    let updates: TelegramAPI.Batch = try await api.request("getUpdates", ["offset": offset, "timeout": 20])
+                    let updates: TelegramAPI.Batch = try await api.request(
+                        "getUpdates", ["offset": offset, "timeout": 20], observe: { retry = $0 }
+                    )
                     for update in updates.result {
                         try Task.checkCancellation()
                         offset = update.update_id + 1
@@ -66,16 +72,34 @@ struct TelegramBot: View {
                             prompt = String(text.dropFirst(6))
                         }
                         guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
-                        guard workspace.running == nil else { throw TelegramAPI.Error.busy }
+                        let route = BotRoute(account: account, sender: owner, chat: message.chat.id,
+                                             endpoint: workspace.data.provider.endpoint)
+                        while workspace.running != nil {
+                            status = "Waiting for the current task"
+                            try await Task.sleep(for: .milliseconds(500))
+                        }
                         status = "Working"
-                        let reply = try await workspace.botReply(prompt, agent: agent)
+                        guard let reply = try await workspace.botReply(
+                            prompt, agent: agent, route: route, update: update.update_id
+                        ) else { continue }
                         try Task.checkCancellation()
-                        let _: TelegramAPI.Receipt = try await api.request("sendMessage", ["chat_id": String(message.chat.id), "text": String(reply.prefix(4000))])
+                        do {
+                            let receipt: TelegramAPI.Receipt = try await api.request(
+                                "sendMessage", ["chat_id": String(route.chat), "text": reply.text]
+                            )
+                            guard receipt.ok else { throw TelegramAPI.Error.delivery }
+                            workspace.markDelivery(reply, status: "Sent")
+                        } catch { throw TelegramAPI.Error.delivery }
                     }
                 }
             } catch {
                 if !Task.isCancelled {
-                    status = "Stopped. Check the bot, provider and network before restarting."
+                    retry = nil
+                    if case TelegramAPI.Error.delivery = error {
+                        status = "Stopped. Delivery is uncertain. Check the recipient’s chat before sending again."
+                    } else {
+                        status = "Stopped. Check the bot, provider and network before restarting."
+                    }
                     listening = false
                 }
             }

@@ -19,28 +19,6 @@ struct AgentTools: Sendable {
     let base: URL
     var root: URL { base.appending(path: "Agents/\(id.uuidString)") }
 
-    static var definitions: [[String: Any]] {
-        var specs: [(String, String, [String])] = [
-            ("delegate", "Ask up to three independent assistants at once. Separate self-contained assignments with a line containing --- . Once per turn. They have no tools.", ["tasks"]),
-            ("list_files", "List files in this agent's workspace", []),
-            ("read_file", "Read a UTF-8 workspace file", ["name"]),
-            ("write_file", "Create or replace a UTF-8 workspace file", ["name", "text"]),
-            ("remember", "Replace the persistent memory for this agent", ["text"]),
-            ("recall", "Read the persistent memory for this agent", [])
-        ]
-        if StudioInstallation.current.isComplete {
-            specs.append(("check_swift_syntax", "Parse a Swift file in this workspace without running it.", ["name"]))
-        }
-        return specs.map { name, description, fields in
-            let properties = Dictionary(uniqueKeysWithValues: fields.map { ($0, ["type": "string"]) })
-            let function: [String: Any] = [
-                "name": name, "description": description,
-                "parameters": ["type": "object", "properties": properties, "required": fields, "additionalProperties": false]
-            ]
-            return ["type": "function", "function": function]
-        }
-    }
-
     func execute(_ operation: String, args: [String: String]) async throws -> ToolOutput {
         let manager = FileManager.default
         try manager.createDirectory(at: root, withIntermediateDirectories: true)

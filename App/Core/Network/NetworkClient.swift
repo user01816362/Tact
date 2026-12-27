@@ -1,0 +1,54 @@
+import Foundation
+
+final class DirectConnection: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+        // A redirect could forward the conversation to another service.
+        completionHandler(nil)
+    }
+}
+
+
+enum NetworkClient {
+    // Reuse connections without retaining cookies, credentials or response caches between profiles.
+    private static let session: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.httpCookieStorage = nil
+        config.httpShouldSetCookies = false
+        config.urlCredentialStorage = nil
+        config.urlCache = nil
+        config.timeoutIntervalForRequest = 75
+        config.timeoutIntervalForResource = 300
+        config.waitsForConnectivity = false
+        return URLSession(configuration: config, delegate: DirectConnection(), delegateQueue: nil)
+    }()
+
+    static func data(_ request: URLRequest, kind: RetryPolicy.Kind,
+                     observe: RetryObserver? = nil) async throws -> Data {
+        try await RetryPolicy.perform(kind, observe: observe) {
+            let (body, response) = try await session.data(for: request)
+            try validate(response)
+            return body
+        }
+    }
+
+    // Only opening the request is retryable. Once accepted, the consumer owns the stream.
+    static func open(_ request: URLRequest, observe: RetryObserver?) async throws -> (URLSession.AsyncBytes, URLResponse) {
+        try await RetryPolicy.perform(.generation, observe: observe) {
+            let (bytes, response) = try await session.bytes(for: request)
+            do { try validate(response) }
+            catch {
+                bytes.task.cancel()
+                throw error
+            }
+            return (bytes, response)
+        }
+    }
+
+    private static func validate(_ response: URLResponse) throws {
+        guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else { throw HTTPFailure(http) }
+    }
+}

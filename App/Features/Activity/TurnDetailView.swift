@@ -77,6 +77,11 @@ struct GroupTaskView: View {
                         Text(message.speaker).font(.headline)
                         Text("\(message.state) · \(message.date, style: .time)")
                             .font(.caption).foregroundStyle(.secondary)
+                        if let failure = message.failure {
+                            Label(failure, systemImage: "exclamationmark.circle").font(.subheadline)
+                        } else if message.state == "Running", let retry = workspace.retry {
+                            RetryStatus(notice: retry)
+                        }
                         if message.author == nil {
                             Text(verbatim: message.body).textSelection(.enabled)
                         } else {

@@ -47,7 +47,7 @@ struct TurnResponse: View {
             }
 
             if turn.status != "Completed" && turn.steps?.last?.state.active != true {
-                TurnProgressView(status: turn.status)
+                TurnProgressView(turn: turn)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -80,24 +80,5 @@ private struct PromptMessageView: View {
                 }
         }
         .frame(maxWidth: .infinity)
-    }
-}
-
-private struct TurnProgressView: View {
-    let status: String
-
-    var body: some View {
-        HStack(spacing: 9) {
-            if status == "Running" {
-                ProgressView()
-                    .controlSize(.small)
-            } else {
-                Image(systemName: status == "Completed" ? "checkmark.circle" : "exclamationmark.circle")
-                    .foregroundStyle(status == "Failed" ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
-            }
-            Text(status)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
     }
 }

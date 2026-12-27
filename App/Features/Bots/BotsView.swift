@@ -78,6 +78,10 @@ struct BotTranscript: View {
                                 }
                             }
                             TurnResponse(turn: turn)
+                            if let delivery = turn.delivery {
+                                Label(delivery, systemImage: delivery == "Sent" ? "checkmark" : "exclamationmark.circle")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
                         }
                     }
                 }

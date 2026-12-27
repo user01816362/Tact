@@ -2,7 +2,7 @@ import Foundation
 
 struct TelegramAPI {
     let token: String
-    enum Error: Swift.Error { case invalid, busy }
+    enum Error: Swift.Error { case invalid, delivery }
     struct Batch: Decodable {
         struct Update: Decodable {
             struct Message: Decodable {
@@ -21,17 +21,16 @@ struct TelegramAPI {
     struct Receipt: Decodable { let ok: Bool }
 
     @MainActor
-    func request<T: Decodable>(_ method: String, _ fields: [String: Any]) async throws -> T {
+    func request<T: Decodable>(_ method: String, _ fields: [String: Any],
+                               observe: RetryObserver? = nil) async throws -> T {
         guard token.wholeMatch(of: #/[0-9]+:[a-zA-Z0-9_-]+/#) != nil,
               let url = URL(string: "https://api.telegram.org/bot\(token)/\(method)") else { throw Error.invalid }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: fields)
-        let session = URLSession(configuration: .ephemeral, delegate: DirectConnection(), delegateQueue: nil)
-        defer { session.invalidateAndCancel() }
-        let (data, response) = try await session.data(for: request)
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw Error.invalid }
+        let kind: RetryPolicy.Kind = method == "getUpdates" ? .read : .delivery
+        let data = try await NetworkClient.data(request, kind: kind, observe: observe)
         return try JSONDecoder().decode(T.self, from: data)
     }
 }

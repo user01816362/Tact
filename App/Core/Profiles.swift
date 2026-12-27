@@ -33,6 +33,7 @@ import WebKit
     func status(_ id: UUID) -> String {
         guard let session = sessions[id] else { return "" }
         if session.review != nil { return "Approval needed" }
+        if session.retry != nil { return "Retrying" }
         if session.running != nil { return "Running" }
         return session.lastResult ?? ""
     }

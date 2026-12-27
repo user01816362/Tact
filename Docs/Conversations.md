@@ -31,11 +31,14 @@ The presets use Chat Completions compatibility endpoints. Model availability and
 - Open **Conversation history** from Chat’s overflow menu. Search by agent name, prompt or answer. Open **Activity** to revisit a run. A stopped or failed answer stays visible and is skipped when preparing future context.
 - Scroll up to read an earlier answer. Use **Jump to latest** to return to the end. Open an HTTPS link in the active profile’s browser. Copy a complete reply using the button beside the agent’s name.
 - Replies can include headings, numbered or bulleted lists, task checkboxes, quotes and pipe tables. Use at least three dashes per table separator. Tables larger than 12 columns or 100 data rows remain text. Checkboxes display the author’s report and cannot change a task.
+- If a compatible provider does not support streaming with tools, turn off **Stream agent responses** in **Provider and model**.
+- Tact shows a retry timer for short, temporary failures. Stop cancels a pending wait. If a request may have reached the provider, automatic retries stop. Check [recovery behavior](Recovery.md) before sending it again.
+- **Resume** retries just the pending model request for an eligible agent run. The saved exchange can contain file contents and memory. Use **Discard saved progress** to remove the recovery data while keeping the visible transcript.
 - Ask for a fenced `chart` block containing a JSON object such as `{"Mon":3,"Tue":5}`. Tact displays up to 24 numeric entries as bars. Other fenced blocks display as copyable text.
 
 ## Set tool access
 
-Create or edit an agent under **Agents**. Choose an icon and color, or keep the name’s initials. The same mark identifies the agent in group discussions and bot connections. A conversation keeps the agent configuration it started with. After changing permissions, start a new chat.
+Create or edit an agent under **Agents**. Choose an icon and color, or keep the name’s initials. The same mark identifies the agent in group discussions and bot connections. You can turn individual tools off. A conversation keeps the original instructions. Tightening access also restricts existing chats. Open a new chat for newly granted tools.
 
 **Table 1. Choose the authority for a direct conversation.**
 
@@ -58,6 +61,6 @@ Expand the action count above a reply to see what ran. Permission and outcome ar
 
 ## Manage connections
 
-Open a bot conversation in **Bots** to read its incoming request and response. To set up a listener, open **Bots → Connections** and choose an agent. Use a dedicated account for a foreground listener. Configure the allowed sender and optional group. Replies can be visible to the whole group. Leaving the listener stops polling. A connection may consume updates intended for other clients.
+Open a bot conversation in **Bots** to read its incoming request and response. To set up a listener, open **Bots → Connections** and choose an agent. Use a dedicated account for a foreground listener. Configure the allowed sender and optional group. Replies can be visible to the whole group. The listener reuses a thread for the same agent, account, sender, chat and provider endpoint within a profile. A busy profile queues the current message in memory. Leaving the listener stops polling. If delivery is unconfirmed, check the recipient’s chat before resending. A connection may consume updates intended for other clients.
 
 See [group routing](../App/Core/Conversations/GroupRun.swift) and [tool execution](../App/Core/Tools/AgentRun.swift) for the implementation.

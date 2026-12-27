@@ -19,6 +19,7 @@ struct RoomMessage: Identifiable, Codable {
     var state = "Completed"
     var model: String?
     var endpoint: String?
+    var failure: String?
 }
 
 extension Workspace {
@@ -70,7 +71,7 @@ extension Workspace {
                     let row = transcript.count
                     save()
                     do {
-                        try await provider.stream(history) { fragment in
+                        try await provider.stream(history, observe: retryObserver(for: roomID)) { fragment in
                             await self.addFragment(fragment, room: index, row: row)
                         }
                         try Task.checkCancellation()
@@ -80,8 +81,9 @@ extension Workspace {
                     } catch {
                         let state = Task.isCancelled ? "Stopped" : "Failed"
                         data.rooms?[index].messages[row].state = state
+                        if !Task.isCancelled { data.rooms?[index].messages[row].failure = Self.failureMessage(error) }
                         finish(state)
-                        if !Task.isCancelled { issue = error.localizedDescription }
+
                         return
                     }
                 }

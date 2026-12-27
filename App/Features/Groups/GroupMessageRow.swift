@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct GroupMessageRow: View {
+    @Environment(Workspace.self) private var workspace
     let agent: Agent?
     let message: RoomMessage
     let parent: RoomMessage?
@@ -52,9 +53,11 @@ struct GroupMessageRow: View {
                 .buttonStyle(.plain)
             }
 
-            if message.state != "Completed" {
+            if message.state == "Running", let retry = workspace.retry {
+                RetryStatus(notice: retry)
+            } else if message.state != "Completed" {
                 StatusLabel(
-                    title: message.state,
+                    title: message.failure ?? message.state,
                     symbol: message.state == "Running" ? "hourglass" : "exclamationmark.circle"
                 )
             }
