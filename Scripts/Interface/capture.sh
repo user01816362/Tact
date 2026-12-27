@@ -13,6 +13,8 @@ for runtime in catalog["runtimes"]:
         continue
     version = tuple(int(part) for part in runtime["version"].split(".") if part.isdigit())
     for item in catalog["devices"].get(runtime["identifier"], []):
+        if family == "iPhone" and not item["name"].removeprefix("iPhone ")[:1].isdigit():
+            continue
         if item.get("isAvailable") and item["name"].startswith(family):
             options.append((version, item["name"], item["udid"]))
 if not options:
@@ -35,6 +37,20 @@ xcrun simctl install "$device_id" "$derived/Build/Products/Debug-iphonesimulator
 
 container=$(xcrun simctl get_app_container "$device_id" com.user01816362.Tact data)
 ready="$container/Documents/.capture-ready"
+# On multi-display devices simctl prints the available IDs when the display is ambiguous.
+capture_screen() {
+  local path=$1
+  local report="$RUNNER_TEMP/simctl-io.log"
+  if [[ -z "$display" ]]; then
+    if xcrun simctl io "$device_id" screenshot "$path" > "$report" 2>&1; then return; fi
+    cat "$report" >&2
+    display=$(sed -nE 's/.*--display=([0-9]+).*\(primary\).*/\1/p' "$report")
+    [[ "$display" =~ ^[0-9]+$ ]] || return 1
+  fi
+  xcrun simctl io "$device_id" screenshot --display="$display" "$path"
+}
+
+display=""
 mkdir -p screenshots
 for appearance in light dark; do
   xcrun simctl ui "$device_id" appearance "$appearance"
@@ -52,7 +68,7 @@ for appearance in light dark; do
     fi
     sleep 1
     name="$screen-$appearance"
-    xcrun simctl io "$device_id" screenshot "screenshots/$name.png"
+    capture_screen "screenshots/$name.png"
     if [[ "${LOG_PREVIEWS:-false}" == true ]]; then
       # Let reviewers inspect small previews from the log without retrieving the full archive.
       sips -Z 720 -s format jpeg -s formatOptions 78 "screenshots/$name.png" --out "$RUNNER_TEMP/thumb.jpg"

@@ -5,7 +5,7 @@ on:
       device:
         type: choice
         description: Simulator family
-        options: [iPhone, iPad]
+        options: [iPhone, iPad, iPhone Duo]
         default: iPhone
       log_previews:
         type: boolean
