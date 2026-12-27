@@ -53,6 +53,13 @@ struct PreviewApp: App {
         workspace.data.chats = [direct, bot]
         workspace.openChat(direct.id)
         switch screen {
+        case "backoff":
+            let request = Turn(prompt: "Check which deadlines are still open.", model: "Sample model")
+            workspace.data.chats[0].turns = [request]
+            workspace.running = direct.id
+            workspace.retry = RetryNotice(attempt: 2, reason: "Waiting for a connection", until: .now.addingTimeInterval(25))
+        case "recovery":
+            workspace.data.chats[0].turns = [interruptedTurn(planner: planner, plan: plan)]
         case "agents": workspace.tab = .agents
         case "bots": workspace.tab = .bots
         case "activity": workspace.tab = .activity
@@ -67,5 +74,36 @@ struct PreviewApp: App {
         case "new": workspace.start(planner)
         default: break
         }
+    }
+
+    // The simulator exercises archive reopening without a provider account or a real tool invocation.
+    private func interruptedTurn(planner: Agent, plan: Turn) -> Turn {
+        let profile = UUID()
+        let first = Workspace(profile: profile)
+        first.data.agents = [planner]
+        first.data.provider.model = plan.model
+        let read = RunRecovery.Exchange.Result(id: "fixture", operation: "read_file",
+                                               input: #"{"name":"Schedule.md"}"#, output: "Draft due Thursday")
+        let progress = RunRecovery(endpoint: first.data.provider.endpoint,
+                                   exchanges: [.init(content: "I checked your schedule.", actions: [read])])
+        var pending = plan
+        pending.status = "Running"
+        pending.recovery = progress
+        pending.reply = progress.prefix + "The first deadline is Thursday at noon."
+        first.data.chats = [Conversation(agent: planner, turns: [pending])]
+        precondition(first.save())
+        let reopened = Workspace(profile: profile)
+        guard let turn = reopened.chat?.turns.last else { fatalError("Lost pending turn on relaunch") }
+        precondition(turn.id == pending.id && turn.status == "Interrupted" && reopened.running == nil)
+        precondition(turn.recovery?.prefix == progress.prefix && turn.steps?.first?.state == .completed)
+        reopened.data.agents[0].disabledTools = ["read_file"]
+        reopened.resume(turn.id)
+        precondition(reopened.issue == Provider.Failure.changed.localizedDescription && reopened.running == nil)
+        reopened.discardRecovery(turn.id)
+        let cleared = Workspace(profile: profile)
+        precondition(cleared.chat?.turns.last?.recovery == nil && cleared.chat?.turns.last?.reply == pending.reply)
+        cleared.resume(turn.id)
+        precondition(cleared.running == nil && cleared.presentation == nil)
+        return turn
     }
 }
