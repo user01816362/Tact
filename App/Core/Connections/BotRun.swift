@@ -20,7 +20,9 @@ extension Workspace {
         guard !data.chats.contains(where: { chat in
             chat.route?.account == route.account && chat.turns.contains { $0.incomingID == update }
         }) else { return nil }
-        run(prompt, in: conversation, provider: provider, incomingID: update, sourceMessageID: messageID)
+        guard run(prompt, in: conversation, provider: provider, incomingID: update, sourceMessageID: messageID) else {
+            throw Provider.Failure.storage
+        }
         let target = conversation.id
         let job = task
         await withTaskCancellationHandler {

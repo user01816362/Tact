@@ -1,50 +1,56 @@
 import SwiftUI
-import UniformTypeIdentifiers
-import PDFKit
 
 struct ChatComposer: View {
     @Environment(Workspace.self) private var workspace
-    @State private var importing = false
     @Binding var text: String
     let conversationID: UUID?
     let agent: Agent
+    var draftID: UUID?
     let send: () -> Void
+    @State private var transferring = false
+    @State private var dictating = false
+    @State private var metrics = false
+
+    private var key: UUID { draftID ?? conversationID ?? agent.id }
+    private var hasImages: Bool { workspace.images[key]?.isEmpty == false }
+    private var commands: ComposerActions {
+        ComposerActions(workspace: workspace, agent: agent, conversation: conversationID, draftKey: key)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
-            if agent.access == .automatic && !agent.permittedTools.isEmpty {
-                Label("Automatic tools", systemImage: "bolt.fill")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+            if !transferring {
+                ComposerSuggestions(actions: commands, text: $text)
             }
-            MessageBar(prompt: "Message \(agent.name)", text: $text, conversationID: conversationID, send: send) {
-                Button("Add attachment", systemImage: "plus") { importing = true }
-                    .accessibilityHint("Attach a text, source, JSON, or PDF file")
+            AttachmentPreviews(key: key)
+            ComposerModelBar(agent: agent, conversationID: conversationID) { metrics = true }
+            MessageBar(prompt: "Message \(agent.name)", text: $text, conversationID: conversationID,
+                       valid: !transferring, hasAttachments: hasImages, dictate: { dictating = true },
+                       send: submit) {
+                ChatAttachmentMenu(text: $text, busy: $transferring, key: key, agent: agent) { dictating = true }
             }
         }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.plainText, .sourceCode, .json, .pdf]) { result in
-            do {
-                let url = try result.get()
-                guard url.startAccessingSecurityScopedResource() else { throw CocoaError(.fileReadNoPermission) }
-                defer { url.stopAccessingSecurityScopedResource() }
-                guard let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 4_194_304 else {
-                    workspace.issue = "Choose a file smaller than 4 MB."
-                    return
-                }
-                let content: String
-                if url.pathExtension.lowercased() == "pdf" {
-                    content = PDFDocument(url: url)?.string ?? ""
-                } else {
-                    content = try String(contentsOf: url, encoding: .utf8)
-                }
-                guard (1...64000).contains(content.utf8.count) else {
-                    workspace.issue = "Choose a document with selectable text up to 64 KB."
-                    return
-                }
-                text += "\n\n[\(url.lastPathComponent)]\n\(content)"
-            } catch {
-                workspace.issue = error.localizedDescription
+        .tactContentWidth(880)
+        .sheet(isPresented: $dictating) {
+            DictationView { words in
+                let existing = workspace.drafts[key] ?? ""
+                workspace.drafts[key] = existing.isEmpty ? words : existing + " " + words
             }
+            .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $metrics) {
+            NavigationStack { ChatContext(agentID: agent.id, conversationID: conversationID) }
+                .presentationDetents([.medium, .large])
+        }
+    }
+
+    private func submit() {
+        if let command = ChatCommand(rawValue: text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) {
+            commands.run(command)
+        } else if text.hasPrefix("@"), !commands.matches(text).isEmpty {
+            workspace.issue = String(localized: "Choose a bot above the message to open a private draft.")
+        } else {
+            send()
         }
     }
 }

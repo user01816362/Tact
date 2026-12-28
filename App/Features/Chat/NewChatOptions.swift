@@ -13,19 +13,15 @@ struct ChatTitle: View {
                     }
                 }
             }
-            Button("Provider and model", systemImage: "cpu") { workspace.presentation = .providerSettings }
         } label: {
-            VStack(spacing: 0) {
-                HStack(spacing: 4) {
-                    Text(workspace.chatAgent.name).font(.headline)
-                    Image(systemName: "chevron.down").font(.caption2)
-                }
-                Text(workspace.data.provider.model).font(.caption).foregroundStyle(.secondary)
+            HStack(spacing: 4) {
+                Text(workspace.chatAgent.name).font(.headline)
+                Image(systemName: "chevron.down").font(.caption2)
             }
             .lineLimit(1)
             .foregroundStyle(.primary)
         }
-        .accessibilityHint("Choose an agent or change the provider")
+        .accessibilityHint("Choose an agent")
     }
 }
 
@@ -45,8 +41,11 @@ struct NewChatOptions: View {
                 }
             }
         } else {
-            Button("Choose model", systemImage: "cpu") { workspace.presentation = .providerSettings }
-                .buttonStyle(.glass)
+            ContentUnavailableView {
+                Label(workspace.chatAgent.name, systemImage: "bubble.left")
+            } description: {
+                Text("Type a message, use / for commands or @ to chat with a bot.")
+            }
         }
     }
 }

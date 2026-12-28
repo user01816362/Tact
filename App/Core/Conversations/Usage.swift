@@ -5,6 +5,12 @@ struct Usage {
         var direct = 0
         var bot = 0
         var group = 0
+        var tokens: TokenUsage?
+
+        mutating func add(_ value: TokenUsage?) {
+            guard let value else { return }
+            tokens = TokenUsage.sum([tokens, value].compactMap { $0 })
+        }
     }
 
     private(set) var totals = Counts()
@@ -13,6 +19,9 @@ struct Usage {
     init(_ archive: Archive) {
         for chat in archive.chats {
             let requests = chat.turns.count { $0.copiedFrom == nil }
+            let usage = chat.reportedUsage
+            totals.add(usage)
+            agents[chat.agent.id, default: Counts()].add(usage)
             if chat.isBot {
                 totals.bot += requests
                 agents[chat.agent.id, default: Counts()].bot += requests
@@ -25,6 +34,8 @@ struct Usage {
             for message in room.messages {
                 if let author = message.author {
                     totals.group += 1
+                    totals.add(message.usage)
+                    agents[author, default: Counts()].add(message.usage)
                     agents[author, default: Counts()].group += 1
                 }
             }

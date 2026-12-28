@@ -6,6 +6,8 @@ enum TranscriptChecks {
         try await NetworkChecks.verify()
         try await AgentChecks.verify()
         try BotChecks.verify()
+        try ProviderChecks.verify()
+        try PluginChecks.verify()
         try await DeliveryChecks.verify()
         try await StreamChecks.verify()
         let input = """

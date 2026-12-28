@@ -1,0 +1,44 @@
+import Foundation
+
+enum PluginChecks {
+    static func verify() throws {
+        let endpoint = "https://fixture.invalid/mcp"
+        for invalid in ["http://server.invalid", "https://server.invalid?token=x", "https://user@server.invalid"] {
+            precondition(PluginServer.url(invalid) == nil)
+        }
+        let input = Data("""
+        {"jsonrpc":"2.0","id":"a","result":{"tools":[
+          {"name":"describe","inputSchema":{"type":"object"}},
+          {"name":"unsupported","inputSchema":{"type":"array"}}]}}
+        """.utf8)
+        let page = try MCPProtocol.page(input, id: "a")
+        guard let tool = page.tools.first, page.tools.count == 1, page.skipped == 1 else { fatalError("Tool discovery") }
+        do {
+            _ = try MCPProtocol.page(input, id: "other")
+            fatalError("Mismatched JSON-RPC ID")
+        } catch MCPProtocol.Failure.invalid {}
+        let request = try MCPProtocol.request(id: "b", endpoint: endpoint, token: "fixture", tool: tool)
+        precondition(request.value(forHTTPHeaderField: "Mcp-Name") == tool.name)
+        precondition(request.value(forHTTPHeaderField: "Mcp-Method") == "tools/call")
+        precondition(request.value(forHTTPHeaderField: "Authorization") == "Bearer fixture")
+        precondition(!String(decoding: request.httpBody!, as: UTF8.self).contains("fixture"))
+        var reader = MCPEventReader(id: "b")
+        let progress = #"{"jsonrpc":"2.0","method":"notifications/progress"}"#
+        let result = #"{"jsonrpc":"2.0","id":"b","result":{"content":[{"type":"text","text":"done"}]}}"#
+        let events = "data: \(progress)\r\n\r\ndata: \(result)\n\n"
+        let frames = try events.utf8.compactMap { try reader.append($0) }
+        precondition(frames.count == 1)
+        let output = try MCPProtocol.output(frames[0], id: "b")
+        precondition(output.text == "done" && !output.failed)
+        let server = PluginServer(id: UUID(), endpoint: endpoint, authenticated: true, name: "Example", tools: [tool])
+        let original = Agent(access: .ask, pluginServers: [server])
+        var live = original
+        precondition(original.restricted(by: live).pluginBinding(for: tool.operation) != nil)
+        live.pluginServers?[0].enabled = false
+        precondition(original.restricted(by: live).pluginBinding(for: tool.operation) == nil)
+        precondition(PluginServer.canonicalArguments("[]") == nil)
+        precondition(PluginServer.canonicalArguments(#"{"a":1,"b":2}"#) ==
+                     PluginServer.canonicalArguments(#"{"b":2,"a":1}"#))
+        print("Plugin transport, framing, selection and revocation checks passed")
+    }
+}

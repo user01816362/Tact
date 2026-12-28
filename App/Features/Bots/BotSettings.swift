@@ -18,14 +18,19 @@ struct BotSettings: View {
                             }
                         }
                     }
-                    LabeledContent("Model", value: workspace.data.provider(for: id).model)
+                    NavigationLink {
+                        ModelPicker(agentID: id)
+                    } label: {
+                        let model = workspace.data.provider(for: id).model
+                        LabeledContent("Model", value: model.isEmpty ? String(localized: "Choose model") : model)
+                    }
                     LabeledContent("Tools", value: DisplayText.label(bot.identity.access?.rawValue ?? Access.off.rawValue))
                 }
                 Section {
                     NavigationLink("Files, memory and browser") {
                         AgentWorkspace(agent: bot.identity, showsConnections: false)
                     }
-                    NavigationLink("Channels") { ConnectionsView(agent: bot.identity) }
+                    NavigationLink("Plugins") { PluginsView(id: id) }
                     Button(bot.paused ? String(localized: "Resume bot") : String(localized: "Pause bot"), systemImage: bot.paused ? "play" : "pause") {
                         var next = bot
                         next.paused.toggle()

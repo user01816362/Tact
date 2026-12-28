@@ -1,0 +1,102 @@
+import Foundation
+
+enum ProviderChecks {
+    static func verify() throws {
+        try routing()
+        try capabilities()
+        try options()
+        print("Provider routing, discovery, capability and request option checks passed")
+    }
+
+    private static func routing() throws {
+        let legacy = Data(#"{"endpoint":"https://server.invalid/proxy/v1/chat/completions","model":"saved"}"#.utf8)
+        let custom = try JSONDecoder().decode(Provider.self, from: legacy)
+        precondition(Provider().model.isEmpty && custom.model == "saved" && custom.contextLimit == nil)
+        precondition(Provider.chatEndpoint(" https://SERVER.invalid:443/proxy/v1/ ") == custom.endpoint)
+        precondition(Provider.chatEndpoint(custom.endpoint) == custom.endpoint)
+        for address in ["http://server.invalid", "https://user@server.invalid", "https://server.invalid?key=secret",
+                        "https://server.invalid/#secret", "https://server.invalid/../test"] {
+            precondition(Provider.chatEndpoint(address) == nil)
+        }
+        for preset in Provider.presetEndpoints {
+            let account = Provider(endpoint: preset.endpoint)
+            precondition(account.displayName == preset.name && account.service != .custom)
+        }
+        let spoof = Provider(endpoint: "https://api.openai.com.invalid/v1/chat/completions")
+        precondition(spoof.service == .custom)
+        let catalog = try ModelCatalog(provider: custom)
+        let request = try catalog.request(token: "fixture", after: "https://other.invalid?x=1&key=2")
+        precondition(request.url?.host == "server.invalid" && request.url?.path == "/proxy/v1/models")
+        precondition(request.value(forHTTPHeaderField: "Authorization") == "Bearer fixture")
+        precondition(request.url?.absoluteString.contains("fixture") == false)
+        do {
+            _ = try catalog.decode(Data(#"{"data":[],"has_more":true}"#.utf8))
+            fatalError("Missing catalog cursor accepted")
+        } catch Provider.Failure.incomplete {}
+    }
+
+    private static func capabilities() throws {
+        let google = try ModelCatalog(provider: Provider(endpoint: ProviderService.gemini.endpoint!))
+        let request = try google.request(token: "fixture", after: "next")
+        precondition(request.url?.path == "/v1beta/models" && request.url?.query == "pageToken=next")
+        precondition(request.value(forHTTPHeaderField: "x-goog-api-key") == "fixture")
+        precondition(request.value(forHTTPHeaderField: "Authorization") == nil)
+        let page = try google.decode(Data("""
+        {"models":[{"name":"models/text","supportedGenerationMethods":["generateContent"],
+          "thinking":true,"inputTokenLimit":9000},{"name":"models/other","supportedGenerationMethods":["embedContent"]}],
+          "nextPageToken":"cursor"}
+        """.utf8))
+        precondition(page.models.map(\.id) == ["text"] && page.next == "cursor")
+        precondition(page.models.first?.contextLimit == 9000 && page.models.first?.efforts == Provider.standardEfforts)
+        var claude = Provider(endpoint: ProviderService.anthropic.endpoint!)
+        let catalog = try ModelCatalog(provider: claude)
+        let next = try catalog.request(token: "fixture", after: "next")
+        precondition(next.url?.query == "after_id=next")
+        let entries = try catalog.decode(Data("""
+        {"data":[{"id":"text","max_input_tokens":12345,"capabilities":{"image_input":{"supported":true},
+          "effort":{"supported":true}}},{"id":"old","lifecycle":"retired"}],"has_more":true,"last_id":"old"}
+        """.utf8))
+        precondition(entries.next == "old" && entries.models.count == 1)
+        claude.select(entries.models[0])
+        claude.manualEffort = true
+        precondition(claude.selectedModel?.allowsImages == true && claude.contextLimit == 12345)
+        precondition(claude.availableEfforts.isEmpty && !claude.canConfigureEffort)
+    }
+
+    private static func options() throws {
+        var provider = Provider(endpoint: ProviderService.openRouter.endpoint!)
+        let catalog = try ModelCatalog(provider: provider)
+        let request = try catalog.request(token: "fixture", after: nil)
+        precondition(request.url?.path == "/api/v1/models/user")
+        let page = try catalog.decode(Data("""
+        {"data":[{"id":"other","endpoints":["/api/v1/batches"]},{"id":"test","context_length":1000,
+          "supported_parameters":["reasoning","tools"],"architecture":{"input_modalities":["text"]},
+          "reasoning":{"mandatory":true,"supported_efforts":["high","low","none"]}}]}
+        """.utf8))
+        precondition(page.models.count == 1 && page.models[0].id == "test")
+        provider.select(page.models[0])
+        precondition(provider.selectedModel?.allowsImages == false && provider.selectedModel?.allowsTools == true)
+        precondition(provider.availableEfforts == ["low", "high"])
+        provider.effort = "high"
+        var requestBody: [String: Any] = ["model": provider.model, "stream": true]
+        provider.applyOptions(to: &requestBody)
+        precondition((requestBody["reasoning"] as? [String: String])?["effort"] == "high")
+        precondition(requestBody["reasoning_effort"] == nil && requestBody["stream_options"] == nil)
+        provider.endpoint = "https://example.invalid/chat/completions"
+        precondition(provider.effort == nil && provider.selection == nil)
+        provider.manualEffort = true
+        provider.manualContextLimit = 4000
+        provider.effort = "medium"
+        var custom: [String: Any] = ["model": provider.model, "stream": true]
+        provider.applyOptions(to: &custom)
+        precondition(custom["reasoning_effort"] as? String == "medium" && custom["stream_options"] == nil)
+        provider.select(ModelInfo(id: "changed"))
+        precondition(provider.manualEffort == nil && provider.contextLimit == nil && provider.effort == nil)
+        var direct = Provider(model: "fixture")
+        var body: [String: Any] = ["model": direct.model, "stream": true]
+        direct.effort = "high"
+        direct.applyOptions(to: &body)
+        precondition((body["stream_options"] as? [String: Bool])?["include_usage"] == true)
+        precondition(body["reasoning_effort"] == nil)
+    }
+}

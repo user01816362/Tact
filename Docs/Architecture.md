@@ -76,6 +76,12 @@ The model draws on [A2A task and context semantics](https://a2a-protocol.org/lat
 
 Only [RunSummary.swift](../Shared/RunSummary.swift) crosses the widget boundary.
 
+[Model selection](../App/Core/Conversations/ProviderSelection.swift) stores identity choices separately from endpoint credentials. The live catalog supplies capabilities where available. The [OpenAI model list](https://developers.openai.com/api/reference/resources/models/methods/list/) alone cannot determine reasoning support. The [Gemini catalog](https://ai.google.dev/api/models) supplies input limits. Tact keeps effort hidden on the [Anthropic compatibility route](https://platform.claude.com/docs/en/api/openai-sdk). Each saved turn retains the model, endpoint and optional reported usage. Interrupted streams can omit usage. See [streaming responses](https://developers.openai.com/api/docs/guides/streaming-responses).
+
+[Compaction](../App/Core/Conversations/Compaction.swift) runs without tools. It replaces a prefix in the next request with user-level reference text only after a successful completion. Branches rebuild from the visible transcript. Photos use separate protected files keyed by UUID. The profile retains files referenced by any surviving branch. [Dictation](../App/Features/Chat/Input/LiveDictation.swift) uses [Apple’s live speech capture](https://developer.apple.com/documentation/speech/recognizing-speech-in-live-audio) and inserts text after review.
+
+[Remote tools](../App/Core/Plugins/MCPClient.swift) implement a subset of [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog) over HTTPS. Discovery accepts bounded object schemas and skips header extensions. Calls accept text and structured results. Credentials bind to the profile, owner, server ID and exact endpoint. Changing accounts invalidates old grants. Calls with unknown outcomes stop the turn. The transport offers no terminal login or general package installation.
+
 Keep transcripts out of diagnostics. User-supplied prompts and model output may contain sensitive text. Protect the archive even if a provider is disconnected.
 
 ## Prepare Linux images

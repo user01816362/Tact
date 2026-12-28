@@ -16,6 +16,10 @@ final class FixtureTransport: URLProtocol, @unchecked Sendable {
         var status = 200
         let payload: String
         switch url.lastPathComponent {
+        case "models":
+            payload = #"{"data":[{"id":"custom"},{"id":"custom"}]}"#
+        case "completions" where url.path.hasPrefix("/custom/"):
+            payload = #"{"choices":[{"message":{"content":"Notes."},"finish_reason":"stop"}],"usage":{"prompt_tokens":80,"completion_tokens":5,"total_tokens":85}}"#
         case "completions":
             let index = Self.calls.withLock { count in count += 1; return count }
             switch index {

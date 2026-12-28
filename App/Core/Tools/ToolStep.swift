@@ -10,6 +10,7 @@ struct ToolStep: Codable, Identifiable, Sendable {
     var id = UUID()
     let operation: String
     let filename: String?
+    var remoteTool: String?
     var started = Date()
     var permission: Permission = .pending
     var state: State = .waiting
@@ -25,6 +26,7 @@ struct ToolStep: Codable, Identifiable, Sendable {
     var isMemory: Bool { operation == "remember" || (operation == "write_file" && filename?.lowercased() == "memory.md") }
 
     var title: String {
+        if let remoteTool { return remoteTool }
         if isMemory { return state == .completed ? "Memory updated" : "Replace memory" }
         switch operation {
         case "delegate": return "Delegate work"

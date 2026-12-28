@@ -38,29 +38,36 @@ extension Workspace {
 
     func removeChat(_ id: UUID) {
         guard running != id else { return }
+        let old = data.chats
         data.chats.removeAll { $0.id == id }
+        guard save() else { data.chats = old; return }
+        images[id] = nil
         drafts[id] = nil
         if selected == id { selected = nil }
-        save()
+        cleanImages()
     }
 
     func clearHistory() {
         guard running == nil else { return }
+        let previous = data
         data.chats.removeAll()
         for index in (data.rooms ?? []).indices {
             data.rooms?[index].messages.removeAll()
         }
+        guard save() else { data = previous; return }
         selected = nil
+        images.removeAll()
         drafts.removeAll()
         groupDrafts.removeAll()
-        save()
+        cleanImages()
         publishSnapshot()
     }
 
     func branch(_ turn: Turn, retry: Bool) {
-        guard let branch = chat?.branch(before: turn.id) else { return }
+        guard let branch = chat?.branch(before: turn.id), let items = loadImages(turn) else { return }
         data.chats.insert(branch, at: 0)
         selected = branch.id
+        if !items.isEmpty { images[branch.id] = items }
         draft = turn.prompt
         if retry { send() }
     }

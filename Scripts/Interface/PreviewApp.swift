@@ -54,6 +54,8 @@ struct PreviewApp: App {
         let reader = Agent(access: .off, accent: "teal", name: "Research Desk",
                            instructions: "Find primary sources and flag gaps in the evidence.")
         workspace.data.agents = [planner, editor, reader]
+        workspace.data.provider.select(ModelInfo(id: "Sample model", contextLimit: 8192, efforts: ["low", "high"]))
+        workspace.data.provider.effort = "low"
         let plan = Turn(prompt: "What should I finish before Friday?", model: "Sample model",
                         date: .now.addingTimeInterval(-420),
                         steps: [ToolStep(operation: "read_file", filename: "Schedule.md",
@@ -131,6 +133,9 @@ struct PreviewApp: App {
             workspace.tab = .library
             editing = true
         case "settings", "arabicsettings": workspace.presentation = .profileSettings
+        case "providers": workspace.presentation = .providerSettings
+        case "model": workspace.presentation = .modelPicker(planner.id)
+        case "plugins": workspace.presentation = .plugins(planner.id)
         case "new": workspace.start(planner)
         default: break
         }

@@ -13,7 +13,7 @@ extension Workspace {
     }
 
     func agentRun(provider: Provider, history: [[String: String]], agent: Agent, conversation: UUID,
-                  startingAt recovery: RunRecovery) async throws {
+                  images: [ImageAttachment], startingAt recovery: RunRecovery) async throws {
         let tools = AgentTools(id: agent.id, base: root)
         var state = recovery
         var delegated = state.delegated
@@ -27,16 +27,14 @@ extension Workspace {
             let current = effectiveAgent(agent)
             guard state.canResume(with: current) else { throw Provider.Failure.changed }
             let permitted = current.permittedTools
-            let body = try JSONSerialization.data(withJSONObject: [
-                "model": provider.model, "messages": state.messages(after: history),
-                "tools": permitted.map(\.definition), "stream": provider.streamTools ?? true
-            ])
-            guard body.count <= 4_194_304 else { throw Provider.Failure.limit }
+            let body = try provider.payload(history: history, images: images, recovery: state, tools: permitted,
+                                            stream: provider.streamTools ?? true)
             try checkpoint(state, conversation: conversation)
             let response = try await provider.completion(body, observe: observe) { fragment in
                 await self.append(fragment, to: conversation)
             }
             try Task.checkCancellation()
+            recordUsage(response.usage, in: conversation)
             if response.calls.isEmpty { return }
             try state.validate(response.calls)
             guard response.calls.allSatisfy({ effectiveAgent(agent).permits($0) }) else {
@@ -53,7 +51,8 @@ extension Workspace {
                 guard live.permits(call), data.provider(for: agent.id) == provider else {
                     throw Provider.Failure.changed
                 }
-                let step = ToolStep(operation: call.operation, filename: call.arguments["name"].map { String($0.prefix(96)) })
+                var step = ToolStep(operation: call.operation, filename: call.arguments["name"].map { String($0.prefix(96)) })
+                step.remoteTool = live.pluginTitle(for: call.operation)
                 let request = ToolReview(step: step, agentName: agent.name, arguments: call.input)
                 let output = try await runTool(request, call: call, conversation: conversation,
                                                tools: tools, provider: provider, agent: live,

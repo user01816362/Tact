@@ -10,6 +10,7 @@ struct ModelReply: Sendable {
 
     let content: String
     let calls: [Call]
+    var usage: TokenUsage?
 }
 
 // A provider can split a single tool's JSON across many events and interleave calls by index.
@@ -45,6 +46,7 @@ struct CompletionBuffer {
 
     private var text = ""
     private var bytes = 0
+    private var usage: TokenUsage?
     private var pending: [Int: Pending] = [:]
     private var reason: String?
     private(set) var receivedMessage = false
@@ -54,6 +56,12 @@ struct CompletionBuffer {
         guard bytes <= 16_777_216 else { throw Provider.Failure.limit }
         guard let envelope = try? JSONDecoder().decode(Envelope.self, from: data) else {
             throw Provider.Failure.incomplete
+        }
+        // Streaming services can send usage in an empty choices chunk after finish_reason.
+        if data.range(of: Data(#""usage""#.utf8)) != nil,
+           let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let metrics = object["usage"] as? [String: Any], let report = TokenUsage.decode(metrics) {
+            usage = report
         }
         guard let choice = envelope.choices.first(where: { ($0.index ?? 0) == 0 }) else { return "" }
         guard reason == nil && !receivedMessage else { throw Provider.Failure.incomplete }
@@ -85,7 +93,7 @@ struct CompletionBuffer {
         if let reason, reason != "stop" && reason != "tool_calls" { throw Provider.Failure.incomplete }
         guard !pending.isEmpty else {
             guard !text.isEmpty, reason != "tool_calls" else { throw Provider.Failure.incomplete }
-            return ModelReply(content: text, calls: [])
+            return ModelReply(content: text, calls: [], usage: usage)
         }
         // A truncated or malformed batch must never execute even its first action.
         guard done || receivedMessage,
@@ -101,6 +109,6 @@ struct CompletionBuffer {
             guard seen.insert(call.id).inserted else { throw Provider.Failure.duplicate }
             calls.append(.init(id: call.id, operation: call.name, input: call.input, arguments: arguments))
         }
-        return ModelReply(content: text, calls: calls)
+        return ModelReply(content: text, calls: calls, usage: usage)
     }
 }

@@ -3,30 +3,43 @@ import Foundation
 extension Workspace {
     func send() {
         let prompt = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !prompt.isEmpty, running == nil else { return }
-        let provider = data.provider
-        guard let key = try? provider.key(), !key.isEmpty else {
+        let key = selected ?? chatAgent.id
+        let items = images[key] ?? []
+        guard !prompt.isEmpty || !items.isEmpty, running == nil else { return }
+        let provider = data.provider(for: chatAgent.id)
+        guard !provider.model.isEmpty, let token = try? provider.key(), !token.isEmpty else {
             presentation = .providerSettings
             return
         }
         let conversation = chat ?? Conversation(agent: chatAgent)
-        draft = ""
+        guard run(prompt, in: conversation, provider: provider, images: items) else { return }
+        drafts[key] = nil
+        images[key] = nil
         selected = conversation.id
-        run(prompt, in: conversation, provider: provider)
     }
 
     func run(_ prompt: String, in conversation: Conversation, provider: Provider,
-             incomingID: Int? = nil, sourceMessageID: Int? = nil) {
+             images: [ImageAttachment] = [], incomingID: Int? = nil, sourceMessageID: Int? = nil) -> Bool {
+        guard running == nil, storeImages(images, provider: provider) else { return false }
         var current = conversation
         if let last = current.turns.indices.last { current.turns[last].recovery = nil }
-        current.turns.append(Turn(prompt: prompt, model: provider.model,
-                                  incomingID: incomingID, sourceMessageID: sourceMessageID))
+        current.turns.append(Turn(prompt: prompt, model: provider.model, incomingID: incomingID,
+                                  sourceMessageID: sourceMessageID, endpoint: provider.endpoint,
+                                  effort: provider.effort, contextLimit: provider.contextLimit,
+                                  imageIDs: images.isEmpty ? nil : images.map(\.id)))
+        let old = data.chats
         data.chats.removeAll { $0.id == current.id }
         data.chats.insert(current, at: 0)
-        startTurn(current, provider: provider, recovery: nil)
+        guard save() else {
+            data.chats = old
+            if !images.isEmpty { cleanImages() }
+            return false
+        }
+        startTurn(current, provider: provider, recovery: nil, images: images)
+        return true
     }
 
-    func startTurn(_ current: Conversation, provider: Provider, recovery: RunRecovery?) {
+    func startTurn(_ current: Conversation, provider: Provider, recovery: RunRecovery?, images: [ImageAttachment]) {
         guard let turn = current.turns.last else { return }
         let agent = effectiveAgent(current.agent)
         var messages = [["role": "system", "content": agent.instructions +
@@ -36,24 +49,28 @@ extension Workspace {
         let history = messages
         let id = current.id
         running = id
-        let chatOnly = recovery?.chatOnly == true || agent.permittedTools.isEmpty
+        let chatOnly = recovery?.chatOnly == true || agent.permittedTools.isEmpty || provider.selectedModel?.allowsTools == false
         if chatOnly && !current.isChannel,
            let i = data.chats.firstIndex(where: { $0.id == id }),
            let j = data.chats[i].turns.indices.last {
             data.chats[i].turns[j].recovery = RunRecovery(endpoint: provider.endpoint, chatOnly: true)
         }
         save()
+        let started = Date()
         task = Task {
             do {
                 if chatOnly {
-                    try await provider.stream(history, observe: retryObserver(for: id)) { text in
+                    let usage = try await provider.stream(history, images: images, observe: retryObserver(for: id)) { text in
                         await self.append(text, to: id)
                     }
+                    recordUsage(usage, in: id)
                 } else {
                     try await agentRun(provider: provider, history: history, agent: agent, conversation: id,
-                                       startingAt: recovery ?? RunRecovery(endpoint: provider.endpoint))
+                                       images: images, startingAt: recovery ?? RunRecovery(endpoint: provider.endpoint))
                 }
+                recordDuration(started, in: id)
                 finish(Task.isCancelled ? "Stopped" : "Completed")
+                if !Task.isCancelled { compactIfNeeded(id) }
             } catch {
                 let cancelled = Task.isCancelled || error is CancellationError
                 if !cancelled, let i = data.chats.firstIndex(where: { $0.id == id }),
@@ -61,6 +78,7 @@ extension Workspace {
                     data.chats[i].turns[j].failure = Self.failureMessage(error)
                     if !Self.canResume(error) { data.chats[i].turns[j].recovery = nil }
                 }
+                recordDuration(started, in: id)
                 finish(cancelled ? "Stopped" : "Failed")
             }
         }
@@ -81,6 +99,7 @@ extension Workspace {
 
     static func failureMessage(_ error: Error) -> String {
         if let provider = error as? Provider.Failure { return provider.localizedDescription }
+        if let failure = error as? MCPProtocol.Failure { return failure.localizedDescription }
         return RunError.message(error)
     }
 

@@ -28,7 +28,18 @@ struct WorkspaceView: View {
             switch presentation {
             case .providerSettings:
                 NavigationStack {
-                    ProviderSettings(provider: workspace.data.provider, showsCancel: true)
+                    ProviderSettings(showsCancel: true)
+                }
+            case .modelPicker(let id):
+                NavigationStack { ModelPicker(agentID: id) }
+            case .plugins(let id):
+                NavigationStack {
+                    PluginsView(id: id)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { workspace.presentation = nil }
+                            }
+                        }
                 }
             case .profileSettings:
                 NavigationStack {

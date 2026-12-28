@@ -5,21 +5,19 @@ struct AgentWorkspace: View {
     let agent: Agent
     var showsConnections = true
 
-    @State private var page: URL?
 
     var body: some View {
         List {
             if showsConnections {
                 NavigationLink {
-                    ConnectionsView(agent: agent)
+                    PluginsView(id: agent.id)
                 } label: {
-                    Label("Connections", systemImage: "link")
+                    Label("Plugins", systemImage: "puzzlepiece.extension")
                 }
             }
-            BrowserSection(destination: $page)
             WorkspaceFiles(directory: AgentTools(id: agent.id, base: workspace.root).root, isAgent: true)
         }
-        .browserDestination($page, storeID: agent.id)
+        .browserLauncher(storeID: agent.id)
         .navigationTitle(agent.name)
         .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
         .refreshable { workspace.filesRevision += 1 }

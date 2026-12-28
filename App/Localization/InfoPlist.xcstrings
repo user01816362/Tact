@@ -1,7 +1,74 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "NSLocalNetworkUsageDescription": {"extractionState":"manual","localizations":{"en":{"stringUnit":{"state":"translated","value":"Connect to the model endpoint you choose on your local network."}},"ar":{"stringUnit":{"state":"translated","value":"الاتصال بنقطة اتصال النموذج التي تختارها على شبكتك المحلية."}}}}
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect to the model endpoint you choose on your local network."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاتصال بنقطة اتصال النموذج التي تختارها على شبكتك المحلية."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a photo to attach to a message you choose to send."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التقط صورة لإرفاقها برسالة تختار إرسالها."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcribe your voice into an editable message on this device."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حوّل كلامك على هذا الجهاز إلى رسالة يمكنك تعديلها."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn speech into text for your message."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحويل الكلام إلى نص لرسالتك."
+          }
+        }
+      }
+    }
   },
   "version": "1.0"
 }

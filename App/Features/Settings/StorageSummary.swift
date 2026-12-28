@@ -7,11 +7,12 @@ struct StorageSummary: View {
     var body: some View {
         let history = workspace.root.appending(path: "Workspace.json")
         let folders = workspace.data.participants.map { AgentTools(id: $0.id, base: workspace.root).root }
-        let paths = [workspace.documents, history] + folders
+        let paths = [workspace.documents, history, workspace.attachments] + folders
         let usage = Usage(workspace.data)
 
         Section("On this device") {
             LabeledContent("Library", value: byteCount(workspace.documents))
+            LabeledContent("Chat photos", value: byteCount(workspace.attachments))
             LabeledContent("History and settings", value: byteCount(history))
         }
         .task(id: paths) {
@@ -64,5 +65,6 @@ private struct UsageRows: View {
         LabeledContent("Direct requests", value: counts.direct.formatted())
         LabeledContent("Bot requests", value: counts.bot.formatted())
         LabeledContent("Group replies", value: counts.group.formatted())
+        if counts.tokens != nil { TokenRows(usage: counts.tokens) }
     }
 }

@@ -62,9 +62,10 @@ struct BotChat: View {
                     .padding(.vertical, 8)
                 } else {
                     ChatComposer(text: draft, conversationID: current?.id,
-                                 agent: workspace.effectiveAgent(current?.agent ?? bot.identity)) {
+                                 agent: workspace.effectiveAgent(current?.agent ?? bot.identity), draftID: key) {
                         if let sent = workspace.sendToBot(id, session: current?.id) { session = sent }
                     }
+                    .id(key)
                 }
             }
             .navigationTitle(bot.identity.name)

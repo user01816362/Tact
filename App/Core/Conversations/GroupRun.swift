@@ -15,12 +15,12 @@ extension Workspace {
             issue = error.localizedDescription
             return
         }
-        guard let key = try? data.provider.key(), !key.isEmpty else {
+        let providers = speakers.map { data.provider(for: $0.id) }
+        guard providers.allSatisfy({ !$0.model.isEmpty && (try? $0.key().isEmpty) == false }) else {
             presentation = .providerSettings
             return
         }
         if let replyingTo, !room.messages.contains(where: { $0.id == replyingTo }) { return }
-        let providers = speakers.map { data.provider(for: $0.id) }
         let taskID = UUID()
         var parent = replyingTo ?? (retry == nil ? room.messages.last?.id : nil)
         if retry == nil {
@@ -60,10 +60,11 @@ extension Workspace {
                     let row = transcript.count
                     do {
                         guard save() else { throw Provider.Failure.storage }
-                        try await provider.stream(history, observe: retryObserver(for: roomID)) { fragment in
+                        let usage = try await provider.stream(history, observe: retryObserver(for: roomID)) { fragment in
                             await self.addFragment(fragment, room: index, row: row)
                         }
                         try Task.checkCancellation()
+                        data.rooms?[index].messages[row].usage = usage
                         data.rooms?[index].messages[row].state = "Completed"
                         previous = reply.id
                         guard save() else { finish("Failed"); return }

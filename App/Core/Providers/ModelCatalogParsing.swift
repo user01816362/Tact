@@ -1,0 +1,76 @@
+import Foundation
+
+extension ModelCatalog {
+    private typealias Fields = [String: Any]
+
+    func decode(_ data: Data) throws -> Page {
+        let isGemini = service == .gemini
+        guard let root = try JSONSerialization.jsonObject(with: data) as? Fields,
+              let rows = root[isGemini ? "models" : "data"] as? [Fields] else {
+            throw Provider.Failure.incomplete
+        }
+        let cursor = root[isGemini ? "nextPageToken" : "last_id"] as? String
+        let more = isGemini ? cursor?.isEmpty == false : root["has_more"] as? Bool == true
+        if more && cursor?.isEmpty != false { throw Provider.Failure.incomplete }
+        let models = rows.compactMap { row -> ModelInfo? in
+            if isGemini { return gemini(row) }
+            guard let id = clean(row["id"]), row["lifecycle"] as? String != "retired" else { return nil }
+            if service == .anthropic {
+                let capabilities = row["capabilities"] as? Fields
+                let image = capabilities?["image_input"] as? Fields
+                // The compatibility endpoint ignores reasoning_effort even for native effort models.
+                return ModelInfo(id: id, name: clean(row["display_name"]),
+                                 contextLimit: limit(row["max_input_tokens"]),
+                                 allowsImages: image?["supported"] as? Bool, allowsEffort: false)
+            }
+            return compatible(id: id, row: row)
+        }
+        return Page(models: models, next: more ? cursor : nil)
+    }
+
+    private func gemini(_ row: Fields) -> ModelInfo? {
+        guard let resource = clean(row["name"]), resource.hasPrefix("models/"),
+              let id = clean(String(resource.dropFirst("models/".count))),
+              let methods = row["supportedGenerationMethods"] as? [String],
+              methods.contains("generateContent") else { return nil }
+        let thinking = row["thinking"] as? Bool == true
+        return ModelInfo(id: id, name: clean(row["displayName"]), contextLimit: limit(row["inputTokenLimit"]),
+                         efforts: thinking ? Provider.standardEfforts : [], allowsEffort: thinking)
+    }
+
+    private func compatible(id: String, row: Fields) -> ModelInfo? {
+        let architecture = row["architecture"] as? Fields
+        if let outputs = architecture?["output_modalities"] as? [String], !outputs.contains("text") { return nil }
+        if service == .openRouter, let endpoints = row["endpoints"] as? [String],
+           !endpoints.contains("/api/v1/chat/completions") { return nil }
+        let inputs = architecture?["input_modalities"] as? [String] ?? row["input_modalities"] as? [String]
+        let parameters = row["supported_parameters"] as? [String]
+        let thinking = row["reasoning"] as? Fields
+        let advertised = thinking?["supported_efforts"] as? [String] ?? row["supported_reasoning_efforts"] as? [String]
+        let common = parameters?.contains("reasoning_effort") == true
+        let router = service == .openRouter && parameters?.contains("reasoning") == true
+        let supports: Bool? = parameters.map { _ in common || router }
+        let mandatory = thinking?["mandatory"] as? Bool == true
+        let choices = advertised ?? (common || router ? Provider.standardEfforts : [])
+        // A catalog can narrow the standardized choices independently for each model.
+        let efforts = ["none", "minimal", "low", "medium", "high", "xhigh", "max"].filter {
+            supports != false && choices.contains($0) && !(mandatory && $0 == "none")
+        }
+        let context = limit(row["context_length"]) ?? limit(row["context_window"]) ?? limit(row["max_input_tokens"])
+        return ModelInfo(id: id, name: clean(row["name"]) ?? clean(row["display_name"]),
+                         contextLimit: context, allowsImages: inputs?.contains("image"),
+                         allowsTools: parameters?.contains("tools"), efforts: efforts,
+                         allowsEffort: advertised == nil ? supports : !efforts.isEmpty)
+    }
+
+    private func clean(_ input: Any?) -> String? {
+        guard let value = (input as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !value.isEmpty, value.rangeOfCharacter(from: .controlCharacters) == nil else { return nil }
+        return value
+    }
+
+    private func limit(_ input: Any?) -> Int? {
+        guard let value = input as? Int, value > 0, value <= Int(Int32.max) else { return nil }
+        return value
+    }
+}

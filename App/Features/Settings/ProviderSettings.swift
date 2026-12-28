@@ -3,180 +3,109 @@ import SwiftUI
 struct ProviderSettings: View {
     @Environment(Workspace.self) private var workspace
     @Environment(\.dismiss) private var dismiss
-    @State var provider: Provider
     var showsCancel = false
-    @State private var models: [String] = []
-    @State private var loading = false
-    @State private var token = ""
-    @State private var errorText = ""
+    @State private var editor: ConnectionEditor?
+    @State private var removing: Provider?
+
+    private struct ConnectionEditor: Identifiable {
+        let id = UUID()
+        let value: Provider
+        let originalEndpoint: String?
+    }
 
     var body: some View {
-        Form {
-            ProviderFieldsSection(provider: $provider, token: $token)
-            ModelCatalogSection(
-                provider: $provider,
-                token: token,
-                models: models,
-                loading: loading,
-                errorText: errorText,
-                onFind: findModels
-            )
-            ProviderDataSection()
+        List {
+            if !workspace.data.connections.isEmpty {
+                Section {
+                    ForEach(workspace.data.connections, id: \.endpoint) { connection in
+                        HStack {
+                            Button {
+                                workspace.setDefault(connection)
+                            } label: {
+                                ProviderLabel(provider: connection, selected: connection.endpoint == workspace.data.provider.endpoint)
+                            }
+                            .buttonStyle(.plain)
+                            Button("Edit provider", systemImage: "info.circle") {
+                                editor = ConnectionEditor(value: connection, originalEndpoint: connection.endpoint)
+                            }
+                            .labelStyle(.iconOnly)
+                            .buttonStyle(.borderless)
+                            .frame(minWidth: 44, minHeight: 44)
+                        }
+                        .swipeActions(allowsFullSwipe: false) {
+                            Button("Delete", systemImage: "trash", role: .destructive) { removing = connection }
+                        }
+                    }
+                } header: {
+                    Text("Saved providers")
+                } footer: {
+                    Text("Tap a provider to make it the profile default. Agents and bots can choose their own models in chat.")
+                }
+            }
+            Section {
+                ForEach(Provider.presetEndpoints, id: \.endpoint) { preset in
+                    if !workspace.data.connections.contains(where: { $0.endpoint == preset.endpoint }) {
+                        Button {
+                            add(preset.endpoint)
+                        } label: {
+                            Label(preset.name, systemImage: "plus.circle")
+                        }
+                    }
+                }
+                Button("Custom provider", systemImage: "server.rack") { add("") }
+            } header: {
+                Text("Add provider")
+            } footer: {
+                Text("Use a compatible HTTPS chat endpoint. Credentials are kept in Keychain for this profile and endpoint.")
+            }
         }
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-        .onChange(of: provider.endpoint, initial: true) {
-            models = []
-            errorText = ""
-            token = (try? provider.key()) ?? ""
-        }
-        .onChange(of: token) {
-            models = []
-            errorText = ""
-        }
-        .navigationTitle("Provider and model")
+        .disabled(workspace.running != nil)
+        .navigationTitle("Providers")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if showsCancel {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
-                    do {
-                        try provider.save(token)
-                        workspace.data.provider = provider
-                        workspace.save()
-                        dismiss()
-                    } catch {
-                        errorText = error.localizedDescription
-                    }
-                }
-                .disabled(provider.url == nil || provider.model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+        .sheet(item: $editor) { item in
+            NavigationStack { ProviderEditor(provider: item.value, original: item.originalEndpoint) }
+        }
+        .confirmationDialog("Remove provider?", isPresented: Binding(
+            get: { removing != nil }, set: { if !$0 { removing = nil } }
+        ), presenting: removing) { connection in
+            Button("Remove", role: .destructive) {
+                do { try workspace.removeConnection(connection) }
+                catch { workspace.issue = error.localizedDescription }
             }
+        } message: { _ in
+            Text("This deletes its key and model choices. Affected chats will use the profile default.")
         }
     }
 
-    private func findModels() {
-        let account = provider
-        let key = token
-        loading = true
-        errorText = ""
-        Task {
-            defer { loading = false }
-            do {
-                let result = try await account.models(token: key)
-                if account.endpoint == provider.endpoint && key == token {
-                    models = result
-                    if result.isEmpty { errorText = "No models returned. Enter a model ID." }
-                }
-            } catch {
-                guard account.endpoint == provider.endpoint && key == token else { return }
-                errorText = "Couldn’t list models. Enter the model ID manually."
-            }
-        }
+    private func add(_ endpoint: String) {
+        let provider = Provider(namespace: workspace.data.provider.namespace, endpoint: endpoint)
+        editor = ConnectionEditor(value: provider, originalEndpoint: nil)
     }
 }
 
-private struct ProviderFieldsSection: View {
-    @Environment(Workspace.self) private var workspace
-    @Binding var provider: Provider
-    @Binding var token: String
+struct ProviderLabel: View {
+    let provider: Provider
+    let selected: Bool
 
     var body: some View {
-        Section {
-            Menu {
-                Button("OpenAI") {
-                    provider = Provider(namespace: workspace.data.provider.namespace)
+        HStack(spacing: 12) {
+            Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: provider.displayName).font(.headline)
+                Text(verbatim: provider.model).font(.subheadline).foregroundStyle(.secondary)
+                if let host = provider.url?.host {
+                    Text(verbatim: host).font(.caption).foregroundStyle(.secondary)
                 }
-                Button("Claude") {
-                    provider = Provider(
-                        namespace: workspace.data.provider.namespace,
-                        endpoint: "https://api.anthropic.com/v1/chat/completions",
-                        model: ""
-                    )
-                }
-                Button("Gemini") {
-                    provider = Provider(
-                        namespace: workspace.data.provider.namespace,
-                        endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-                        model: ""
-                    )
-                }
-            } label: {
-                Label("Choose provider preset", systemImage: "chevron.up.chevron.down")
             }
-            TextField("HTTPS endpoint", text: $provider.endpoint)
-                .keyboardType(.URL)
-            TextField("Model ID", text: $provider.model)
-            Toggle("Stream agent responses", isOn: Binding(
-                get: { provider.streamTools ?? true },
-                set: { provider.streamTools = $0 }
-            ))
-            SecureField("API key", text: $token)
-                .textContentType(.password)
-        } header: {
-            Text("Provider")
-        } footer: {
-            Text("Use an HTTPS endpoint and the model ID supported by your provider.")
+            Spacer()
         }
-    }
-}
-
-private struct ModelCatalogSection: View {
-    @Binding var provider: Provider
-    let token: String
-    let models: [String]
-    let loading: Bool
-    let errorText: String
-    let onFind: () -> Void
-
-    var body: some View {
-        Section {
-            Button(action: onFind) {
-                if loading {
-                    HStack(spacing: 10) {
-                        ProgressView()
-                        Text("Finding models…")
-                    }
-                } else {
-                    Label("Find models", systemImage: "magnifyingglass")
-                }
-            }
-            .disabled(token.isEmpty || loading || provider.url == nil)
-
-            if !models.isEmpty {
-                Picker("Available model", selection: $provider.model) {
-                    if !models.contains(provider.model) {
-                        Text(provider.model.isEmpty ? String(localized: "Choose a model") : provider.model).tag(provider.model)
-                    }
-                    ForEach(models, id: \.self) { model in
-                        Text(model).tag(model)
-                    }
-                }
-                .pickerStyle(.navigationLink)
-            }
-
-            if !errorText.isEmpty {
-                Label(DisplayText.label(errorText), systemImage: "exclamationmark.circle")
-                    .font(.footnote)
-                    .foregroundStyle(.red)
-            }
-        } header: {
-            Text("Model catalog")
-        } footer: {
-            Text("If the provider doesn’t expose a model list, enter its model ID above.")
-        }
-    }
-}
-
-private struct ProviderDataSection: View {
-    var body: some View {
-        Section("Data and credentials") {
-            Text("Tact sends the agent instructions and completed messages to this endpoint. The API key stays in Keychain. Clear the key and save to remove it.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-        }
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .contentShape(Rectangle())
     }
 }

@@ -22,7 +22,7 @@ struct ProfileSettings: View {
             }
             Section {
                 NavigationLink {
-                    ProviderSettings(provider: workspace.data.provider)
+                    ProviderSettings()
                 } label: {
                     Label("Provider and model", systemImage: "cpu")
                 }

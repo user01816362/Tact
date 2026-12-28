@@ -12,13 +12,13 @@ extension Provider {
         return request
     }
 
-    func stream(_ messages: [[String: String]], observe: RetryObserver? = nil,
-                receive: @Sendable (String) async -> Void) async throws {
-        let body = try JSONSerialization.data(withJSONObject: [
-            "model": model, "stream": true, "messages": messages
-        ])
+    @discardableResult
+    func stream(_ messages: [[String: String]], images: [ImageAttachment] = [], observe: RetryObserver? = nil,
+                receive: @Sendable (String) async -> Void) async throws -> TokenUsage? {
+        let body = try payload(history: messages, images: images)
         let result = try await completion(body, observe: observe, receive: receive)
         guard result.calls.isEmpty else { throw Failure.incomplete }
+        return result.usage
     }
 
     func completion(_ body: Data, observe: RetryObserver?,

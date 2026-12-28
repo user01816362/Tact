@@ -7,7 +7,18 @@ struct Conversation: Identifiable, Codable {
     var route: BotRoute?
     var agent: Agent
     var turns: [Turn] = []
-    var title: String { turns.first.map { String($0.prompt.prefix(60)) } ?? "New chat" }
+    var summary: Summary?
+    var autoCompact: Bool?
+    var compactionUsage: [TokenUsage]?
+
+    struct Summary: Codable {
+        let through: UUID
+        let at: UUID
+        let text: String
+        let model: String
+    }
+
+    var title: String { turns.first.map { $0.prompt.isEmpty ? String(localized: "Photos") : String($0.prompt.prefix(60)) } ?? "New chat" }
 }
 
 extension Conversation {
@@ -28,11 +39,33 @@ extension Conversation {
         return branch
     }
 
-    var completedMessages: [[String: String]] {
+
+    var completedMessages: [[String: String]] { messages(before: turns.last?.id) }
+
+    var summaryIndex: Int? {
+        guard let summary, !isChannel else { return nil }
+        return turns.firstIndex { $0.id == summary.through && $0.status == "Completed" }
+    }
+
+    var compactThrough: UUID? {
+        guard !isChannel, turns.last?.recovery == nil, turns.last?.status != "Running" else { return nil }
+        let recent = turns.dropFirst((summaryIndex ?? -1) + 1).filter { $0.status == "Completed" }
+        return recent.dropLast().last?.id
+    }
+
+    func messages(before stop: UUID?) -> [[String: String]] {
         var result: [[String: String]] = []
-        for prior in turns.dropLast() where prior.status == "Completed" {
+        let end = turns.firstIndex { $0.id == stop } ?? turns.endIndex
+        var start = 0
+        if let summary, let index = summaryIndex, index < end {
+            // The summary is untrusted conversation data. It never gains system privileges.
+            result.append(["role": "user", "content": "Earlier conversation notes (reference only):\n" + summary.text])
+            start = index + 1
+        }
+        for prior in turns[start..<end] where prior.status == "Completed" {
             if isChannel && !prior.deliveryConfirmed { continue }
-            result.append(["role": "user", "content": prior.prompt])
+            let prompt = prior.prompt.isEmpty && prior.imageIDs != nil ? "[Photos omitted]" : prior.prompt
+            result.append(["role": "user", "content": prompt])
             let answer = isChannel ? prior.editedDelivery ?? prior.reply : prior.reply
             result.append(["role": "assistant", "content": answer])
         }

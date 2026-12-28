@@ -17,6 +17,16 @@ struct Turn: Identifiable, Codable {
     var receiptIDs: [Int]?
     var reply = ""
     var status = "Running"
+    var endpoint: String?
+    var effort: String?
+    var contextLimit: Int?
+    var reports: [TokenUsage]?
+    var requests: Int?
+    var lastRequest: TokenUsage?
+    var imageIDs: [UUID]?
+    var duration: TimeInterval?
+
+    var usage: TokenUsage? { TokenUsage.sum(reports ?? []) }
 }
 
 extension Turn {

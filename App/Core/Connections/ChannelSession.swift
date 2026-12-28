@@ -24,7 +24,7 @@ import Observation
         let service = TelegramAPI(token: token)
         status = "Checking account"
         let start = Int(Date.now.timeIntervalSince1970)
-        let endpoint = workspace.data.provider.endpoint
+        let endpoint = workspace.data.provider(for: agent.id).endpoint
         // The bound listener owns this session until cancellation or failure clears the task.
         listener = Task { [self] in
             defer { clear() }

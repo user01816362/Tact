@@ -6,12 +6,16 @@ enum WorkspaceTab: Hashable {
 
 enum WorkspacePresentation: Identifiable {
     case providerSettings
+    case modelPicker(UUID)
+    case plugins(UUID)
     case profileSettings
     case toolReview(ToolReview)
 
     var id: String {
         switch self {
         case .providerSettings: return "provider-settings"
+        case .modelPicker(let id): return "model-\(id)"
+        case .plugins(let id): return "plugins-\(id)"
         case .profileSettings: return "profile-settings"
         case .toolReview(let review): return "tool-review-\(review.id.uuidString)"
         }
@@ -26,6 +30,8 @@ enum WorkspacePresentation: Identifiable {
     var botPath: [BotDestination] = []
     var drafts: [UUID: String] = [:]
     var groupDrafts: [UUID: GroupDraft] = [:]
+    var images: [UUID: [ImageAttachment]] = [:]
+    var compacting: UUID?
     var filesRevision = 0
     var issue: String?
     var activeSpeakers: Set<UUID> = []
@@ -58,6 +64,9 @@ enum WorkspacePresentation: Identifiable {
         do {
             data = try JSONDecoder().decode(Archive.self, from: Data(contentsOf: file))
             data.provider.namespace = legacy ? nil : profile
+            for i in (data.savedProviders ?? []).indices {
+                data.savedProviders?[i].namespace = legacy ? nil : profile
+            }
             if data.agents.isEmpty { data.agents = [Agent()] }
             data.chats.removeAll { $0.turns.isEmpty }
             selected = data.chats.first { !$0.isBot }?.id

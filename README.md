@@ -25,7 +25,7 @@ audience: [users]
 
 ## Start a conversation
 
-Tap the title in Chat and choose **Provider and model**. Select a preset or enter a compatible HTTPS endpoint, API key and model ID, then tap **Save**. Send a short message. Open a prompt’s menu to edit or regenerate it in a separate conversation.
+Tap **Choose model** above the message field in Chat. Select a preset or enter a compatible HTTPS endpoint, API key and model ID, then tap **Save**. Send a short message. Open a prompt’s menu to edit or regenerate it in a separate conversation.
 
 Tact sends the current agent instructions and completed conversation turns to the selected endpoint. Review the destination before sending an existing conversation to another provider.
 

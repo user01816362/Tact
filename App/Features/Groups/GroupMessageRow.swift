@@ -107,6 +107,7 @@ struct GroupMessageDetailsView: View {
                 LabeledContent("Date", value: message.date.formatted(date: .abbreviated, time: .shortened))
                 LabeledContent("State", value: DisplayText.label(message.state))
                 if let model = message.model { LabeledContent("Model", value: model) }
+                if message.author != nil { TokenRows(usage: message.usage) }
                 if let endpoint = message.endpoint { LabeledContent("Endpoint", value: endpoint) }
             }
             .listStyle(.insetGrouped)

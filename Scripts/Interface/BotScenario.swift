@@ -36,6 +36,7 @@ enum BotScenario {
         precondition(FixtureTransport.calls.withLock { $0 } == 3)
         try await checkGroup(in: reopened, bot: bot)
         try await checkChannel()
+        try await checkCustomProvider()
     }
 
     private static func checkGroup(in workspace: Workspace, bot: ChatBot) async throws {
@@ -80,6 +81,43 @@ enum BotScenario {
         let context = RoomMessage.branch(endingAt: last.id, in: restored.messages)
         precondition(context.map(\.id) == [last.id, restored.messages[5].id, first.id, room.messages[0].id])
         precondition(saved.data.sessions(for: editor.id).isEmpty)
+    }
+
+    private static func checkCustomProvider() async throws {
+        let workspace = Workspace(profile: UUID())
+        let owner = workspace.chatAgent.id
+        var provider = Provider(namespace: workspace.profile, endpoint: "https://fixture.invalid/custom/v1/chat/completions")
+        let options = try await provider.models(token: "test")
+        precondition(options.map(\.id) == ["custom"])
+        provider.select(options[0])
+        provider.name = "Example"
+        try workspace.saveConnection(provider, token: "test", replacing: nil)
+        defer { try? provider.save("") }
+        var choice = provider
+        choice.manualContextLimit = 100
+        precondition(workspace.selectModel(choice, for: owner))
+        let photo = ImageAttachment(jpeg: Data([1, 2, 3]))
+        workspace.images[owner] = [photo]
+        workspace.send()
+        await workspace.task?.value
+        guard let chat = workspace.chat, let first = chat.turns.first else { fatalError("Lost photo") }
+        precondition(first.imageIDs == [photo.id] && first.usage?.total == 85)
+        workspace.setCompaction(chat.id, automatic: true)
+        workspace.draft = "Follow up"
+        workspace.send()
+        await workspace.task?.value
+        await workspace.task?.value
+        let restored = Workspace(profile: workspace.profile)
+        guard let saved = restored.chat else { fatalError("Lost archive") }
+        precondition(saved.turns.count == 2 && saved.summary?.through == first.id && saved.reportedUsage?.total == 255)
+        precondition(saved.messages(before: nil).count == 3 && restored.data.provider(for: owner).contextLimit == 100)
+        restored.branch(first, retry: false)
+        guard let branch = restored.selected else { fatalError("Missing branch") }
+        precondition(restored.images[branch]?.first?.jpeg == photo.jpeg)
+        restored.clearHistory()
+        precondition(!FileManager.default.fileExists(atPath: restored.attachments.appending(path: photo.id.uuidString + ".jpg").path))
+        try restored.removeConnection(provider)
+        precondition(restored.data.connections.isEmpty && restored.data.provider(for: owner).model.isEmpty)
     }
 
     private static func checkChannel() async throws {

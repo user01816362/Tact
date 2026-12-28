@@ -1,22 +1,21 @@
 import Foundation
 
 extension Provider {
-    private func child(_ assignment: String) async throws -> String {
-        let body = try JSONSerialization.data(withJSONObject: [
-            "model": model, "stream": false,
-            "messages": [
-                ["role": "system", "content": "Complete the assigned part of a larger task. You have no tools or access to the parent chat. Return a concise answer and identify any missing evidence."],
-                ["role": "user", "content": assignment]
-            ]
-        ])
+    private func child(_ assignment: String, usage: @Sendable (TokenUsage?) async -> Void) async throws -> String {
+        let body = try payload(history: [
+            ["role": "system", "content": "Complete the assigned part of a larger task. You have no tools or access to the parent chat. Return a concise answer and identify any missing evidence."],
+            ["role": "user", "content": assignment]
+        ], stream: false)
         let reply = try await completion(body, observe: nil) { _ in }
+        await usage(reply.usage)
         guard reply.calls.isEmpty else { throw Failure.incomplete }
         return String(reply.content.prefix(12000))
     }
 
     @MainActor
-    func delegate(_ assignments: [String], progress: (Int, ToolStep.State, String?) -> Void) async throws -> ToolOutput {
-        try await Delegation.collect(assignments, execute: { try await child($0) }, progress: progress)
+    func delegate(_ assignments: [String], usage: @escaping @Sendable (TokenUsage?) async -> Void,
+                  progress: (Int, ToolStep.State, String?) -> Void) async throws -> ToolOutput {
+        try await Delegation.collect(assignments, execute: { try await child($0, usage: usage) }, progress: progress)
     }
 }
 

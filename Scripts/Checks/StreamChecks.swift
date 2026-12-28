@@ -25,11 +25,12 @@ enum StreamChecks {
         let complete = AsyncStream<String> { stream in
             stream.yield(#"data: {"choices":[{"delta":{"content":"One"}}]}"#)
             stream.yield(#"data: {"choices":[{"delta":{"content":" two"},"finish_reason":"stop"}]}"#)
-            stream.yield(#"data: {"choices":[],"usage":{}}"#)
+            stream.yield(#"data: {"choices":[],"usage":{"prompt_tokens":37,"completion_tokens":5,"total_tokens":42,"completion_tokens_details":{"reasoning_tokens":2}}}"#)
             stream.yield("data: [DONE]")
             stream.finish()
         }
         let reply = try await Provider.readReply(complete, mimeType: "text/event-stream") { _ in }
+        precondition(reply.usage?.total == 42 && reply.usage?.reasoning == 2)
         precondition(reply.content == "One two" && reply.calls.isEmpty)
 
         let json = AsyncStream<String> { stream in

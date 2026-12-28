@@ -44,11 +44,11 @@ There is no static operating-system distribution list. Source names, description
 
 | Area | Available in the client | Remaining work for 1.0 |
 | --- | --- | --- |
-| Conversations | Streaming, [request recovery](Recovery.md), attachments, branches, Markdown, charts and per-thread drafts in memory | Live speech and editable smart send |
+| Conversations | Streaming, [request recovery](Recovery.md), photos, files, live dictation, summary controls, token reports, branches, Markdown, charts and drafts | Device validation and optional automatic sending |
 | Agents | Instructions, symbols, colors, scoped files, memory, per-tool controls, per-call approval, saved progress and bounded text delegation | Independent child lifecycles and enforced resource policies |
 | Bots | Private chats, independent memory, model overrides, optional channels, delivery status, group mentions, replies and retries | Persistent deployments with triggers |
 | Activity | Local run details, task IDs, filters, local notifications and widget snapshots | Verified host identity, reconnect and durable events |
-| Accounts | Local profiles, HTTPS endpoints, key storage and model discovery | Supported provider sign-in flows |
+| Accounts | Local profiles, named HTTPS providers, Keychain, live discovery and per-identity choices | Supported provider sign-in flows |
 | Storage | Per-agent usage, preview, export, cache cleanup and history deletion | External folders, quotas and recovery |
 | Systems | Live repository search, tags, file URLs, catalogs and OCI archive export | Compatible execution runtime |
 | Developer tools | Swift file editor and Studio syntax checks | Device validation, source diagnostics, project build and export |

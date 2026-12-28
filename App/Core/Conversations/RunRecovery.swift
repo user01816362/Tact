@@ -49,6 +49,12 @@ struct RunRecovery: Codable, Sendable {
         let text: String
 
         init?(_ operation: String, _ arguments: [String: String]) {
+            if operation.hasPrefix("mcp_"), let payload = arguments["arguments"],
+               let normalized = PluginServer.canonicalArguments(payload) {
+                name = operation
+                text = normalized.base64EncodedString()
+                return
+            }
             guard let text = arguments["text"] else { return nil }
             switch operation {
             case "remember": name = "memory.md"
@@ -63,7 +69,7 @@ struct RunRecovery: Codable, Sendable {
         let previous = exchanges.flatMap(\.actions)
         var ids = Set(previous.map(\.id))
         var writes = Set<Write>()
-        for entry in previous where entry.operation == "write_file" || entry.operation == "remember" {
+        for entry in previous where entry.operation == "write_file" || entry.operation == "remember" || entry.operation.hasPrefix("mcp_") {
             let args = try JSONDecoder().decode([String: String].self, from: Data(entry.input.utf8))
             if let write = Write(entry.operation, args) { writes.insert(write) }
         }

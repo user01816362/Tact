@@ -24,6 +24,7 @@ struct RoomMessage: Identifiable, Codable {
     var recipients: [UUID]?
     var recipientNames: [String]?
     var quoted: Bool?
+    var usage: TokenUsage?
 }
 
 extension RoomMessage {

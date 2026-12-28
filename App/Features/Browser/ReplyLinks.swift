@@ -17,15 +17,10 @@ struct ReplyLinks: ViewModifier {
             })
             .sheet(item: $page) { selected in
                 NavigationStack {
-                    ProfileBrowser(id: workspace.profile, url: selected.id)
-                        .navigationTitle(selected.id.host ?? String(localized: "Browser"))
-                        .navigationBarTitleDisplayMode(.inline)
+                    ProfileBrowser(id: workspace.profile, initialURL: selected.id)
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
                                 Button("Close") { page = nil }
-                            }
-                            ToolbarItem(placement: .primaryAction) {
-                                ShareLink(item: selected.id)
                             }
                         }
                 }

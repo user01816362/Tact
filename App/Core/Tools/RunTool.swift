@@ -36,12 +36,16 @@ extension Workspace {
             step.state = .running
             record(step, conversation: conversation)
             let output: ToolOutput
-            if step.operation == "delegate" {
+            if step.operation.hasPrefix("mcp_") {
+                output = try await runPlugin(call: call, agent: agent)
+            } else if step.operation == "delegate" {
                 let tasks = (arguments["tasks"] ?? "").components(separatedBy: "\n---\n").filter { !$0.isEmpty }
                 if permitDelegation, (1...3).contains(tasks.count) {
                     step.children = tasks.map { .init(title: String($0.prefix(100))) }
                     record(step, conversation: conversation)
-                    output = try await provider.delegate(tasks) { index, state, failure in
+                    output = try await provider.delegate(tasks, usage: { [weak self] usage in
+                        await self?.recordUsage(usage, in: conversation, delegated: true)
+                    }) { index, state, failure in
                         step.children?[index].state = state
                         step.children?[index].failure = failure
                         self.record(step, conversation: conversation)

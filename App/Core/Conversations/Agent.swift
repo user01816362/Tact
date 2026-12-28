@@ -9,6 +9,7 @@ enum Access: String, Codable, CaseIterable {
 struct Agent: Identifiable, Codable, Hashable {
     var id = UUID()
     var access: Access?
+    var pluginServers: [PluginServer]?
     var disabledTools: Set<String>?
     var symbol: String?
     var accent: String?

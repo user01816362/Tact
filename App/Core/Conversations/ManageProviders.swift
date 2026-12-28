@@ -1,0 +1,75 @@
+import Foundation
+
+extension Workspace {
+    func saveConnection(_ value: Provider, token: String, replacing oldEndpoint: String?) throws {
+        guard running == nil, value.url != nil, !value.model.isEmpty,
+              !token.isEmpty, value.namespace == data.provider.namespace else { throw Provider.Failure.configuration }
+        var connections = data.connections
+        guard !connections.contains(where: { $0.endpoint == value.endpoint && $0.endpoint != oldEndpoint }) else {
+            throw ConnectionError.duplicate
+        }
+        if let oldEndpoint {
+            guard let index = connections.firstIndex(where: { $0.endpoint == oldEndpoint }) else { throw Provider.Failure.changed }
+            connections[index] = value
+        } else {
+            connections.append(value)
+        }
+        let previous = data
+        let previousKey = try value.key()
+        try value.save(token)
+        data.replaceProviders(connections)
+        guard save() else {
+            data = previous
+            try value.save(previousKey)
+            throw Provider.Failure.storage
+        }
+        if let oldEndpoint, oldEndpoint != value.endpoint,
+           let old = previous.connections.first(where: { $0.endpoint == oldEndpoint }) {
+            try old.save("")
+        }
+    }
+
+    func setDefault(_ provider: Provider) {
+        guard running == nil, data.connections.contains(provider) else { return }
+        let previous = data
+        data.replaceProviders([provider] + data.connections.filter { $0.endpoint != provider.endpoint })
+        if !save() { data = previous }
+    }
+
+    func removeConnection(_ provider: Provider) throws {
+        guard running == nil, data.connections.contains(provider) else { throw Provider.Failure.changed }
+        let previous = data
+        let key = try provider.key()
+        try provider.save("")
+        data.replaceProviders(data.connections.filter { $0.endpoint != provider.endpoint })
+        if !save() {
+            data = previous
+            try provider.save(key)
+            throw Provider.Failure.storage
+        }
+    }
+
+    @discardableResult
+    func selectModel(_ selection: Provider?, for id: UUID) -> Bool {
+        guard running == nil, data.participants.contains(where: { $0.id == id }) else { return false }
+        if let selection, !data.connections.contains(where: { $0.endpoint == selection.endpoint }) { return false }
+        let previous = data
+        var choices = data.modelChoices ?? [:]
+        choices[id] = selection.map(ModelChoice.init)
+        data.modelChoices = choices
+        if let index = data.bots?.firstIndex(where: { $0.id == id }) {
+            data.bots?[index].model = nil
+            data.bots?[index].modelEndpoint = nil
+        }
+        guard save() else { data = previous; return false }
+        return true
+    }
+}
+
+enum ConnectionError: LocalizedError {
+    case duplicate
+
+    var errorDescription: String? {
+        String(localized: "This endpoint is already saved. Edit its existing connection.")
+    }
+}

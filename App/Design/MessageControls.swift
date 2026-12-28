@@ -5,6 +5,8 @@ struct MessageBar<Leading: View>: View {
     @Binding var text: String
     let conversationID: UUID?
     var valid = true
+    var hasAttachments = false
+    var dictate: (() -> Void)? = nil
     let send: () -> Void
     @ViewBuilder let leading: () -> Leading
 
@@ -24,8 +26,9 @@ struct MessageBar<Leading: View>: View {
                     .padding(.vertical, 11)
                     .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                     .glassEffect(.regular, in: .rect(cornerRadius: 24))
-                RunAction(conversationID: conversationID,
-                          canSend: valid && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, send: send)
+                RunAction(conversationID: conversationID, valid: valid,
+                          hasContent: hasAttachments || !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                          dictate: dictate, send: send)
                     .labelStyle(.iconOnly)
                     .buttonBorderShape(.circle)
                     .controlSize(.large)
@@ -42,7 +45,9 @@ struct MessageBar<Leading: View>: View {
 private struct RunAction: View {
     @Environment(Workspace.self) private var workspace
     let conversationID: UUID?
-    let canSend: Bool
+    let valid: Bool
+    let hasContent: Bool
+    let dictate: (() -> Void)?
     let send: () -> Void
 
     var body: some View {
@@ -59,7 +64,11 @@ private struct RunAction: View {
                     .buttonStyle(.glass)
                     .accessibilityHint("Another conversation is running")
             }
-        } else if canSend {
+        } else if !hasContent, let dictate {
+            Button("Dictate", systemImage: "mic", action: dictate)
+                .buttonStyle(.glass)
+                .disabled(!valid)
+        } else if hasContent && valid {
             Button("Send", systemImage: "arrow.up", action: send)
                 .buttonStyle(.glassProminent)
         } else {

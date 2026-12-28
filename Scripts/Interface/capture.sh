@@ -68,7 +68,7 @@ display=""
 mkdir -p screenshots
 for appearance in light dark; do
   xcrun simctl ui "$device_id" appearance "$appearance"
-  for screen in new chat backoff recovery agents bots botchat match group members recipients activity library editor settings arabicbots arabicgroup arabicsettings large; do
+  for screen in new chat backoff recovery agents bots botchat match group members recipients activity library editor settings providers model plugins arabicbots arabicgroup arabicsettings large; do
     rm -f "$ready"
     language=en
     locale=en_US

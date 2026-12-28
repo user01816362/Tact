@@ -6,15 +6,13 @@ struct LibraryView: View {
     @State private var importing = false
 
     @State private var creating = false
-    @State private var page: URL?
 
     var body: some View {
         NavigationStack {
             List {
-                BrowserSection(destination: $page)
                 WorkspaceFiles(directory: workspace.documents, isAgent: false)
             }
-            .browserDestination($page, storeID: workspace.profile)
+            .browserLauncher(storeID: workspace.profile)
             .navigationTitle("Library")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

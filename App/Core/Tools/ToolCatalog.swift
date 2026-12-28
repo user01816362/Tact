@@ -48,17 +48,44 @@ extension Agent {
         result.access = original == .off || live == .off ? .off :
             (original == .automatic && live == .automatic ? .automatic : .ask)
         result.disabledTools = (disabledTools ?? []).union(current?.disabledTools ?? [])
+        result.pluginServers = pluginServers?.compactMap { $0.restricted(by: current?.pluginServers ?? []) }
         return result
+    }
+
+    func pluginBinding(for operation: String) -> (server: PluginServer, tool: PluginServer.Tool)? {
+        guard access != nil, access != .off, operation.hasPrefix("mcp_") else { return nil }
+        for server in pluginServers ?? [] where server.enabled && server.url != nil {
+            if let tool = server.tools.first(where: { $0.operation == operation }) {
+                return (server, tool)
+            }
+        }
+        return nil
+    }
+
+    func pluginTitle(for operation: String) -> String? {
+        guard let (server, tool) = pluginBinding(for: operation) else { return nil }
+        return server.endpoint + " · " + tool.name
     }
 
     var permittedTools: [ToolSpec] {
         guard (access ?? .off) != .off else { return [] }
-        return ToolSpec.available.filter { disabledTools?.contains($0.id) != true }
+        let remote = (pluginServers ?? []).filter { $0.enabled && $0.url != nil }.flatMap { server in
+            server.tools.map { tool in
+                ToolSpec(tool.operation, tool.name,
+                         "External tool \(tool.name) on \(server.name). Pass arguments as a JSON object encoded in one string. "
+                            + "Schema: \(tool.schema). Server description: \(tool.summary)", ["arguments"])
+            }
+        }
+        return (ToolSpec.available + remote).filter { disabledTools?.contains($0.id) != true }
     }
 
     func permits(_ call: ModelReply.Call) -> Bool {
         guard let spec = permittedTools.first(where: { $0.id == call.operation }),
               Set(spec.fields) == Set(call.arguments.keys) else { return false }
+        if call.operation.hasPrefix("mcp_") {
+            guard let arguments = call.arguments["arguments"] else { return false }
+            return pluginBinding(for: call.operation) != nil && PluginServer.canonicalArguments(arguments) != nil
+        }
         if call.arguments["name"]?.lowercased() == "memory.md" {
             let required = call.operation == "write_file" ? "remember" : "recall"
             return disabledTools?.contains(required) != true

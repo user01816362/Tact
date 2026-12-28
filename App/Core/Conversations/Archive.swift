@@ -5,6 +5,8 @@ struct Archive: Codable {
     var bots: [ChatBot]?
     var chats: [Conversation] = []
     var provider = Provider()
+    var savedProviders: [Provider]?
+    var modelChoices: [UUID: ModelChoice]?
     var notifications: Bool?
     var clearCache: Bool?
     var rooms: [BotRoom]?
@@ -29,13 +31,5 @@ extension Archive {
     func groupSpeakers(_ room: BotRoom, text: String, targets: [UUID]) throws -> [Agent] {
         let paused = Set((bots ?? []).filter(\.paused).map(\.id))
         return try GroupRecipients.resolve(text, selected: targets, members: members(of: room), paused: paused)
-    }
-
-    func provider(for id: UUID) -> Provider {
-        var selected = provider
-        if let bot = bot(id), let model = bot.model, bot.modelEndpoint == provider.endpoint {
-            selected.model = model
-        }
-        return selected
     }
 }

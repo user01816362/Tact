@@ -4,14 +4,30 @@ import Security
 struct Provider: Codable, Equatable {
     var namespace: UUID?
     var streamTools: Bool?
-    var endpoint = "https://api.openai.com/v1/chat/completions"
-    var model = "gpt-4.1-mini"
+    var endpoint = "https://api.openai.com/v1/chat/completions" {
+        didSet {
+            guard endpoint != oldValue else { return }
+            resetSelection()
+            streamUsage = nil
+        }
+    }
+    var model = "" {
+        didSet { if model != oldValue { resetSelection() } }
+    }
+    var name: String?
+    var selection: ModelInfo?
+    var effort: String?
+    var manualContextLimit: Int?
+    var manualEffort: Bool?
+    var streamUsage: Bool?
 
-    var url: URL? {
-        guard let url = URL(string: endpoint), url.scheme == "https",
-              url.host != nil, url.user == nil, url.password == nil,
-              url.query == nil, url.fragment == nil else { return nil }
-        return url
+    var url: URL? { Self.secureURL(endpoint) }
+
+    private mutating func resetSelection() {
+        selection = nil
+        effort = nil
+        manualContextLimit = nil
+        manualEffort = nil
     }
 
     private var query: [String: Any] {
