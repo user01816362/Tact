@@ -34,7 +34,7 @@ audience: [engineering, design]
 3. Open **Chats and usage** on each profile. Check that direct history and channel history are distinct. Group invitations must resolve only to bot IDs.
 4. Reopen an earlier archive. Verify that the bot’s original files are readable, the source agent’s folder is unchanged and overlapping IDs are rejected.
 
-The [simulator scenario](../Scripts/Interface/IdentityScenario.swift) checks migration, ownership, group routing and profile edits. Manual browser checks require signed-in test accounts.
+The [simulator scenario](../Scripts/Checks/Simulator/IdentityScenario.swift) checks migration, ownership, group routing and profile edits. Manual browser checks require signed-in test accounts.
 
 ## Track remaining work
 
