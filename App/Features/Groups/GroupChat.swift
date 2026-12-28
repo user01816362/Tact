@@ -57,13 +57,13 @@ struct GroupChat: View {
                             .id(message.id)
                         }
                     }
-                    .scrollTargetLayout()
                     .padding(.horizontal, 18)
                     .padding(.vertical, 18)
                     .tactContentWidth(880)
                 }
                 .swipeActionsContainer()
-                .transcriptScroll(focus: focus)
+                .transcriptScroll()
+                .openMessage(focus, using: reader)
                 .scrollDismissesKeyboard(.interactively)
                 .safeAreaBar(edge: .bottom, spacing: 0) {
                     GroupComposer(room: room, draft: Binding(

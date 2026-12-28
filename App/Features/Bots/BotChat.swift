@@ -17,36 +17,38 @@ struct BotChat: View {
                 get: { workspace.drafts[key] ?? "" },
                 set: { workspace.drafts[key] = $0.isEmpty ? nil : $0 }
             )
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 28) {
-                    if current?.turns.isEmpty != false {
-                        VStack(spacing: 12) {
-                            AgentMark(agent: bot.identity, size: 56)
-                            Text(bot.identity.name).font(.title2.weight(.semibold))
-                            Text(verbatim: bot.identity.instructions)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(4)
-                                .multilineTextAlignment(.center)
+            ScrollViewReader { reader in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 28) {
+                        if current?.turns.isEmpty != false {
+                            VStack(spacing: 12) {
+                                AgentMark(agent: bot.identity, size: 56)
+                                Text(bot.identity.name).font(.title2.weight(.semibold))
+                                Text(verbatim: bot.identity.instructions)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(4)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 24)
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 24)
+                        ForEach(current?.turns ?? []) { turn in
+                            ConversationTurnView(
+                                agent: bot.identity, turn: turn,
+                                onEdit: { branch(turn, retry: false) },
+                                onRetry: { branch(turn, retry: true) },
+                                canRetry: workspace.running == nil && !bot.paused
+                            )
+                            .id(turn.id)
+                        }
                     }
-                    ForEach(current?.turns ?? []) { turn in
-                        ConversationTurnView(
-                            agent: bot.identity, turn: turn,
-                            onEdit: { branch(turn, retry: false) },
-                            onRetry: { branch(turn, retry: true) },
-                            canRetry: workspace.running == nil && !bot.paused
-                        )
-                        .id(turn.id)
-                    }
+                    .padding(20)
+                    .tactContentWidth(880)
                 }
-                .scrollTargetLayout()
-                .padding(20)
-                .tactContentWidth(880)
+                .transcriptScroll()
+                .openMessage(current?.turns.contains(where: { $0.id == focus }) == true ? focus : nil, using: reader)
             }
-            .transcriptScroll(focus: current?.turns.contains(where: { $0.id == focus }) == true ? focus : nil)
             .id(key)
             .scrollDismissesKeyboard(.interactively)
             .safeAreaBar(edge: .bottom, spacing: 0) {

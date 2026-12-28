@@ -59,7 +59,8 @@ struct BotsView: View {
                     }
                 }
             }
-            .searchable(text: $query, prompt: "Bots, groups and messages")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "Bots, groups and messages")
             .navigationTitle("Bots")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

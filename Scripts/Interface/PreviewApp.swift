@@ -92,6 +92,18 @@ struct PreviewApp: App {
             workspace.data.chats[0].turns = [interruptedTurn(planner: planner, plan: plan)]
         case "agents": workspace.tab = .agents
         case "bots": workspace.tab = .bots
+        case "match":
+            var earlier = Conversation(bot: true, botID: writer.id, agent: writer.identity)
+            earlier.turns = (1...19).map { number in
+                Turn(prompt: "Revision \(number)", model: "Sample model",
+                     reply: "The library opens on Saturday at 10 a.m.", status: "Completed")
+            }
+            earlier.turns[6].reply = "The children’s room opens at noon."
+            workspace.data.chats.append(earlier)
+            let inbox = BotInbox(bots: [writer], rooms: [], chats: workspace.data.chats, query: "noon")
+            guard let hit = inbox.hits.first, hit.id == earlier.turns[6].id else { fatalError("Wrong result") }
+            workspace.tab = .bots
+            workspace.botPath = [hit.destination]
         case "botchat":
             workspace.tab = .bots
             workspace.botPath = [.chat(writer.id, session: bot.id)]

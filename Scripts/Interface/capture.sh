@@ -68,7 +68,7 @@ display=""
 mkdir -p screenshots
 for appearance in light dark; do
   xcrun simctl ui "$device_id" appearance "$appearance"
-  for screen in new chat backoff recovery agents bots botchat group members recipients activity library editor settings; do
+  for screen in new chat backoff recovery agents bots botchat match group members recipients activity library editor settings; do
     rm -f "$ready"
     SIMCTL_CHILD_TACT_SCREEN="$screen" xcrun simctl launch --terminate-running-process \
       "$device_id" com.user01816362.Tact

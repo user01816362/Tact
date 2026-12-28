@@ -1,12 +1,21 @@
 import SwiftUI
 
 extension View {
-    func transcriptScroll(focus: UUID? = nil) -> some View { modifier(TranscriptScroll(focus: focus)) }
+    func transcriptScroll() -> some View { modifier(TranscriptScroll()) }
+
+    // A scroll target layout also shifts the leading inset on short transcripts.
+    // Address only the requested message, leaving the shared reader layout intact.
+    func openMessage(_ id: UUID?, using reader: ScrollViewProxy) -> some View {
+        task(id: id) {
+            guard let id else { return }
+            await Task.yield()
+            if !Task.isCancelled { reader.scrollTo(id, anchor: .center) }
+        }
+    }
 }
 
 private struct TranscriptScroll: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let focus: UUID?
     @State private var position = ScrollPosition(edge: .bottom)
     @State private var awayFromEnd = false
 
@@ -15,12 +24,6 @@ private struct TranscriptScroll: ViewModifier {
             .defaultScrollAnchor(.bottom, for: .initialOffset)
             .defaultScrollAnchor(awayFromEnd ? nil : .bottom, for: .sizeChanges)
             .scrollPosition($position)
-            .task(id: focus) {
-                guard let focus else { return }
-                // Wait until the lazy stack has registered its message IDs.
-                await Task.yield()
-                if !Task.isCancelled { position.scrollTo(id: focus, anchor: .center) }
-            }
             .onScrollGeometryChange(for: Bool.self) { geometry in
                 geometry.contentSize.height - geometry.visibleRect.maxY > 72
             } action: { _, away in
