@@ -5,28 +5,28 @@ extension Workspace {
                  tools: AgentTools, provider: Provider, agent: Agent,
                  permitDelegation: Bool) async throws -> ToolOutput {
         var step = request.step
-        let allowed: Bool
+        let answer: ToolDecision
         let arguments = call.arguments
         if agent.access == .automatic {
-            allowed = true
+            answer = .allowOnce
             step.permission = .automatic
         } else {
             record(step, conversation: conversation)
-            allowed = await withCheckedContinuation { continuation in
+            answer = await withCheckedContinuation { continuation in
                 notify("Approval needed")
                 decision = continuation
                 review = request
                 presentation = .toolReview(request)
             }
-            step.permission = allowed ? .allowed : .denied
+            step.permission = answer.approved ? .allowed : .denied
         }
 
         do {
             try Task.checkCancellation()
-            guard allowed else {
+            guard answer.approved else {
                 step.finish(.declined)
                 record(step, conversation: conversation)
-                return .failure("Denied by user.")
+                return .failure(answer.refusal)
             }
             // The review may have been open while the user edited the profile.
             guard running == conversation, data.provider(for: agent.id) == provider,

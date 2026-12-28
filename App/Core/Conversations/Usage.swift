@@ -5,6 +5,7 @@ struct Usage {
         var direct = 0
         var bot = 0
         var group = 0
+        var channel = 0
         var tokens: TokenUsage?
 
         mutating func add(_ value: TokenUsage?) {
@@ -22,7 +23,10 @@ struct Usage {
             let usage = chat.reportedUsage
             totals.add(usage)
             agents[chat.agent.id, default: Counts()].add(usage)
-            if chat.isBot {
+            if chat.isChannel {
+                totals.channel += requests
+                agents[chat.agent.id, default: Counts()].channel += requests
+            } else if chat.isBot {
                 totals.bot += requests
                 agents[chat.agent.id, default: Counts()].bot += requests
             } else {

@@ -20,12 +20,7 @@ struct AgentEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         agent.name = agent.name.trimmingCharacters(in: .whitespacesAndNewlines)
-                        if let index = workspace.data.agents.firstIndex(where: { $0.id == agent.id }) {
-                            workspace.data.agents[index] = agent
-                        } else {
-                            workspace.data.agents.append(agent)
-                        }
-                        workspace.save()
+                        guard workspace.saveAgent(agent) else { return }
                         dismiss()
                     }
                     .disabled(agent.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

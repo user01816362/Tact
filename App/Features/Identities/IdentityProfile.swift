@@ -1,0 +1,83 @@
+import SwiftUI
+
+struct IdentityProfile: View {
+    @Environment(Workspace.self) private var workspace
+    let owner: Identity
+
+    var body: some View {
+        if let agent = owner.resolve(in: workspace.data) {
+            let model = workspace.data.provider(for: owner.id)
+            List {
+                Section {
+                    NavigationLink {
+                        ProfileFieldEditor(owner: owner, item: agent, instructions: false)
+                    } label: {
+                        HStack(spacing: 14) {
+                            AgentMark(agent: agent, size: 52)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(verbatim: agent.name).font(.headline)
+                                if let role = agent.role, !role.isEmpty {
+                                    Text(verbatim: role).font(.subheadline).foregroundStyle(.secondary)
+                                } else {
+                                    Text("Name and appearance").font(.subheadline).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 6)
+                    }
+                    NavigationLink {
+                        ProfileFieldEditor(owner: owner, item: agent, instructions: true)
+                    } label: {
+                        Label("Instructions", systemImage: "text.alignleft")
+                    }
+                    NavigationLink {
+                        ModelPicker(agentID: owner.id)
+                    } label: {
+                        LabeledContent("Model", value: model.model.isEmpty ? String(localized: "Choose model") : model.model)
+                    }
+                    NavigationLink {
+                        ToolAccessView(owner: owner)
+                    } label: {
+                        LabeledContent("Tool access", value: DisplayText.label((agent.access ?? .off).rawValue))
+                    }
+                }
+                Section {
+                    NavigationLink {
+                        IdentitySessions(owner: owner)
+                    } label: {
+                        Label("Chats and usage", systemImage: "clock.arrow.circlepath")
+                    }
+                    NavigationLink {
+                        IdentityWorkspace(owner: owner)
+                    } label: {
+                        Label("Files, memory and browser", systemImage: "folder")
+                    }
+                    NavigationLink {
+                        PluginsView(id: owner.id)
+                    } label: {
+                        Label("Plugins", systemImage: "puzzlepiece.extension")
+                    }
+                }
+                if owner.isBot, let bot = workspace.data.bot(owner.id) {
+                    Section {
+                        Button(bot.paused ? String(localized: "Resume bot") : String(localized: "Pause bot"),
+                               systemImage: bot.paused ? "play" : "pause") {
+                            var next = bot
+                            next.paused.toggle()
+                            workspace.saveBot(next)
+                        }
+                    } footer: {
+                        Text("Pausing stops current work involving this bot. Its chats, memory and files stay on this device.")
+                    }
+                }
+                Section {
+                    Text(verbatim: owner.id.uuidString).font(.footnote.monospaced()).textSelection(.enabled)
+                } header: {
+                    Text(owner.isBot ? String(localized: "Bot ID") : String(localized: "Agent ID"))
+                }
+            }
+            .navigationTitle(owner.isBot ? String(localized: "Bot settings") : String(localized: "Agent profile"))
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}

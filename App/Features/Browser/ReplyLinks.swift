@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ReplyLinks: ViewModifier {
-    @Environment(Workspace.self) private var workspace
+    let storeID: UUID
     @State private var page: Page?
 
     private struct Page: Identifiable {
@@ -17,7 +17,7 @@ struct ReplyLinks: ViewModifier {
             })
             .sheet(item: $page) { selected in
                 NavigationStack {
-                    ProfileBrowser(id: workspace.profile, initialURL: selected.id)
+                    ProfileBrowser(id: storeID, initialURL: selected.id)
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
                                 Button("Close") { page = nil }

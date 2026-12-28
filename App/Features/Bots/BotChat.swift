@@ -6,7 +6,6 @@ struct BotChat: View {
     @State var session: UUID?
     var focus: UUID? = nil
     @State private var history = false
-    @State private var settings = false
     @State private var creatingGroup = false
 
     var body: some View {
@@ -71,6 +70,19 @@ struct BotChat: View {
             .navigationTitle(bot.identity.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Button {
+                        workspace.presentation = .identity(.bot(id))
+                    } label: {
+                        HStack(spacing: 6) {
+                            AgentMark(agent: bot.identity, size: 26)
+                            Text(bot.identity.name).font(.headline).lineLimit(1)
+                            Image(systemName: "chevron.down").font(.caption2)
+                        }
+                        .foregroundStyle(.primary)
+                    }
+                    .accessibilityHint("Bot settings")
+                }
                 ToolbarItem(placement: .topBarPinnedTrailing) {
                     Button("New chat", systemImage: "square.and.pencil") { session = nil }
                         .disabled(current == nil)
@@ -79,14 +91,13 @@ struct BotChat: View {
                     Button("Chat history", systemImage: "clock.arrow.circlepath") { history = true }
                     Button("New group with this bot", systemImage: "person.2.badge.plus") { creatingGroup = true }
                         .disabled(bot.paused)
-                    Button("Bot settings", systemImage: "slider.horizontal.3") { settings = true }
+                    Button("Bot settings", systemImage: "slider.horizontal.3") { workspace.presentation = .identity(.bot(id)) }
                 }
             }
             .sheet(isPresented: $history) { BotSessions(id: id, selection: $session) }
             .sheet(isPresented: $creatingGroup) {
                 GroupPicker(setup: GroupSetup(including: id)) { workspace.botPath.append(.group($0)) }
             }
-            .navigationDestination(isPresented: $settings) { BotSettings(id: id) }
         } else {
             ContentUnavailableView("Bot unavailable", systemImage: "text.bubble")
         }

@@ -2,13 +2,20 @@ import SwiftUI
 
 struct ToolApprovalView: View {
     let review: ToolReview
-    let onDecision: (Bool) -> Void
+    let onDecision: (ToolDecision) -> Void
+    @State private var feedback = ""
+
+    private var hasFeedback: Bool {
+        !feedback.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    LabeledContent("Agent", value: review.agentName)
+                    LabeledContent(review.owner.isBot ? String(localized: "Bot") : String(localized: "Agent"), value: review.agentName)
+                    LabeledContent("ID", value: review.owner.id.uuidString)
+                        .font(.caption.monospaced()).textSelection(.enabled)
 
                     LabeledContent("Action", value: DisplayText.label(review.step.title))
                         .font(.body.weight(.medium))
@@ -29,6 +36,12 @@ struct ToolApprovalView: View {
                             }
                         }
                     }
+                    TextField("Reason for denying (optional)", text: $feedback, axis: .vertical)
+                        .lineLimit(1...4)
+                        .textFieldStyle(.roundedBorder)
+                    if hasFeedback {
+                        Text("Your reason goes to the model with the denial.").font(.footnote).foregroundStyle(.secondary)
+                    }
                     DisclosureGroup("Request details") {
                         Text(verbatim: review.arguments).font(.footnote.monospaced()).textSelection(.enabled)
                     }
@@ -38,24 +51,23 @@ struct ToolApprovalView: View {
             }
             .navigationTitle("Review action")
             .navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                HStack(spacing: 12) {
-                    Button("Deny", role: .destructive) {
-                        onDecision(false)
+            .safeAreaBar(edge: .bottom) {
+                HStack(spacing: 16) {
+                    Button(hasFeedback ? String(localized: "Deny with feedback") : String(localized: "Deny"), role: .destructive) {
+                        onDecision(.deny(feedback))
                     }
-                    .buttonStyle(.bordered)
-                    .frame(maxWidth: .infinity)
-
-                    Button("Allow once") {
-                        onDecision(true)
+                    .buttonStyle(.glass)
+                    .disabled(feedback.count > 500)
+                    if !hasFeedback {
+                        Button("Allow once") { onDecision(.allowOnce) }
+                            .buttonStyle(.glassProminent)
+                    } else {
+                        Text("\(feedback.count)/500").font(.caption.monospacedDigit())
                     }
-                    .buttonStyle(.borderedProminent)
-                    .frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
-                .background(.background)
+                .controlSize(.large)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
             }
         }
         .presentationDetents([.medium, .large])

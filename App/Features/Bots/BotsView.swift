@@ -12,7 +12,7 @@ struct BotsView: View {
             let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
             let inbox = BotInbox(bots: workspace.data.bots ?? [], rooms: workspace.data.rooms ?? [],
                                  chats: workspace.data.chats, query: search)
-            let channels = workspace.data.chats.filter { $0.isChannel }
+            let channels = workspace.data.chats.filter { $0.isChannel && workspace.data.bot($0.agent.id) != nil }
             List {
                 ForEach(inbox.entries) { item in BotInboxRow(item: item) }
                 if !inbox.hits.isEmpty {

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ReplyView: View {
     let text: String
+    let storeID: UUID
 
     var body: some View {
         let blocks = ReplyBlock.parse(text)
@@ -40,7 +41,7 @@ struct ReplyView: View {
                 }
             }
         }
-        .modifier(ReplyLinks())
+        .modifier(ReplyLinks(storeID: storeID))
     }
 }
 

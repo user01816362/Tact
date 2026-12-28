@@ -2,89 +2,91 @@ import SwiftUI
 
 struct AgentsView: View {
     @Environment(Workspace.self) private var workspace
-    @State private var editor: Agent?
-    @State private var workspaceAgent: Agent?
+    @State private var creating = false
+    @State private var query = ""
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    ForEach(workspace.data.agents) { agent in
-                        AgentRow(
-                            agent: agent,
-                            onStart: { workspace.start(agent) },
-                            onEdit: { editor = agent },
-                            onWorkspace: { workspaceAgent = agent }
-                        )
+            AgentList(query: query, choosing: false)
+                .searchable(text: $query, prompt: "Search agents")
+                .navigationTitle("Agents")
+                .toolbar {
+                    ToolbarItem(placement: .topBarPinnedTrailing) {
+                        Button("Add agent", systemImage: "plus") { creating = true }
                     }
                 }
-            }
-            .listStyle(.insetGrouped)
-            .navigationDestination(item: $workspaceAgent) { agent in
-                AgentWorkspace(agent: agent)
-            }
-            .navigationTitle("Agents")
-            .toolbar {
-                ToolbarItem(placement: .topBarPinnedTrailing) {
-                    Button("Add agent", systemImage: "plus") {
-                        editor = Agent(name: "", instructions: "")
-                    }
+                .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
+                .sheet(isPresented: $creating) {
+                    AgentEditor(agent: Agent(name: "", instructions: ""))
                 }
-            }
-            .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
-            .sheet(item: $editor) { agent in
-                AgentEditor(agent: agent)
-            }
         }
     }
 }
 
-private struct AgentRow: View {
-    let agent: Agent
-    let onStart: () -> Void
-    let onEdit: () -> Void
-    let onWorkspace: () -> Void
+struct AgentChooser: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
 
     var body: some View {
-        HStack(spacing: 13) {
-            Button(action: onStart) {
-                HStack(alignment: .top, spacing: 13) {
-                    AgentMark(agent: agent)
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(agent.name)
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                        Text(agent.instructions)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
-                        Text(DisplayText.label(agent.access?.rawValue ?? Access.off.rawValue))
-                            .font(.caption)
-                            .foregroundStyle(agent.access == .automatic ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
-                            .padding(.top, 2)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .contentShape(Rectangle())
+        AgentList(query: query, choosing: true)
+            .searchable(text: $query, prompt: "Search agents")
+            .navigationTitle("Choose an agent")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
-            .buttonStyle(.plain)
-            .accessibilityHint("Start a conversation with this agent")
+    }
+}
 
-            Menu {
-                Button("Files, memory, and connections", systemImage: "folder") {
-                    onWorkspace()
-                }
-                Button("Edit agent", systemImage: "pencil") {
-                    onEdit()
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.body.weight(.semibold))
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel("Options for \(agent.name)")
+private struct AgentList: View {
+    @Environment(Workspace.self) private var workspace
+    @State private var profile: Identity?
+    let query: String
+    let choosing: Bool
+
+    var body: some View {
+        let matches = workspace.data.agents.filter {
+            query.isEmpty || $0.name.localizedStandardContains(query) || $0.role?.localizedStandardContains(query) == true
         }
-        .padding(.vertical, 8)
+        List(matches) { agent in
+            HStack(spacing: 12) {
+                Button {
+                    workspace.start(agent)
+                    if choosing { workspace.presentation = nil }
+                } label: {
+                    HStack(spacing: 12) {
+                        AgentMark(agent: agent)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(verbatim: agent.name).font(.headline)
+                            if let role = agent.role, !role.isEmpty {
+                                Text(verbatim: role).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                            }
+                            Text(DisplayText.label((agent.access ?? .off).rawValue))
+                                .font(.caption)
+                                .foregroundStyle(agent.access == .automatic ? Color.orange : .secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        if choosing && workspace.chatAgent.id == agent.id {
+                            Image(systemName: "checkmark").foregroundStyle(.tint)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Start a conversation with this agent")
+                Button("Agent profile", systemImage: "info.circle") {
+                    if choosing { profile = .agent(agent.id) }
+                    else { workspace.presentation = .identity(.agent(agent.id)) }
+                }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .frame(minWidth: 44, minHeight: 44)
+            }
+            .padding(.vertical, 4)
+        }
+        .navigationDestination(item: $profile) { IdentityProfile(owner: $0) }
+        .overlay {
+            if matches.isEmpty { ContentUnavailableView.search(text: query) }
+        }
     }
 }

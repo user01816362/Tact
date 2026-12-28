@@ -1,44 +1,19 @@
 import SwiftUI
 
-struct AgentIdentitySection: View {
-    @Binding var agent: Agent
-    var title: LocalizedStringKey = "Agent"
-
-    private let symbols: [(name: LocalizedStringKey, image: String)] = [
-        ("Writing", "pencil"), ("Code", "chevron.left.forwardslash.chevron.right"),
-        ("Research", "magnifyingglass"), ("Files", "folder"), ("Web", "globe"),
-        ("Calendar", "calendar"), ("Tasks", "checklist"), ("Data", "chart.bar"),
-        ("Automation", "gearshape.2"), ("Messages", "bubble.left.and.bubble.right"), ("Chat", "text.bubble.fill")
-    ]
+struct ToolAccessView: View {
+    @Environment(Workspace.self) private var workspace
+    let owner: Identity
 
     var body: some View {
-        Section(title) {
-            HStack(spacing: 12) {
-                AgentMark(agent: agent)
-                TextField("Name", text: $agent.name)
-                    .textContentType(.nickname)
+        if let agent = owner.resolve(in: workspace.data) {
+            Form {
+                AgentPermissionSection(agent: Binding(
+                    get: { owner.resolve(in: workspace.data) ?? agent },
+                    set: { workspace.saveToolAccess($0) }
+                ))
             }
-            Picker("Icon", selection: $agent.symbol) {
-                Text("Initials").tag(nil as String?)
-                ForEach(symbols, id: \.image) { symbol in
-                    Label(symbol.name, systemImage: symbol.image).tag(Optional(symbol.image))
-                }
-            }
-            Picker("Color", selection: $agent.accent) {
-                ForEach(AgentAccent.allCases, id: \.self) { accent in
-                    Label {
-                        Text(DisplayText.label(accent.rawValue.capitalized))
-                    } icon: {
-                        Image(systemName: "circle.fill")
-                            .foregroundStyle(AgentAccent.color(for: accent.rawValue))
-                    }
-                    .tag(accent == .blue ? nil : Optional(accent.rawValue))
-                }
-            }
-        }
-        Section("Instructions") {
-            TextField("Instructions", text: $agent.instructions, axis: .vertical)
-                .lineLimit(5...12)
+            .navigationTitle("Tool access")
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }

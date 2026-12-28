@@ -34,12 +34,14 @@ Switching profiles keeps existing chat tasks in memory while the app can run. Re
 | Clear browser cache on launch | Same cache when Tact starts | Other profiles’ preferences |
 | Clear conversation history | Direct and bot chats, group messages and all drafts in this profile | Groups, agent files, memory, keys and library |
 | Delete an agent file | The selected file, including memory if chosen | Other files and chat copies |
-| Clear the API key and save | The selected endpoint’s credential in this profile | Other endpoints and profiles |
+| Remove a provider | The selected endpoint’s credential and saved model choices for that endpoint | Other endpoints and profiles |
 | Delete a Library item | The imported copy or downloaded archive | Original external document and text already sent |
 
 Open **Settings → Storage and usage** to see file sizes and counts for direct requests, bot requests and group replies. Expand an agent to see its counts and open its files. [Usage](../App/Core/Conversations/Usage.swift) counts saved attempts, including failed and stopped ones. Newly copied branch context is excluded. Older archives lack copy markers and can include duplicates.
 
-File sizes cover the history archive, Library and agent folders. Browser data and Keychain overhead are excluded. Provider tokens and charges are unavailable.
+The **Agents** and **Bots** sections list files, memory and usage separately. The storage totals cover the history archive, chat photos, Library and workspace folders. Browser data and Keychain overhead are excluded. Token counts include reported requests. Tact does not estimate charges.
+
+When this version first opens a profile, it moves existing bot folders to a dedicated Bots directory. It keeps each bot’s original ID and preserves file contents. If conflicting directories exist, Tact leaves them separate and disables changes to protect the archive.
 
 ## Notifications and widget
 

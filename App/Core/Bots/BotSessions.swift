@@ -3,6 +3,7 @@ import Foundation
 extension Workspace {
     @discardableResult
     func saveBot(_ bot: ChatBot) -> Bool {
+        guard !data.agents.contains(where: { $0.id == bot.id }) else { return false }
         let old = data.bots
         var updated = old ?? []
         if let index = updated.firstIndex(where: { $0.id == bot.id }) {

@@ -12,7 +12,7 @@ struct GroupPicker: View {
 
     private var roster: [Agent] {
         let existing = workspace.data.rooms?.first { $0.id == setup.id }?.members ?? []
-        return workspace.data.participants.filter { member in
+        return workspace.data.botIdentities.filter { member in
             existing.contains(member.id) || workspace.data.bot(member.id)?.paused == false
         }
     }
@@ -44,6 +44,9 @@ struct GroupPicker: View {
                     Text("Select 2 to 6 bots in reply order. Leave the name blank to use their names.")
                 }
                 if let error { Text(DisplayText.label(error)).foregroundStyle(.red) }
+            }
+            .onAppear {
+                setup.members.removeAll { workspace.data.bot($0) == nil }
             }
             .searchable(text: $query, prompt: "Find a bot")
             .navigationTitle(setup.id == nil ? String(localized: "New group") : String(localized: "Edit group"))

@@ -50,7 +50,7 @@ struct ConversationTurnView: View {
                             .labelStyle(.iconOnly).foregroundStyle(.secondary)
                     }
                 }
-                TurnResponse(turn: turn)
+                TurnResponse(turn: turn, storeID: agent.id)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -60,6 +60,7 @@ struct ConversationTurnView: View {
 
 struct TurnResponse: View {
     let turn: Turn
+    let storeID: UUID
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -72,7 +73,7 @@ struct TurnResponse: View {
             }
 
             if !turn.reply.isEmpty {
-                ReplyView(text: turn.reply)
+                ReplyView(text: turn.reply, storeID: storeID)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 

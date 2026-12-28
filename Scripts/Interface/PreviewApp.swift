@@ -98,6 +98,15 @@ struct PreviewApp: App {
         case "recovery":
             workspace.data.chats[0].turns = [interruptedTurn(planner: planner, plan: plan)]
         case "agents": workspace.tab = .agents
+        case "chooser": workspace.presentation = .chooseAgent
+        case "agentprofile": workspace.presentation = .identity(.agent(planner.id))
+        case "botprofile": workspace.presentation = .identity(.bot(writer.id))
+        case "approval":
+            let step = ToolStep(operation: "write_file", filename: "Note.txt")
+            let review = ToolReview(owner: .bot(writer.id), step: step, agentName: writer.identity.name,
+                                    arguments: #"{"name":"Note.txt","text":"Opening hours confirmed."}"#)
+            workspace.review = review
+            workspace.presentation = .toolReview(review)
         case "bots", "arabicbots", "large": workspace.tab = .bots
         case "match":
             var earlier = Conversation(bot: true, botID: writer.id, agent: writer.identity)

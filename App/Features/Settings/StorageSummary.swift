@@ -6,7 +6,9 @@ struct StorageSummary: View {
 
     var body: some View {
         let history = workspace.root.appending(path: "Workspace.json")
-        let folders = workspace.data.participants.map { AgentTools(id: $0.id, base: workspace.root).root }
+        let agents = workspace.data.agents.map { Identity.agent($0.id) }
+        let bots = workspace.data.botIdentities.map { Identity.bot($0.id) }
+        let folders = (agents + bots).map { workspace.folder(for: $0) }
         let paths = [workspace.documents, history, workspace.attachments] + folders
         let usage = Usage(workspace.data)
 
@@ -36,17 +38,26 @@ struct StorageSummary: View {
         } footer: {
             Text("Counts include stopped and failed runs. They exclude copied context and don’t measure token costs.")
         }
-        Section("Agents and bots") {
-            ForEach(workspace.data.participants) { agent in
-                DisclosureGroup {
-                    let folder = AgentTools(id: agent.id, base: workspace.root).root
-                    LabeledContent("Files and memory", value: byteCount(folder))
-                    UsageRows(counts: usage.agents[agent.id] ?? Usage.Counts())
-                    NavigationLink("Manage files and memory") { AgentWorkspace(agent: agent) }
-                } label: {
-                    HStack {
-                        AgentMark(agent: agent, size: 30)
-                        Text(agent.name)
+        identities(agents, title: "Agents", usage: usage)
+        identities(bots, title: "Bots", usage: usage)
+    }
+
+    @ViewBuilder
+    private func identities(_ owners: [Identity], title: LocalizedStringKey, usage: Usage) -> some View {
+        if !owners.isEmpty {
+            Section(title) {
+                ForEach(owners) { owner in
+                    if let agent = owner.resolve(in: workspace.data) {
+                        DisclosureGroup {
+                            LabeledContent("Files and memory", value: byteCount(workspace.folder(for: owner)))
+                            UsageRows(counts: usage.agents[owner.id] ?? Usage.Counts())
+                            NavigationLink("Manage files and memory") { IdentityWorkspace(owner: owner) }
+                        } label: {
+                            HStack {
+                                AgentMark(agent: agent, size: 30)
+                                Text(agent.name)
+                            }
+                        }
                     }
                 }
             }
@@ -55,16 +66,5 @@ struct StorageSummary: View {
 
     private func byteCount(_ url: URL) -> String {
         sizes[url]?.formatted(.byteCount(style: .file)) ?? String(localized: "Calculating…")
-    }
-}
-
-private struct UsageRows: View {
-    let counts: Usage.Counts
-
-    var body: some View {
-        LabeledContent("Direct requests", value: counts.direct.formatted())
-        LabeledContent("Bot requests", value: counts.bot.formatted())
-        LabeledContent("Group replies", value: counts.group.formatted())
-        if counts.tokens != nil { TokenRows(usage: counts.tokens) }
     }
 }

@@ -50,14 +50,16 @@ The presets use Chat Completions compatibility endpoints. Model availability and
 
 ## Set tool access
 
-Create or edit an agent under **Agents**. Choose an icon and color, or keep the name’s initials. The same mark identifies the agent in group discussions and bot connections. You can turn individual tools off. A conversation keeps the original instructions. Tightening access also restricts existing chats. Open a new chat for newly granted tools.
+Create an agent under **Agents**. Tap its name to start a conversation. Tap the info button to open its profile. You can also tap the title in Chat to search agents by name or role and open a profile from the results. The role is a short label. Put behavior and constraints in **Instructions**.
+
+Tap the profile header to edit its name, role, icon and color. Choose **Model**, **Tool access** or **Plugins** for the corresponding settings. **Chats and usage** limits history and reported counts to this identity. Channels have a separate history. The compass in **Files, memory and browser** opens that identity’s browser. The same mark identifies the agent in group discussions and bot connections. You can turn individual tools off. A conversation keeps the original instructions. Tightening access also restricts existing chats. Open a new chat for newly granted tools.
 
 **Table 1. Choose the authority for a direct conversation.**
 
 | Setting | Effect |
 | --- | --- |
 | Chat only | Streams text without tools. |
-| Ask each time | Displays each operation and its arguments. Denial returns a refusal to the model. |
+| Ask each time | Displays each operation and its arguments. Denial returns a refusal to the model. Enter a reason to include feedback and hide the approval button. |
 | YOLO | Allows the registered tools automatically, including file replacement, memory updates and additional model calls. |
 
 Agents can list, read and replace text files in their own folder. Each write accepts up to 64 KiB. Memory occupies `memory.md`. Tool results go to the selected provider. Delegation permits one batch of up to three independent requests per turn. Each child receives its assignment and has no tools.
@@ -68,12 +70,12 @@ Open **Plugins** above the message field. Use **Tool access** to change permissi
 
 ## Chat with a bot
 
-In **Bots**, tap **+**. Choose a name and instructions or start from an existing agent. The copy has its own ID, tool controls, browser data, memory and files. It does not inherit the original agent’s access. A model ID override applies only to the current provider endpoint. Select **Create** to open the first chat. Tact runs the conversation loop on iOS and sends requests to the selected provider. A messaging account and desktop are unnecessary.
+In **Bots**, tap **+**. Choose a name and instructions or start from an existing agent. The copy has its own ID, tool controls, browser data, memory and files. It does not inherit the original agent’s access. A bot can select a saved provider and model independently of its source agent. Select **Create** to open the first chat. Tact runs the conversation loop on iOS and sends requests to the selected provider. A messaging account and desktop are unnecessary.
 
 - Search the inbox by bot name, group name or message. Under **Messages**, choose a result to open the matching private chat or group at that message.
 - Tap a bot to return to its most recent chat or an unsent new draft. Tap **New chat** for a separate thread with the same bot. Tools can access the bot’s memory across threads when permitted.
 - Select **Chat history** to find, open or delete a thread. Edit or retry a prompt from its menu to create a branch. Private messages stay out of channel delivery.
-- Open **Bot settings** to edit instructions and permissions, manage files and memory or add an optional channel. Start a new chat to apply changed instructions.
+- Tap the bot name above its private chat to open **Bot settings**. Edit instructions and permissions, manage files and memory or add an optional channel. Start a new chat to apply changed instructions.
 - Swipe toward the trailing edge to pin a bot or the leading edge to pause it. Pausing stops a discussion if this bot is one of its selected speakers. Resume from its chat or settings.
 
 ## Run a discussion
@@ -92,4 +94,4 @@ Tap the group title to rename it or change membership. Adding a member to an exi
 
 Open a bot and choose **Bot settings → Plugins → Channels**. Channel transcripts are separate from private chats and appear in **Channel history**. A channel shares its owner’s files, memory and tool permissions. Review them before connecting. Use a dedicated account for a foreground listener. Configure the allowed sender and optional group. In a group use a leading mention of an active account name, a reply to the connected account, or the command shown in settings. Replies can be visible to the whole group. The listener reuses a thread for the same identity, account, sender, chat, topic and provider endpoint within a profile. A busy profile queues the current message in memory. Listening continues across tabs and profile switches while Tact is active. Disconnect in Channels or pause the bot to stop it. iOS can suspend the listener in the background. Tokens stay in memory only. The listener sends long replies in up to eight parts. A longer reply stays in the transcript for manual copying. If delivery is unconfirmed, check the recipient’s chat before resending. Only fully sent replies return to the model as conversation history. An active connection can edit or remove a single-part reply, react to the source message or send a reply as a text file. Confirm the destination first. The original local transcript remains. Opt-in document reading accepts captioned UTF-8 text up to 64 KB. The listener skips an unsupported document and its caption together. Activity shows delivery status separately from generation. A connection may consume updates intended for other clients.
 
-See [group routing](../App/Core/Conversations/GroupRun.swift) and [tool execution](../App/Core/Tools/AgentRun.swift) for the implementation.
+See [group routing](../App/Core/Groups/GroupRun.swift) and [tool execution](../App/Core/Tools/AgentRun.swift) for the implementation.

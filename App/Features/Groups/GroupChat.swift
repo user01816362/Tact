@@ -29,7 +29,7 @@ struct GroupChat: View {
                         }
                         ForEach(room.messages) { message in
                             GroupMessageRow(
-                                agent: message.author.flatMap { author in workspace.data.participants.first { $0.id == author } },
+                                agent: message.author.flatMap { author in workspace.data.bot(author)?.identity },
                                 message: message,
                                 parent: message.quoted == true || message.retryOf != nil
                                     ? message.parent.flatMap { lookup[$0] } : nil,

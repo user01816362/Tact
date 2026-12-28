@@ -77,7 +77,7 @@ struct GroupMessageRow: View {
                     .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
                     .frame(maxWidth: .infinity, alignment: .trailing)
             } else if !message.body.isEmpty {
-                ReplyView(text: message.body)
+                ReplyView(text: message.body, storeID: message.author ?? message.id)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -33,7 +33,7 @@ struct TurnDetailView: View {
                     if !turn.prompt.isEmpty { Text(verbatim: turn.prompt).textSelection(.enabled) }
                 }
                 Section("Response") {
-                    TurnResponse(turn: turn)
+                    TurnResponse(turn: turn, storeID: chat.agent.id)
                     if !turn.reply.isEmpty {
                         CopyTextButton(value: turn.reply, title: "Copy response")
                     }
@@ -101,7 +101,7 @@ struct GroupTaskView: View {
                         if message.author == nil {
                             Text(verbatim: message.body).textSelection(.enabled)
                         } else {
-                            ReplyView(text: message.body)
+                            ReplyView(text: message.body, storeID: message.author ?? message.id)
                         }
                     }
                     .padding(.vertical, 4)

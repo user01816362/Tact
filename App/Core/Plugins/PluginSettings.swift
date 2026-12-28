@@ -2,7 +2,7 @@ import Foundation
 
 extension Workspace {
     func pluginOwner(_ id: UUID) -> Agent? {
-        data.participants.first { $0.id == id }
+        data.identity(for: id)?.resolve(in: data)
     }
 
     func saveToolAccess(_ agent: Agent) {
@@ -71,16 +71,7 @@ extension Workspace {
     }
 
     private func savePluginOwner(_ owner: Agent) throws {
-        if var bot = data.bot(owner.id) {
-            bot.identity = owner
-            guard saveBot(bot) else { throw Provider.Failure.storage }
-        } else if let index = data.agents.firstIndex(where: { $0.id == owner.id }) {
-            let saved = data.agents[index]
-            data.agents[index] = owner
-            guard save() else {
-                data.agents[index] = saved
-                throw Provider.Failure.storage
-            }
-        } else { throw Provider.Failure.changed }
+        guard let identity = data.identity(for: owner.id) else { throw Provider.Failure.changed }
+        guard updateIdentity(identity, change: { $0 = owner }) else { throw Provider.Failure.storage }
     }
 }

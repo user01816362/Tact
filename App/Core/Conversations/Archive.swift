@@ -15,7 +15,7 @@ struct Archive: Codable {
 }
 
 extension Archive {
-    var participants: [Agent] { agents + (bots ?? []).map(\.identity) }
+    var participants: [Agent] { agents + botIdentities }
 
     func bot(_ id: UUID) -> ChatBot? { bots?.first { $0.id == id } }
 
@@ -24,11 +24,12 @@ extension Archive {
     }
 
     func members(of room: BotRoom) -> [Agent] {
-        let all = participants
+        let all = botIdentities
         return room.members.compactMap { id in all.first { $0.id == id } }
     }
 
     func groupSpeakers(_ room: BotRoom, text: String, targets: [UUID]) throws -> [Agent] {
+        guard members(of: room).count == room.members.count else { throw GroupRecipients.Issue.unavailable }
         let paused = Set((bots ?? []).filter(\.paused).map(\.id))
         return try GroupRecipients.resolve(text, selected: targets, members: members(of: room), paused: paused)
     }

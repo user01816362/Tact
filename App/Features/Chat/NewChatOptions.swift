@@ -4,15 +4,8 @@ struct ChatTitle: View {
     @Environment(Workspace.self) private var workspace
 
     var body: some View {
-        Menu {
-            Section("Start a chat") {
-                ForEach(workspace.data.agents) { agent in
-                    Button { workspace.start(agent) } label: {
-                        if agent.id == workspace.chatAgent.id { Label(agent.name, systemImage: "checkmark") }
-                        else { Text(agent.name) }
-                    }
-                }
-            }
+        Button {
+            workspace.presentation = .chooseAgent
         } label: {
             HStack(spacing: 4) {
                 Text(workspace.chatAgent.name).font(.headline)

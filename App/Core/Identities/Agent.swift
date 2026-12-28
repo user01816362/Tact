@@ -13,6 +13,7 @@ struct Agent: Identifiable, Codable, Hashable {
     var disabledTools: Set<String>?
     var symbol: String?
     var accent: String?
+    var role: String?
     var name = "Tact"
     var instructions = "Answer directly. Distinguish facts from guesses. Never claim to have performed an action you cannot perform."
 }

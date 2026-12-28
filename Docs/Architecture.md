@@ -49,7 +49,7 @@ Direct tasks accept up to eight tool calls per model response and ten rounds. A 
 
 ## Trace a group reply
 
-**Table 1. Local group record identifiers in [BotRoom.swift](../App/Core/Conversations/BotRoom.swift).**
+**Table 1. Local group record identifiers in [BotRoom.swift](../App/Core/Groups/BotRoom.swift).**
 
 | Field | Meaning |
 | --- | --- |
@@ -60,9 +60,9 @@ Direct tasks accept up to eight tool calls per model response and ten rounds. A 
 | Parent ID | Previous entry on this branch |
 | Retry ID | Original answer when regenerating |
 
-[GroupRecipients](../App/Core/Conversations/GroupRecipients.swift) resolves mentions against the complete roster before checking paused identities. Both the composer and the runner use this resolver. An explicit selection defines reply order and must agree with any mentions. The archive records recipient IDs and display names at send time. [Group editing](../App/Core/Conversations/GroupEditing.swift) preserves the room ID and history across membership edits.
+[GroupRecipients](../App/Core/Groups/GroupRecipients.swift) resolves mentions against the complete roster before checking paused identities. Both the composer and the runner use this resolver. An explicit selection defines reply order and must agree with any mentions. The archive records recipient IDs and display names at send time. [Group editing](../App/Core/Groups/GroupEditing.swift) preserves the room ID and history across membership edits.
 
-[GroupRun](../App/Core/Conversations/GroupRun.swift) walks at most 24 completed ancestors and takes up to 8,000 characters per entry. A retry follows the original parent. It uses the current model and agent configuration, so results can differ. A local UUID identifies a record. It does not authenticate a remote author.
+[GroupRun](../App/Core/Groups/GroupRun.swift) walks at most 24 completed ancestors and takes up to 8,000 characters per entry. A retry follows the original parent. It uses the current model and agent configuration, so results can differ. A local UUID identifies a record. It does not authenticate a remote author.
 
 The model draws on [A2A task and context semantics](https://a2a-protocol.org/latest/specification/), [Codync groups](https://github.com/leepokai/Codync/blob/main/docs/features/groups-and-replies.md) and [OpenBot shared conversations](https://github.com/CopilotKit/OpenBot/blob/main/docs/architecture.md). Tact does not implement A2A network interoperability.
 
@@ -70,7 +70,9 @@ The model draws on [A2A task and context semantics](https://a2a-protocol.org/lat
 
 [Profiles.swift](../App/Core/Profiles.swift) manages local identities. [Workspace.swift](../App/Core/Workspace.swift) persists conversation state. [Provider.swift](../App/Core/Providers/Provider.swift) scopes Keychain accounts to the profile and endpoint. Browser stores use profile, agent or bot identifiers.
 
-[ChatBot](../App/Core/Conversations/ChatBot.swift) owns an independent identity. [Private sessions](../App/Core/Conversations/BotSessions.swift) reuse the on-device chat loop, including tools, approvals and checkpoints. A channel route or a legacy bot flag without a private bot ID denotes an external conversation. A private branch retains its bot ID. A channel transcript cannot branch into private history.
+[Identity](../App/Core/Identities/Identity.swift) binds each UUID to an agent or bot. Archive loading checks for collisions before [migrating workspace files](../App/Core/Identities/IdentityStorage.swift). Each profile contains separate Agents and Bots directories. Each owner has its own browser store. Reply links use the speaker’s store across direct chats, groups, channel history and Activity. The Library compass uses the profile store.
+
+[ChatBot](../App/Core/Bots/ChatBot.swift) owns an independent identity. [Private sessions](../App/Core/Bots/BotSessions.swift) reuse the on-device chat loop, including tools, approvals and checkpoints. A channel route or a legacy bot flag without a private bot ID denotes an external conversation. A private branch retains its bot ID. A channel transcript cannot branch into private history.
 
 [Codync](https://github.com/leepokai/Codync/blob/d31bb8aad5a29d1ee41fd31c689a087a6d166ae1/apps/ios/Views/BotListView.swift#L322-L349) informed creation and immediate chat navigation. [CopilotKit](https://github.com/CopilotKit/OpenBot/blob/b267acafb2f9aed9a8c8182c3fdb774f6b28ad63/mobile/app/bot.tsx) informed per-bot chat history. [OpenBot Hub](https://github.com/openbot-hub/openbot/blob/64f67abc536a03ab463204726852be4d787d9814/src/backend/channel-service.ts#L1701-L1730) informed mention routing.
 

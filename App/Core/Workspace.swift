@@ -5,6 +5,8 @@ enum WorkspaceTab: Hashable {
 }
 
 enum WorkspacePresentation: Identifiable {
+    case chooseAgent
+    case identity(Identity)
     case providerSettings
     case modelPicker(UUID)
     case plugins(UUID)
@@ -13,6 +15,8 @@ enum WorkspacePresentation: Identifiable {
 
     var id: String {
         switch self {
+        case .chooseAgent: return "choose-agent"
+        case .identity(let owner): return "identity-\(owner.id)"
         case .providerSettings: return "provider-settings"
         case .modelPicker(let id): return "model-\(id)"
         case .plugins(let id): return "plugins-\(id)"
@@ -38,7 +42,7 @@ enum WorkspacePresentation: Identifiable {
     var running: UUID?
     var retry: RetryNotice?
     var review: ToolReview?
-    var decision: CheckedContinuation<Bool, Never>?
+    var decision: CheckedContinuation<ToolDecision, Never>?
     var presentation: WorkspacePresentation?
     var tab: WorkspaceTab = .chat
     var task: Task<Void, Never>?
@@ -62,7 +66,10 @@ enum WorkspacePresentation: Identifiable {
         catch { issue = error.localizedDescription }
         guard FileManager.default.fileExists(atPath: file.path) else { return }
         do {
-            data = try JSONDecoder().decode(Archive.self, from: Data(contentsOf: file))
+            let opened = try JSONDecoder().decode(Archive.self, from: Data(contentsOf: file))
+            try opened.validateIdentities()
+            data = opened
+            try migrateBotFolders()
             data.provider.namespace = legacy ? nil : profile
             for i in (data.savedProviders ?? []).indices {
                 data.savedProviders?[i].namespace = legacy ? nil : profile
@@ -85,6 +92,8 @@ enum WorkspacePresentation: Identifiable {
                 data.chats[i].turns[j].steps = steps
             }
         } catch {
+            data = Archive()
+            data.provider.namespace = legacy ? nil : profile
             canSave = false
             issue = "History could not be opened. Changes will be temporary to preserve the original."
         }
@@ -122,6 +131,6 @@ enum WorkspacePresentation: Identifiable {
 
     func stop() {
         task?.cancel()
-        if review != nil { decide(false) }
+        if review != nil { decide(.deny("")) }
     }
 }

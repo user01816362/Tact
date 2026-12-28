@@ -25,6 +25,7 @@ extension Workspace {
     }
 
     func start(_ agent: Agent) {
+        guard data.identity(for: agent.id) == .agent(agent.id) else { return }
         selected = nil
         newAgentID = agent.id
         tab = .chat

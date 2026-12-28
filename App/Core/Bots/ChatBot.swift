@@ -11,6 +11,7 @@ struct ChatBot: Codable, Identifiable, Hashable {
 
     mutating func copyInstructions(from source: Agent) {
         identity.name = source.name
+        identity.role = source.role
         identity.symbol = source.symbol
         identity.accent = source.accent
         identity.instructions = source.instructions

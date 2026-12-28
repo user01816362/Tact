@@ -25,7 +25,7 @@ print(udid)
 ')
 # The runner checkout is disposable. Only the simulator uses this sample data.
 cp Scripts/Interface/PreviewApp.swift App/TactApp.swift
-cp Scripts/Interface/{FixtureTransport,BotScenario}.swift App/
+cp Scripts/Interface/{FixtureTransport,BotScenario,IdentityScenario,ConnectionScenario}.swift App/
 # Use reserved test hosts and a local URLProtocol for every simulator provider and channel request.
 python3 - <<'PY'
 from pathlib import Path
@@ -68,7 +68,7 @@ display=""
 mkdir -p screenshots
 for appearance in light dark; do
   xcrun simctl ui "$device_id" appearance "$appearance"
-  for screen in new chat backoff recovery agents bots botchat match group members recipients activity library editor settings providers model plugins arabicbots arabicgroup arabicsettings large; do
+  for screen in new chat backoff recovery agents chooser agentprofile botprofile approval bots botchat match group members recipients activity library editor settings providers model plugins arabicbots arabicgroup arabicsettings large; do
     rm -f "$ready"
     language=en
     locale=en_US

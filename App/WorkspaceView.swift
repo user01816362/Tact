@@ -26,6 +26,17 @@ struct WorkspaceView: View {
         .tabViewStyle(.sidebarAdaptable)
         .sheet(item: $workspace.presentation) { presentation in
             switch presentation {
+            case .chooseAgent:
+                NavigationStack { AgentChooser() }
+            case .identity(let owner):
+                NavigationStack {
+                    IdentityProfile(owner: owner)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { workspace.presentation = nil }
+                            }
+                        }
+                }
             case .providerSettings:
                 NavigationStack {
                     ProviderSettings(showsCancel: true)
@@ -52,8 +63,8 @@ struct WorkspaceView: View {
                         }
                 }
             case .toolReview(let review):
-                ToolApprovalView(review: review) { allowed in
-                    if workspace.review?.id == review.id { workspace.decide(allowed) }
+                ToolApprovalView(review: review) { decision in
+                    if workspace.review?.id == review.id { workspace.decide(decision) }
                 }
                 .interactiveDismissDisabled()
             }

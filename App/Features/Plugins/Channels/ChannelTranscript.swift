@@ -25,7 +25,7 @@ struct ChannelTranscript: View {
                                         .labelStyle(.iconOnly).foregroundStyle(.secondary)
                                 }
                             }
-                            TurnResponse(turn: turn)
+                            TurnResponse(turn: turn, storeID: chat.agent.id)
                             if let edit = turn.editedDelivery {
                                 Text("Edited reply").font(.caption)
                                 Text(verbatim: edit).textSelection(.enabled)

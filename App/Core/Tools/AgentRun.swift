@@ -1,12 +1,5 @@
 import Foundation
 
-struct ToolReview: Identifiable {
-    var id: UUID { step.id }
-    let step: ToolStep
-    let agentName: String
-    let arguments: String
-}
-
 extension Workspace {
     func effectiveAgent(_ agent: Agent) -> Agent {
         agent.restricted(by: data.participants.first { $0.id == agent.id })
@@ -14,7 +7,10 @@ extension Workspace {
 
     func agentRun(provider: Provider, history: [[String: String]], agent: Agent, conversation: UUID,
                   images: [ImageAttachment], startingAt recovery: RunRecovery) async throws {
-        let tools = AgentTools(id: agent.id, base: root)
+        guard let owner = data.identity(for: agent.id),
+              let chat = data.chats.first(where: { $0.id == conversation }),
+              chat.agent.id == owner.id, chat.isChannel || owner.owns(chat) else { throw Provider.Failure.changed }
+        let tools = AgentTools(root: folder(for: owner))
         var state = recovery
         var delegated = state.delegated
         let observe = retryObserver(for: conversation)
@@ -53,7 +49,7 @@ extension Workspace {
                 }
                 var step = ToolStep(operation: call.operation, filename: call.arguments["name"].map { String($0.prefix(96)) })
                 step.remoteTool = live.pluginTitle(for: call.operation)
-                let request = ToolReview(step: step, agentName: agent.name, arguments: call.input)
+                let request = ToolReview(owner: owner, step: step, agentName: agent.name, arguments: call.input)
                 let output = try await runTool(request, call: call, conversation: conversation,
                                                tools: tools, provider: provider, agent: live,
                                                permitDelegation: !delegated)
@@ -72,13 +68,5 @@ extension Workspace {
             data.chats[i].turns[j].recovery = recovery
         }
         guard save() else { throw Provider.Failure.storage }
-    }
-
-    func decide(_ allow: Bool) {
-        review = nil
-        presentation = nil
-        let pending = decision
-        decision = nil
-        pending?.resume(returning: allow)
     }
 }

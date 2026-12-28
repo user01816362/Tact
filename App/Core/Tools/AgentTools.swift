@@ -1,10 +1,7 @@
 import Foundation
 
 struct AgentTools: Sendable {
-    let id: UUID
-
-    let base: URL
-    var root: URL { base.appending(path: "Agents/\(id.uuidString)") }
+    let root: URL
 
     func execute(_ operation: String, args: [String: String]) async throws -> ToolOutput {
         let manager = FileManager.default

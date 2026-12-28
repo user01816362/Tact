@@ -15,14 +15,7 @@ struct PluginsView: View {
                         Label("Channels", systemImage: "bubble.left.and.bubble.right")
                     }
                     NavigationLink {
-                        Form {
-                            AgentPermissionSection(agent: Binding(
-                                get: { workspace.pluginOwner(id) ?? owner },
-                                set: { workspace.saveToolAccess($0) }
-                            ))
-                        }
-                        .navigationTitle("Tool access")
-                        .navigationBarTitleDisplayMode(.inline)
+                        if let identity = workspace.data.identity(for: id) { ToolAccessView(owner: identity) }
                     } label: {
                         LabeledContent("Tool access", value: DisplayText.label((owner.access ?? .off).rawValue))
                     }
