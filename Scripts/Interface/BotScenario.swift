@@ -37,6 +37,7 @@ enum BotScenario {
         try await checkGroup(in: reopened, bot: bot)
         try await checkChannel()
         try await checkCustomProvider()
+        try checkPluginIsolation()
     }
 
     private static func checkGroup(in workspace: Workspace, bot: ChatBot) async throws {
@@ -81,6 +82,31 @@ enum BotScenario {
         let context = RoomMessage.branch(endingAt: last.id, in: restored.messages)
         precondition(context.map(\.id) == [last.id, restored.messages[5].id, first.id, room.messages[0].id])
         precondition(saved.data.sessions(for: editor.id).isEmpty)
+    }
+
+    private static func checkPluginIsolation() throws {
+        let workspace = Workspace(profile: UUID())
+        let owner = workspace.chatAgent.id
+        let tool = PluginServer.Tool(id: UUID(), name: "test", summary: "Read example", schema: "{}")
+        var draft = ServerDraft()
+        draft.endpoint = "https://fixture.invalid/mcp"
+        draft.name = "Example"
+        draft.token = "local-plugin-fixture"
+        draft.apply(.init(tools: [tool], skipped: 0))
+        precondition(!draft.canSave)
+        draft.selected.insert(tool.id)
+        try workspace.savePlugin(for: owner, draft: draft)
+        let restored = Workspace(profile: workspace.profile)
+        guard let server = restored.pluginOwner(owner)?.pluginServers?.first else { fatalError("Missing plugin") }
+        let credential = PluginCredential(profile: workspace.profile, owner: owner, server: server)
+        let stored = try credential.read()
+        precondition(stored == draft.token)
+        let archive = try JSONEncoder().encode(restored.data)
+        precondition(archive.range(of: Data(draft.token.utf8)) == nil)
+        precondition((try? PluginCredential(profile: workspace.profile, owner: UUID(), server: server).read()) == nil)
+        precondition((try? PluginCredential(profile: UUID(), owner: owner, server: server).read()) == nil)
+        try restored.removePlugin(for: owner, server: server)
+        precondition((try? credential.read()) == nil)
     }
 
     private static func checkCustomProvider() async throws {

@@ -43,6 +43,11 @@ struct PluginsView: View {
                     }
                     if servers.count < PluginServer.maximumServers {
                         NavigationLink {
+                            PluginSearch(owner: id)
+                        } label: {
+                            Label("Find plugins", systemImage: "magnifyingglass")
+                        }
+                        NavigationLink {
                             ServerEditor(owner: id, draft: ServerDraft())
                         } label: {
                             Label("Add tool server", systemImage: "plus.circle")

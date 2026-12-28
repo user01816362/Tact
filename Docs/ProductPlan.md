@@ -44,7 +44,7 @@ There is no static operating-system distribution list. Source names, description
 
 | Area | Available in the client | Remaining work for 1.0 |
 | --- | --- | --- |
-| Conversations | Streaming, [request recovery](Recovery.md), photos, files, live dictation, summary controls, token reports, branches, Markdown, charts and drafts | Device validation and optional automatic sending |
+| Conversations | Streaming, [request recovery](Recovery.md), photos, files, live dictation, summary controls, token reports, branches, Markdown, charts and drafts | Device validation of speech and opt-in automatic sending |
 | Agents | Instructions, symbols, colors, scoped files, memory, per-tool controls, per-call approval, saved progress and bounded text delegation | Independent child lifecycles and enforced resource policies |
 | Bots | Private chats, independent memory, model overrides, optional channels, delivery status, group mentions, replies and retries | Persistent deployments with triggers |
 | Activity | Local run details, task IDs, filters, local notifications and widget snapshots | Verified host identity, reconnect and durable events |

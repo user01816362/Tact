@@ -5,6 +5,7 @@ enum ProviderChecks {
         try routing()
         try capabilities()
         try options()
+        try imagePayload()
         print("Provider routing, discovery, capability and request option checks passed")
     }
 
@@ -61,6 +62,27 @@ enum ProviderChecks {
         claude.manualEffort = true
         precondition(claude.selectedModel?.allowsImages == true && claude.contextLimit == 12345)
         precondition(claude.availableEfforts.isEmpty && !claude.canConfigureEffort)
+    }
+
+    private static func imagePayload() throws {
+        var provider = Provider(model: "fixture")
+        let history = [["role": "system", "content": "test"], ["role": "user", "content": "look"]]
+        let images = [ImageAttachment(jpeg: Data([1, 2]))]
+        let state = RunRecovery(endpoint: provider.endpoint, exchanges: [
+            .init(content: "", actions: [.init(id: "a", operation: "list_files", input: "{}", output: "ok")])
+        ])
+        let bytes = try provider.payload(history: history, images: images, recovery: state)
+        guard let body = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
+              let messages = body["messages"] as? [[String: Any]], messages.count == 4,
+              let parts = messages[1]["content"] as? [[String: Any]], parts.count == 2,
+              let photo = parts[1]["image_url"] as? [String: String] else { fatalError("Missing image") }
+        precondition(parts[0]["text"] as? String == "look" && photo["url"] == "data:image/jpeg;base64,AQI=")
+        precondition(messages.last?["role"] as? String == "tool")
+        provider.select(ModelInfo(id: "plain", allowsImages: false))
+        do {
+            _ = try provider.payload(history: history, images: images)
+            fatalError("Unsupported image was included")
+        } catch Provider.Failure.configuration {}
     }
 
     private static func options() throws {

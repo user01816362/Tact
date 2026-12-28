@@ -2,7 +2,18 @@ import Foundation
 
 enum PluginChecks {
     static func verify() throws {
+        let registry = Data("""
+        {"servers":[{"_meta":{"io.modelcontextprotocol.registry/official":{"status":"active","isLatest":true}},
+        "server":{"name":"example/demo","remotes":[{"type":"streamable-http","url":"https://fixture.invalid/mcp"},
+        {"type":"streamable-http","url":"http://invalid.invalid/mcp"},{"type":"sse","url":"https://invalid.invalid/"},
+        {"type":"streamable-http","url":"https://invalid.invalid/key","headers":[{"name":"X-Key","isRequired":true}]}]}},
+        {"_meta":{"io.modelcontextprotocol.registry/official":{"status":"deprecated","isLatest":true}},
+        "server":{"name":"old/server","remotes":[{"type":"streamable-http","url":"https://old.invalid/mcp"}]}}],
+        "metadata":{"nextCursor":"abc"}}
+        """.utf8)
+        let listing = try PluginDirectory.decode(registry)
         let endpoint = "https://fixture.invalid/mcp"
+        precondition(listing.entries.map(\.id) == [endpoint] && listing.next == "abc")
         for invalid in ["http://server.invalid", "https://server.invalid?token=x", "https://user@server.invalid"] {
             precondition(PluginServer.url(invalid) == nil)
         }

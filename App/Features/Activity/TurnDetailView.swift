@@ -19,8 +19,18 @@ struct TurnDetailView: View {
                         .textSelection(.enabled)
                         .font(.footnote)
                 }
+                if turn.usage != nil {
+                    Section("Reported tokens") { TokenRows(usage: turn.usage) }
+                }
                 Section("Request") {
-                    Text(verbatim: turn.prompt).textSelection(.enabled)
+                    if let ids = turn.imageIDs {
+                        HStack {
+                            ForEach(ids, id: \.self) { id in
+                                SentPhoto(url: workspace.attachments.appending(path: id.uuidString + ".jpg"))
+                            }
+                        }
+                    }
+                    if !turn.prompt.isEmpty { Text(verbatim: turn.prompt).textSelection(.enabled) }
                 }
                 Section("Response") {
                     TurnResponse(turn: turn)

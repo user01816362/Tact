@@ -13,6 +13,15 @@ struct ChatComposer: View {
 
     private var key: UUID { draftID ?? conversationID ?? agent.id }
     private var hasImages: Bool { workspace.images[key]?.isEmpty == false }
+    private var canAutoSend: Bool {
+        guard workspace.running == nil, !hasImages, text.isEmpty, agent.access != .automatic,
+              !workspace.data.provider(for: agent.id).model.isEmpty else { return false }
+        if let bot = workspace.data.bot(agent.id) {
+            return !bot.paused && workspace.tab == .bots
+        }
+        return workspace.tab == .chat && workspace.chatAgent.id == agent.id && workspace.selected == conversationID
+    }
+
     private var commands: ComposerActions {
         ComposerActions(workspace: workspace, agent: agent, conversation: conversationID, draftKey: key)
     }
@@ -32,9 +41,11 @@ struct ChatComposer: View {
         }
         .tactContentWidth(880)
         .sheet(isPresented: $dictating) {
-            DictationView { words in
+            DictationView(canAutoSend: canAutoSend) { words, automatic in
+                let shouldSend = automatic && canAutoSend && !words.hasPrefix("/") && !words.hasPrefix("@")
                 let existing = workspace.drafts[key] ?? ""
                 workspace.drafts[key] = existing.isEmpty ? words : existing + " " + words
+                if shouldSend { send() }
             }
             .presentationDetents([.medium, .large])
         }
