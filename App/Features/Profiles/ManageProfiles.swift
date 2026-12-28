@@ -13,7 +13,7 @@ struct ManageProfiles: View {
         }
         .navigationTitle("Profiles")
         .navigationBarTitleDisplayMode(.inline)
-        .alert(creating ? "New profile" : "Rename profile", isPresented: $editing) {
+        .alert(creating ? String(localized: "New profile") : String(localized: "Rename profile"), isPresented: $editing) {
             TextField("Name", text: $name)
             Button("Cancel", role: .cancel) { }
             Button("Save") {
@@ -44,7 +44,7 @@ private struct ProfileSelectionSection: View {
                         Spacer(minLength: 12)
                         let status = profiles.status(entry.id)
                         if !status.isEmpty {
-                            Text(status).font(.caption).foregroundStyle(.secondary)
+                            Text(DisplayText.label(status)).font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     .contentShape(Rectangle())

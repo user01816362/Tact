@@ -14,7 +14,7 @@ struct TurnDetailView: View {
                     LabeledContent("Agent", value: chat.agent.name)
                     LabeledContent("Model", value: turn.model)
                     LabeledContent("Started", value: turn.date.formatted())
-                    LabeledContent("Status", value: turn.activityStatus)
+                    LabeledContent("Status", value: DisplayText.label(turn.activityStatus))
                     LabeledContent("Run ID", value: turn.id.uuidString)
                         .textSelection(.enabled)
                         .font(.footnote)
@@ -80,11 +80,11 @@ struct GroupTaskView: View {
                 }
                 ForEach(messages) { message in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(message.speaker).font(.headline)
-                        Text("\(message.state) · \(message.date, style: .time)")
+                        Text(message.displaySpeaker).font(.headline)
+                        Text("\(DisplayText.label(message.state)) · \(message.date, style: .time)")
                             .font(.caption).foregroundStyle(.secondary)
                         if let failure = message.failure {
-                            Label(failure, systemImage: "exclamationmark.circle").font(.subheadline)
+                            Label(DisplayText.label(failure), systemImage: "exclamationmark.circle").font(.subheadline)
                         } else if message.state == "Running", let retry = workspace.retry {
                             RetryStatus(notice: retry)
                         }

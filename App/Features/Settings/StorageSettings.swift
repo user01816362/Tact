@@ -38,7 +38,7 @@ private struct StorageControlsSection: View {
                 Text("This removes chats, bot conversations, group messages and drafts. Groups, memory and files stay in place.")
             }
             if !notice.isEmpty {
-                Label(notice, systemImage: "info.circle")
+                Label(DisplayText.label(notice), systemImage: "info.circle")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

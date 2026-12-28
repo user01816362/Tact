@@ -9,9 +9,10 @@ struct ToolActivityDisclosure: View {
             return step.state == .waiting ? "Waiting for approval" : step.title
         }
         if steps.count == 1, let step = steps.first, step.state == .completed {
+            let file = step.filename ?? String(localized: "File")
             switch step.operation {
-            case "read_file": return "Read " + (step.filename ?? "file")
-            case "write_file": return step.isMemory ? "Memory updated" : "Saved " + (step.filename ?? "file")
+            case "read_file": return String(localized: "Read \(file)")
+            case "write_file": return step.isMemory ? "Memory updated" : String(localized: "Saved \(file)")
             case "recall": return "Read memory"
             case "list_files": return "Listed files"
             case "remember": return "Memory updated"
@@ -20,8 +21,8 @@ struct ToolActivityDisclosure: View {
             }
         }
         let issues = steps.count { $0.state != .completed }
-        let actions = steps.count == 1 ? "1 action" : "\(steps.count) actions"
-        return issues == 0 ? actions : "\(actions) · \(issues) incomplete"
+        let actions = String(localized: "\(steps.count) actions")
+        return issues == 0 ? actions : String(localized: "\(actions) · \(issues) incomplete")
     }
 
     var body: some View {
@@ -29,17 +30,17 @@ struct ToolActivityDisclosure: View {
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(steps) { step in
                     VStack(alignment: .leading, spacing: 6) {
-                        StepLine(title: step.title, state: step.state)
+                        StepLine(title: DisplayText.label(step.title), state: step.state)
                         if let file = step.filename {
                             Text(verbatim: file).font(.caption.monospaced()).textSelection(.enabled)
                         }
-                        Text("\(step.permission.rawValue.capitalized) · \(step.started, style: .time)")
+                        Text("\(DisplayText.label(step.permission.rawValue.capitalized)) · \(step.started, style: .time)")
                             .font(.caption).foregroundStyle(.secondary)
                         ForEach(step.children ?? []) { child in
                             VStack(alignment: .leading, spacing: 4) {
                                 StepLine(title: child.title, state: child.state)
                                 if let failure = child.failure {
-                                    Text(failure).font(.caption).foregroundStyle(.secondary)
+                                    Text(DisplayText.label(failure)).font(.caption).foregroundStyle(.secondary)
                                 }
                             }
                             .padding(.leading, 16)
@@ -52,7 +53,7 @@ struct ToolActivityDisclosure: View {
             }
             .padding(.vertical, 8)
         } label: {
-            Label(summary, systemImage: "wrench.and.screwdriver")
+            Label(DisplayText.label(summary), systemImage: "wrench.and.screwdriver")
                 .font(.subheadline.weight(.medium)).foregroundStyle(.primary)
         }
         .tint(.primary)
@@ -75,7 +76,7 @@ private struct StepLine: View {
 
     var body: some View {
         LabeledContent {
-            Text(state.rawValue.capitalized).foregroundStyle(.secondary)
+            Text(DisplayText.label(state.rawValue.capitalized)).foregroundStyle(.secondary)
         } label: {
             Label(title, systemImage: symbol)
         }

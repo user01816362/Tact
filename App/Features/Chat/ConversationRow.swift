@@ -8,7 +8,7 @@ struct ConversationRow: View {
         HStack(spacing: 12) {
             AgentMark(agent: chat.agent)
             VStack(alignment: .leading, spacing: 4) {
-                Text(chat.title)
+                Text(chat.turns.isEmpty ? String(localized: "New chat") : chat.title)
                     .font(.headline)
                     .lineLimit(2)
                 if let draft {

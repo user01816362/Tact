@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct PreviewApp: App {
     @State private var profiles = Profiles()
+    private let screen = ProcessInfo.processInfo.environment["TACT_SCREEN"] ?? "chat"
 
     @State private var editing = false
     @State private var members: BotRoom?
@@ -12,6 +13,7 @@ struct PreviewApp: App {
     var body: some Scene {
         WindowGroup {
             WorkspaceView(profiles: profiles)
+                .dynamicTypeSize(screen == "large" ? .accessibility2 : .large)
                 .sheet(isPresented: $editing) {
                     SwiftEditor(directory: profiles.active.documents, name: "Schedule.swift",
                                 original: "struct Schedule {\n    var days: [String]\n}\n")
@@ -26,7 +28,10 @@ struct PreviewApp: App {
                         .environment(profiles.active)
                 }
                 .task {
-                    let screen = ProcessInfo.processInfo.environment["TACT_SCREEN"] ?? "chat"
+                    if screen.hasPrefix("arabic") {
+                        precondition(String(localized: "Bots") == "البوتات")
+                        precondition(String(localized: "\(2) replies") == "ردّان")
+                    }
                     if screen == "botchat" {
                         do { try await BotScenario.verify() }
                         catch { fatalError("Offline bot scenario failed: " + error.localizedDescription) }
@@ -91,7 +96,7 @@ struct PreviewApp: App {
         case "recovery":
             workspace.data.chats[0].turns = [interruptedTurn(planner: planner, plan: plan)]
         case "agents": workspace.tab = .agents
-        case "bots": workspace.tab = .bots
+        case "bots", "arabicbots", "large": workspace.tab = .bots
         case "match":
             var earlier = Conversation(bot: true, botID: writer.id, agent: writer.identity)
             earlier.turns = (1...19).map { number in
@@ -108,10 +113,13 @@ struct PreviewApp: App {
             workspace.tab = .bots
             workspace.botPath = [.chat(writer.id, session: bot.id)]
             workspace.drafts[bot.id] = "Now write a shorter version for the notice on the front door."
-        case "group", "members", "recipients":
+        case "group", "members", "recipients", "arabicgroup":
             workspace.tab = .bots
             workspace.botPath = [.group(room.id)]
             workspace.groupDrafts[room.id] = GroupDraft(text: "@Editor Make it shorter.")
+            if screen == "arabicgroup" {
+                workspace.groupDrafts[room.id] = GroupDraft(text: "اكتب إعلانًا أقصر ليوم السبت")
+            }
             if screen == "members" { members = room }
             if screen == "recipients" { recipients = room }
         case "activity": workspace.tab = .activity
@@ -122,7 +130,7 @@ struct PreviewApp: App {
         case "editor":
             workspace.tab = .library
             editing = true
-        case "settings": workspace.presentation = .profileSettings
+        case "settings", "arabicsettings": workspace.presentation = .profileSettings
         case "new": workspace.start(planner)
         default: break
         }

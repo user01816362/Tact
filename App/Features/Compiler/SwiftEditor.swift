@@ -34,6 +34,7 @@ struct SwiftEditor: View {
                 }
                 TextEditor(text: $text)
                     .font(.body.monospaced())
+                    .environment(\.layoutDirection, .leftToRight)
                     .accessibilityLabel("Swift source")
                     .padding(.horizontal, 10)
                     .onChange(of: text) { result = nil }
@@ -50,7 +51,7 @@ struct SwiftEditor: View {
             }
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
-            .navigationTitle(original == nil ? "New Swift file" : name)
+            .navigationTitle(original == nil ? String(localized: "New Swift file") : name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -68,7 +69,7 @@ struct SwiftEditor: View {
             }
             .alert("Couldn’t save", isPresented: Binding(
                 get: { issue != nil }, set: { if !$0 { issue = nil } }
-            )) { Button("OK") { issue = nil } } message: { Text(issue ?? "") }
+            )) { Button("OK") { issue = nil } } message: { Text(DisplayText.label(issue ?? "")) }
         }
         .interactiveDismissDisabled(changed)
     }
@@ -79,7 +80,7 @@ struct SwiftEditor: View {
         if checking {
             ProgressView()
         } else if let result {
-            Text(result).font(.footnote).foregroundStyle(.secondary)
+            Text(DisplayText.label(result)).font(.footnote).foregroundStyle(.secondary)
         }
     }
 

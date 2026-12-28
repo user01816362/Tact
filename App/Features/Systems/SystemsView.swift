@@ -16,7 +16,7 @@ struct SystemsView: View {
                 if loading {
                     ProgressView("Searching official image repositories")
                 } else if !failure.isEmpty {
-                    Label(failure, systemImage: "exclamationmark.circle")
+                    Label(DisplayText.label(failure), systemImage: "exclamationmark.circle")
                         .foregroundStyle(.secondary)
                     Button("Try again") {
                         let id = UUID()

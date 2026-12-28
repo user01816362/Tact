@@ -53,7 +53,7 @@ struct StorageSummary: View {
     }
 
     private func byteCount(_ url: URL) -> String {
-        sizes[url]?.formatted(.byteCount(style: .file)) ?? "Calculating…"
+        sizes[url]?.formatted(.byteCount(style: .file)) ?? String(localized: "Calculating…")
     }
 }
 

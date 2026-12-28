@@ -2,6 +2,7 @@ import SwiftUI
 
 struct BotInboxRow: View {
     @Environment(Workspace.self) private var workspace
+    @Environment(\.dynamicTypeSize) private var typeSize
     let item: BotInbox.Item
 
     var body: some View {
@@ -13,18 +14,21 @@ struct BotInboxRow: View {
                 }
                 VStack(alignment: .leading, spacing: 5) {
                     HStack {
-                        Text(item.name).font(.headline).lineLimit(1)
+                        Text(item.name).font(.headline).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                         if item.pinned { Image(systemName: "pin.fill").font(.caption).accessibilityLabel("Pinned") }
                         if workspace.channels[item.id]?.active == true {
                             Image(systemName: "link").font(.caption).accessibilityLabel("Channel active")
                         }
                         Spacer()
-                        if let date = item.latest {
+                        if let date = item.latest, !typeSize.isAccessibilitySize {
                             Text(date, style: Calendar.current.isDateInToday(date) ? .time : .date)
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }
-                    preview.font(.subheadline).lineLimit(2).foregroundStyle(.secondary)
+                    preview.font(.subheadline).lineLimit(typeSize.isAccessibilitySize ? 4 : 2).foregroundStyle(.secondary)
+                    if let date = item.latest, typeSize.isAccessibilitySize {
+                        Text(date, style: .date).font(.caption).foregroundStyle(.secondary)
+                    }
                 }
             }
             .padding(.vertical, 6)
@@ -32,7 +36,7 @@ struct BotInboxRow: View {
         }
         .buttonStyle(.plain)
         .swipeActions(edge: .leading) {
-            Button(item.pinned ? "Unpin" : "Pin", systemImage: item.pinned ? "pin.slash" : "pin") {
+            Button(item.pinned ? String(localized: "Unpin") : String(localized: "Pin"), systemImage: item.pinned ? "pin.slash" : "pin") {
                 switch item {
                 case .direct(var bot, _):
                     bot.pinned.toggle()
@@ -44,7 +48,7 @@ struct BotInboxRow: View {
         }
         .swipeActions(allowsFullSwipe: false) {
             if case .direct(let bot, _) = item {
-                Button(bot.paused ? "Resume" : "Pause", systemImage: bot.paused ? "play" : "pause") {
+                Button(bot.paused ? String(localized: "Resume") : String(localized: "Pause"), systemImage: bot.paused ? "play" : "pause") {
                     var next = bot
                     next.paused.toggle()
                     workspace.saveBot(next)
@@ -58,19 +62,23 @@ struct BotInboxRow: View {
         case .direct(let bot, let chat):
             if bot.paused { Label("Paused", systemImage: "pause.circle") }
             else if let chat, chat.id == workspace.running {
-                Text(workspace.review != nil ? "Approval needed" : workspace.retry != nil ? "Retrying…" : "Working…")
+                if workspace.review != nil { Text("Approval needed") }
+                else if workspace.retry != nil { Text("Retrying…") }
+                else { Text("Working…") }
             } else if let draft = workspace.drafts[bot.id] ?? workspace.drafts[chat?.id ?? bot.id] {
                 Text("Draft · \(draft)")
             } else if let turn = chat?.turns.last {
-                Text(verbatim: turn.failure ?? (turn.reply.isEmpty ? turn.prompt : turn.reply))
+                Text(verbatim: turn.failure.map(DisplayText.label) ?? (turn.reply.isEmpty ? turn.prompt : turn.reply))
             } else { Text(verbatim: bot.identity.instructions) }
         case .group(let room):
             if workspace.running == room.id {
-                Text("\(room.messages.last?.speaker ?? item.name) · \(workspace.retry == nil ? "Working…" : "Retrying…")")
+                let status = workspace.retry == nil ? String(localized: "Working…") : String(localized: "Retrying…")
+                Text("\(room.messages.last?.displaySpeaker ?? item.name) · \(status)")
             } else if let draft = workspace.groupDrafts[room.id], !draft.text.isEmpty {
                 Text("Draft · \(draft.text)")
             } else if let last = room.messages.last {
-                Text("\(last.speaker) · \(last.failure ?? (last.body.isEmpty ? last.state : last.body))")
+                let content = last.body.isEmpty ? DisplayText.label(last.state) : last.body
+                Text("\(last.displaySpeaker) · \(last.failure.map(DisplayText.label) ?? content)")
             } else {
                 Text(workspace.data.members(of: room).map(\.name).joined(separator: ", "))
             }

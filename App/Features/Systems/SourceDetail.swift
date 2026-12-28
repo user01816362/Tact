@@ -42,7 +42,7 @@ struct SourceDetail: View {
             if !status.isEmpty {
                 Section("Status") {
                     Label(
-                        status,
+                        DisplayText.label(status),
                         systemImage: status.hasPrefix("Verified") ? "checkmark.circle" : "info.circle"
                     )
                     .font(.footnote)
@@ -64,7 +64,7 @@ struct SourceDetail: View {
     }
 
     private func download(_ file: SystemImage) {
-        status = "Downloading \(file.name)"
+        status = String(localized: "Downloading \(file.name)")
         job = Task {
             defer { job = nil }
             do {

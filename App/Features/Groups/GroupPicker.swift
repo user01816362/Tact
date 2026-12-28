@@ -23,7 +23,7 @@ struct GroupPicker: View {
                 Section {
                     HStack(spacing: 12) {
                         GroupMark(members: setup.members.compactMap { id in roster.first { $0.id == id } })
-                        TextField(setup.suggestedName(roster), text: $setup.name)
+                        TextField(setup.valid ? setup.suggestedName(roster) : String(localized: "Group name"), text: $setup.name)
                             .accessibilityLabel("Group name")
                     }
                 }
@@ -43,15 +43,15 @@ struct GroupPicker: View {
                 } footer: {
                     Text("Select 2 to 6 bots in reply order. Leave the name blank to use their names.")
                 }
-                if let error { Text(error).foregroundStyle(.red) }
+                if let error { Text(DisplayText.label(error)).foregroundStyle(.red) }
             }
             .searchable(text: $query, prompt: "Find a bot")
-            .navigationTitle(setup.id == nil ? "New group" : "Edit group")
+            .navigationTitle(setup.id == nil ? String(localized: "New group") : String(localized: "Edit group"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(setup.id == nil ? "Create" : "Save") {
+                    Button(setup.id == nil ? String(localized: "Create") : String(localized: "Save")) {
                         if let room = workspace.data.rooms?.first(where: { $0.id == setup.id }),
                            !room.messages.isEmpty, !Set(setup.members).isSubset(of: room.members) {
                             confirm = true

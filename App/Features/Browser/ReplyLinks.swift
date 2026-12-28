@@ -18,7 +18,7 @@ struct ReplyLinks: ViewModifier {
             .sheet(item: $page) { selected in
                 NavigationStack {
                     ProfileBrowser(id: workspace.profile, url: selected.id)
-                        .navigationTitle(selected.id.host ?? "Browser")
+                        .navigationTitle(selected.id.host ?? String(localized: "Browser"))
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {

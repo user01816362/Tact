@@ -11,7 +11,7 @@ struct AgentEditor: View {
                 AgentIdentitySection(agent: $agent)
                 AgentPermissionSection(agent: $agent)
             }
-            .navigationTitle(agent.name.isEmpty ? "New agent" : "Edit agent")
+            .navigationTitle(agent.name.isEmpty ? String(localized: "New agent") : String(localized: "Edit agent"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

@@ -9,5 +9,6 @@ done
 python3 -c 'import ast, pathlib, sys
 for name in sys.argv[1:]:
     ast.parse(pathlib.Path(name).read_text(), name)' Scripts/*.py Tools/Compiler/*.py
+python3 Scripts/check-localizations.py
 git diff --check
 git diff --cached --check

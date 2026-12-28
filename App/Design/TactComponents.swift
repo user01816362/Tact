@@ -10,7 +10,7 @@ struct ProfileSwitcherButton: View {
                     Button {
                         profiles.select(entry.id)
                     } label: {
-                        let status = profiles.status(entry.id)
+                        let status = DisplayText.label(profiles.status(entry.id))
                         Label {
                             if status.isEmpty { Text(entry.name) }
                             else { Text("\(entry.name) · \(status)") }
@@ -50,7 +50,7 @@ struct StatusLabel: View {
     var tint: Color = .secondary
 
     var body: some View {
-        Label(title, systemImage: symbol)
+        Label(DisplayText.label(title), systemImage: symbol)
             .font(.caption)
             .foregroundStyle(tint)
             .labelStyle(.titleAndIcon)

@@ -1,0 +1,14 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%lld chats": {"extractionState":"manual","localizations":{"en":{"variations":{"plural":{"one":{"stringUnit":{"state":"translated","value":"%lld chat"}},"other":{"stringUnit":{"state":"translated","value":"%lld chats"}}}}},"ar":{"variations":{"plural":{"zero":{"stringUnit":{"state":"translated","value":"لا محادثات"}},"one":{"stringUnit":{"state":"translated","value":"محادثة واحدة"}},"two":{"stringUnit":{"state":"translated","value":"محادثتان"}},"few":{"stringUnit":{"state":"translated","value":"%lld محادثات"}},"many":{"stringUnit":{"state":"translated","value":"%lld محادثة"}},"other":{"stringUnit":{"state":"translated","value":"%lld محادثة"}}}}}}},
+    "%lld groups": {"extractionState":"manual","localizations":{"en":{"variations":{"plural":{"one":{"stringUnit":{"state":"translated","value":"%lld group"}},"other":{"stringUnit":{"state":"translated","value":"%lld groups"}}}}},"ar":{"variations":{"plural":{"zero":{"stringUnit":{"state":"translated","value":"لا مجموعات"}},"one":{"stringUnit":{"state":"translated","value":"مجموعة واحدة"}},"two":{"stringUnit":{"state":"translated","value":"مجموعتان"}},"few":{"stringUnit":{"state":"translated","value":"%lld مجموعات"}},"many":{"stringUnit":{"state":"translated","value":"%lld مجموعة"}},"other":{"stringUnit":{"state":"translated","value":"%lld مجموعة"}}}}}}},
+    "Activity": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"النشاط"}}}},
+    "Approval needed": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"بانتظار الموافقة"}}}},
+    "Idle": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"خامل"}}}},
+    "Last recorded activity for the selected profile.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"آخر نشاط مسجّل للملف الشخصي المحدّد."}}}},
+    "Open Tact to view activity.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"افتح Tact لعرض النشاط."}}}},
+    "Running": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"قيد التشغيل"}}}}
+  },
+  "version": "1.0"
+}

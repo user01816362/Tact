@@ -27,6 +27,10 @@ struct RoomMessage: Identifiable, Codable {
 }
 
 extension RoomMessage {
+    var displaySpeaker: String {
+        author == nil ? NSLocalizedString("You", comment: "Author of an outgoing group message") : speaker
+    }
+
     static func branch(endingAt id: UUID?, in transcript: [RoomMessage]) -> [RoomMessage] {
         let lookup = Dictionary(transcript.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var branch: [RoomMessage] = []

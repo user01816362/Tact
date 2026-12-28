@@ -16,7 +16,7 @@ import WebKit
     init() {
         let defaults = UserDefaults.standard
         let saved = defaults.data(forKey: "profiles").flatMap { try? JSONDecoder().decode([Entry].self, from: $0) }
-        let list = saved ?? [Entry(id: Self.original, name: "Personal")]
+        let list = saved ?? [Entry(id: Self.original, name: String(localized: "Personal"))]
         entries = list
         current = list.first { $0.id.uuidString == defaults.string(forKey: "activeProfile") }?.id ?? Self.original
         for entry in list {
@@ -28,7 +28,7 @@ import WebKit
     }
 
     var active: Workspace { sessions[current]! }
-    var name: String { entries.first { $0.id == current }?.name ?? "Personal" }
+    var name: String { entries.first { $0.id == current }?.name ?? String(localized: "Personal") }
 
     func status(_ id: UUID) -> String {
         guard let session = sessions[id] else { return "" }
@@ -82,7 +82,7 @@ extension Workspace {
         guard data.notifications == true else { return }
         let content = UNMutableNotificationContent()
         content.title = noticeName
-        content.body = status
+        content.body = DisplayText.label(status)
         content.sound = .default
         let request = UNNotificationRequest(identifier: profile.uuidString, content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request, withCompletionHandler: nil)

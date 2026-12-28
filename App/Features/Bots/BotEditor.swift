@@ -42,14 +42,14 @@ struct BotEditor: View {
                 }
                 AgentPermissionSection(agent: $bot.identity)
             }
-            .navigationTitle(created == nil ? "Edit bot" : "New bot")
+            .navigationTitle(created == nil ? String(localized: "Edit bot") : String(localized: "New bot"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(created == nil ? "Save" : "Create") {
+                    Button(created == nil ? String(localized: "Save") : String(localized: "Create")) {
                         bot.identity.name = bot.identity.name.trimmingCharacters(in: .whitespacesAndNewlines)
                         let model = bot.model?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                         bot.model = model.isEmpty ? nil : model

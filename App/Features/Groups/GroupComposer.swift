@@ -2,6 +2,7 @@ import SwiftUI
 
 struct GroupComposer: View {
     @Environment(Workspace.self) private var workspace
+    @Environment(\.dynamicTypeSize) private var typeSize
     let room: BotRoom
     @Binding var draft: GroupDraft
     @State private var choosing = false
@@ -13,7 +14,7 @@ struct GroupComposer: View {
         VStack(spacing: 4) {
             if let id = draft.replyingTo, let message = room.messages.first(where: { $0.id == id }) {
                 HStack {
-                    Label("\(message.speaker) · \(message.body)", systemImage: "arrowshape.turn.up.left")
+                    Label("\(message.displaySpeaker) · \(message.body)", systemImage: "arrowshape.turn.up.left")
                         .lineLimit(2)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -44,20 +45,20 @@ struct GroupComposer: View {
                     let names = speakers.map(\.name).joined(separator: ", ")
                     Button { choosing = true } label: {
                         HStack {
-                            Text("To \(names)").lineLimit(1)
+                            Text("To \(names)").lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                             Spacer()
-                            Text(count == 1 ? "1 reply" : "\(count) replies")
+                            Text("\(count) replies")
                         }
                         .font(.subheadline)
                         .padding(.horizontal)
-                        .frame(minHeight: 36)
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
             case .failure(let error):
                 if suggestions.isEmpty {
-                    Text(error.localizedDescription)
+                    Text(DisplayText.label(error.localizedDescription))
                         .font(.subheadline).foregroundStyle(.secondary).padding(.horizontal)
                 }
             }

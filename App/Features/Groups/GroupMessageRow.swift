@@ -23,7 +23,7 @@ struct GroupMessageRow: View {
                     }
                 } else {
                     if let agent { AgentMark(agent: agent, size: 30) }
-                    Text(message.speaker).font(.headline)
+                    Text(message.displaySpeaker).font(.headline)
                     Spacer(minLength: 8)
                 }
                 Text(message.date, style: .time)
@@ -45,14 +45,14 @@ struct GroupMessageRow: View {
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }
-                .accessibilityLabel("Actions for message from \(message.speaker)")
+                .accessibilityLabel("Actions for message from \(message.displaySpeaker)")
             }
 
             if let parent {
                 Button {
                     onOpenParent(parent.id)
                 } label: {
-                    Label("\(parent.speaker) · \(parent.body)", systemImage: "arrowshape.turn.up.left")
+                    Label("\(parent.displaySpeaker) · \(parent.body)", systemImage: "arrowshape.turn.up.left")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
@@ -99,13 +99,13 @@ struct GroupMessageDetailsView: View {
                 if let recipients = message.recipients {
                     ForEach(Array(recipients.enumerated()), id: \.offset) { index, id in
                         let names = message.recipientNames ?? []
-                        LabeledContent(names.indices.contains(index) ? names[index] : "Recipient", value: id.uuidString)
+                        LabeledContent(names.indices.contains(index) ? names[index] : String(localized: "Recipient"), value: id.uuidString)
                     }
                 }
-                if let parent = message.parent { LabeledContent(message.quoted == true ? "Reply to" : "Parent", value: parent.uuidString) }
+                if let parent = message.parent { LabeledContent(message.quoted == true ? String(localized: "Reply to") : String(localized: "Parent"), value: parent.uuidString) }
                 if let retry = message.retryOf { LabeledContent("Retry of", value: retry.uuidString) }
                 LabeledContent("Date", value: message.date.formatted(date: .abbreviated, time: .shortened))
-                LabeledContent("State", value: message.state)
+                LabeledContent("State", value: DisplayText.label(message.state))
                 if let model = message.model { LabeledContent("Model", value: model) }
                 if let endpoint = message.endpoint { LabeledContent("Endpoint", value: endpoint) }
             }

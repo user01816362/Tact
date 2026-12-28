@@ -9,9 +9,9 @@ struct CompilerSettings: View {
         Form {
             Section("On this device") {
                 if installation.executable == nil {
-                    LabeledContent("Swift compiler", value: "Not bundled")
+                    LabeledContent("Swift compiler", value: String(localized: "Not bundled"))
                 } else {
-                    LabeledContent("Compiler", value: installation.isComplete ? "Bundled" : "Incomplete")
+                    LabeledContent("Compiler", value: installation.isComplete ? String(localized: "Bundled") : String(localized: "Incomplete"))
                     if let version = installation.swift {
                         LabeledContent("Swift", value: version.replacingOccurrences(of: "swift-", with: "")
                             .replacingOccurrences(of: "-RELEASE", with: ""))
@@ -35,7 +35,7 @@ struct CompilerSettings: View {
                     if testing {
                         ProgressView("Checking Swift syntax")
                     } else if let result {
-                        Text(result)
+                        Text(DisplayText.label(result))
                     }
                 } footer: {
                     Text("Checks one valid and one invalid Swift sample. Source stays on this device.")

@@ -1,4 +1,10 @@
 name: Tact
+options:
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 targets:
   Tact:
     type: application

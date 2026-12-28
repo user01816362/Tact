@@ -43,12 +43,12 @@ struct ChannelMessageActions: View {
                             Text(verbatim: turn.editedDelivery ?? turn.reply).textSelection(.enabled)
                         }
                     }
-                    .navigationTitle(choice.rawValue)
+                    .navigationTitle(DisplayText.label(choice.rawValue))
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) { Button("Cancel") { action = nil } }
                         ToolbarItem(placement: .confirmationAction) {
-                            Button(choice == .delete ? "Delete" : "Confirm", role: choice == .delete ? .destructive : nil) {
+                            Button(choice == .delete ? String(localized: "Delete") : String(localized: "Confirm"), role: choice == .delete ? .destructive : nil) {
                                 action = nil
                                 apply(choice, to: route)
                             }
@@ -58,7 +58,7 @@ struct ChannelMessageActions: View {
                 }
             }
             if busy { ProgressView() }
-            if !notice.isEmpty { Text(notice).font(.footnote) }
+            if !notice.isEmpty { Text(DisplayText.label(notice)).font(.footnote) }
         }
     }
 

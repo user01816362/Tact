@@ -21,7 +21,7 @@ struct ChannelSettings: View {
                     if let group = session.group { LabeledContent("Group", value: String(group)) }
                     if let notice = session.retry ?? (session.status == "Working" ? workspace.retry : nil) {
                         RetryStatus(notice: notice)
-                    } else { Text(session.status) }
+                    } else { Text(DisplayText.label(session.status)) }
                     Button("Disconnect", role: .destructive) { session.stop() }
                 }
             } else {
@@ -45,7 +45,7 @@ struct ChannelSettings: View {
                     .disabled(token.isEmpty || (Int64(chat) ?? 0) <= 0 ||
                               (!groupID.isEmpty && (Int64(groupID) ?? 0) >= 0) ||
                               workspace.data.bot(agent.id)?.paused == true)
-                    if let status = session?.status, !status.isEmpty { Text(status).foregroundStyle(.secondary) }
+                    if let status = session?.status, !status.isEmpty { Text(DisplayText.label(status)).foregroundStyle(.secondary) }
                 } footer: {
                     Text("Use a dedicated account. Leave the group blank for private messages. In a group use /tact, a leading @mention or a reply. A document needs a caption and must be UTF-8 text up to 64 KB.")
                 }

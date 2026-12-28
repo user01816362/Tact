@@ -39,17 +39,21 @@ struct HTTPFailure: LocalizedError {
         }
     }
 
+    private var localizedReason: String {
+        Bundle.main.localizedString(forKey: reason, value: reason, table: nil)
+    }
+
     var errorDescription: String? {
         switch code {
         case 300...399: return "Redirect blocked. Check the endpoint in Settings."
-        case 401, 403: return "Access denied (HTTP \(code)). Check your API key and model permissions."
+        case 401, 403: return String(localized: "Access denied (HTTP \(code)). Check your API key and model permissions.")
         case 404: return "Endpoint or model not found. Check your provider settings."
         case 413: return "The request is too large. Start a shorter chat or remove attachments."
         default:
             if let retryAfter, retryAfter >= 1, retryAfter <= 86_400 {
-                return "\(reason) (HTTP \(code)). Wait at least \(Int(ceil(retryAfter))) seconds."
+                return String(localized: "\(localizedReason) (HTTP \(code)). Wait at least \(Int(ceil(retryAfter))) seconds.")
             }
-            return "\(reason) (HTTP \(code))."
+            return String(localized: "\(localizedReason) (HTTP \(code)).")
         }
     }
 }

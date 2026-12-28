@@ -32,7 +32,7 @@ struct ChannelTranscript: View {
                             }
                             ChannelMessageActions(chat: chat, turn: turn)
                             if let delivery = turn.delivery {
-                                Label(delivery, systemImage: delivery == "Sent" ? "checkmark" : "exclamationmark.circle")
+                                Label(DisplayText.label(delivery), systemImage: turn.deliveryConfirmed ? "checkmark" : "exclamationmark.circle")
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }

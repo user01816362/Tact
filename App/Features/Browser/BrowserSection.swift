@@ -41,7 +41,7 @@ extension View {
     func browserDestination(_ selection: Binding<URL?>, storeID: UUID) -> some View {
         navigationDestination(item: selection) { url in
             ProfileBrowser(id: storeID, url: url)
-                .navigationTitle(url.host ?? "Browser")
+                .navigationTitle(url.host ?? String(localized: "Browser"))
                 .navigationBarTitleDisplayMode(.inline)
         }
     }

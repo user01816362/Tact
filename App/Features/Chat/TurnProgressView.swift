@@ -5,7 +5,7 @@ struct RetryStatus: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Label(notice.reason, systemImage: "arrow.clockwise")
+            Label(DisplayText.label(notice.reason), systemImage: "arrow.clockwise")
             Text("Retry \(notice.attempt) of \(RetryPolicy.maximumRetries) in \(notice.until, style: .timer)")
                 .monospacedDigit()
         }
@@ -29,17 +29,17 @@ struct TurnProgressView: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 8) {
-                Label(turn.failure ?? turn.status,
+                Label(DisplayText.label(turn.failure ?? turn.status),
                       systemImage: turn.status == "Stopped" ? "stop.circle" : "exclamationmark.circle")
                     .font(.subheadline)
                 if let recovery = turn.recovery {
                     let retry = recovery.exchanges.isEmpty
                     HStack {
-                        Button(retry ? "Retry" : "Resume", systemImage: retry ? "arrow.clockwise" : "play.fill") { confirming = true }
+                        Button(retry ? String(localized: "Retry") : String(localized: "Resume"), systemImage: retry ? "arrow.clockwise" : "play.fill") { confirming = true }
                             .buttonStyle(.bordered)
                             .disabled(workspace.running != nil)
-                            .confirmationDialog(retry ? "Retry this request?" : "Resume this answer?", isPresented: $confirming, titleVisibility: .visible) {
-                                Button(retry ? "Retry" : "Resume") { workspace.resume(turn.id) }
+                            .confirmationDialog(retry ? String(localized: "Retry this request?") : String(localized: "Resume this answer?"), isPresented: $confirming, titleVisibility: .visible) {
+                                Button(retry ? String(localized: "Retry") : String(localized: "Resume")) { workspace.resume(turn.id) }
                             } message: {
                                 if retry {
                                     Text("This replaces the partial reply and sends the conversation to the same model again. The provider may charge for another request.")

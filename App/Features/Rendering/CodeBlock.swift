@@ -8,7 +8,7 @@ struct CodeBlock: View {
     var body: some View {
         VStack(alignment: .leading) {
             HStack {
-                Text(language.isEmpty ? "Code" : language).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(language.isEmpty ? String(localized: "Code") : language).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 Spacer()
                 CopyTextButton(value: code, title: "Copy code").font(.caption)
             }
@@ -20,6 +20,7 @@ struct CodeBlock: View {
             } else {
                 ScrollView(.horizontal) {
                     Text(verbatim: code)
+                        .environment(\.layoutDirection, .leftToRight)
                         .font(.callout.monospaced())
                         .textSelection(.enabled)
                 }

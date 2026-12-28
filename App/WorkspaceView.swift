@@ -53,7 +53,7 @@ struct WorkspaceView: View {
         )) {
             Button("OK") { workspace.issue = nil }
         } message: {
-            Text(workspace.issue ?? "")
+            Text(DisplayText.label(workspace.issue ?? ""))
         }
         .onChange(of: [workspace.running, workspace.review?.id, workspace.profile], initial: true) {
             workspace.publishSnapshot()

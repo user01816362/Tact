@@ -29,8 +29,11 @@ private struct TimelineSource: TimelineProvider {
             VStack(alignment: .leading, spacing: 6) {
                 Label("Tact", systemImage: "bubble.left").font(.headline)
                 if let summary = entry.summary {
-                    Text(summary.waiting ? "Approval needed" : summary.active ? "Running" : "Idle")
-                    Text("\(summary.chats) chats · \(summary.groups) groups").font(.caption)
+                    if summary.waiting { Text("Approval needed") }
+                    else if summary.active { Text("Running") }
+                    else { Text("Idle") }
+                    Text("\(summary.chats) chats").font(.caption)
+                    Text("\(summary.groups) groups").font(.caption)
                     Text(summary.updated, style: .time).font(.caption2).foregroundStyle(.secondary)
                 } else {
                     Text("Open Tact to view activity.").font(.caption)

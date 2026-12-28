@@ -27,7 +27,7 @@ struct AgentIdentitySection: View {
             Picker("Color", selection: $agent.accent) {
                 ForEach(AgentAccent.allCases, id: \.self) { accent in
                     Label {
-                        Text(accent.rawValue.capitalized)
+                        Text(DisplayText.label(accent.rawValue.capitalized))
                     } icon: {
                         Image(systemName: "circle.fill")
                             .foregroundStyle(AgentAccent.color(for: accent.rawValue))
@@ -61,18 +61,18 @@ struct AgentPermissionSection: View {
                 set: { agent.access = $0 }
             )) {
                 ForEach(Access.allCases, id: \.self) { access in
-                    Text(access.rawValue).tag(access)
+                    Text(DisplayText.label(access.rawValue)).tag(access)
                 }
             }
             .pickerStyle(.navigationLink)
-            Text(description)
+            Text(DisplayText.label(description))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
         if (agent.access ?? .off) != .off {
             Section {
                 ForEach(ToolSpec.available) { tool in
-                    Toggle(tool.title, isOn: Binding(
+                    Toggle(DisplayText.label(tool.title), isOn: Binding(
                         get: { agent.disabledTools?.contains(tool.id) != true },
                         set: { allowed in
                             var disabled = agent.disabledTools ?? []

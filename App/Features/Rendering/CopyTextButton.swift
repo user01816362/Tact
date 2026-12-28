@@ -2,7 +2,7 @@ import SwiftUI
 
 struct CopyTextButton: View {
     let value: String
-    let title: String
+    let title: LocalizedStringKey
     @State private var copied = false
 
     var body: some View {

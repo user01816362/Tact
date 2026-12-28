@@ -42,9 +42,9 @@ struct SystemImageSettingsView: View {
                     ProgressView("Loading registry tags")
                 } else if versions.isEmpty {
                     ContentUnavailableView(
-                        failure.isEmpty ? "No versions loaded" : "Versions unavailable",
+                        failure.isEmpty ? String(localized: "No versions loaded") : String(localized: "Versions unavailable"),
                         systemImage: "shippingbox",
-                        description: Text(failure.isEmpty ? "Refresh to fetch image tags." : failure)
+                        description: Text(failure.isEmpty ? String(localized: "Refresh to fetch image tags.") : DisplayText.label(failure))
                     )
                     .listRowBackground(Color.clear)
                 } else {
@@ -67,7 +67,7 @@ struct SystemImageSettingsView: View {
             Section {
                 if downloadTask != nil {
                     HStack {
-                        ProgressView(status.isEmpty ? "Preparing image" : status)
+                        ProgressView(status.isEmpty ? String(localized: "Preparing image") : DisplayText.label(status))
                         Spacer()
                         Button("Cancel", role: .cancel) {
                             downloadTask?.cancel()
@@ -86,12 +86,12 @@ struct SystemImageSettingsView: View {
                     .disabled(selectedVersion.isEmpty || loading)
                 }
                 if !failure.isEmpty, !versions.isEmpty {
-                    Label(failure, systemImage: "exclamationmark.circle")
+                    Label(DisplayText.label(failure), systemImage: "exclamationmark.circle")
                         .font(.footnote)
                         .foregroundStyle(.red)
                 }
                 if !status.isEmpty, downloadTask == nil, downloadedFile == nil {
-                    Label(status, systemImage: "xmark.circle")
+                    Label(DisplayText.label(status), systemImage: "xmark.circle")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

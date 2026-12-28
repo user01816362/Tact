@@ -22,6 +22,17 @@ for suffix in ("Portrait", "PortraitUpsideDown", "LandscapeLeft", "LandscapeRigh
     if "UIInterfaceOrientation" + suffix not in orientations:
         raise SystemExit(f"Missing iPad orientation {suffix}")
 print("Verified all four iPad orientations in the archive")
+root = Path("Payload/Tact.app")
+for bundle, key, info_key in [
+    (root, "Bots", "NSLocalNetworkUsageDescription"),
+    (root / "PlugIns/TactWidget.appex", "Activity", "CFBundleDisplayName"),
+]:
+    arabic = bundle / "ar.lproj"
+    for table, required in [("Localizable", key), ("InfoPlist", info_key)]:
+        strings = plistlib.loads((arabic / (table + ".strings")).read_bytes())
+        if not any("\u0600" <= c <= "\u06ff" for c in strings.get(required, "")):
+            raise SystemExit(f"Missing Arabic {required} in {bundle.name}")
+    print(f"Verified Arabic interface and property list in {bundle.name}")
 PY
 output=Tact.ipa
 if [[ $# == 1 ]]; then

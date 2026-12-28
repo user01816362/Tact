@@ -17,11 +17,11 @@ struct WorkspaceFiles: View {
     var body: some View {
         Section {
             if !errorText.isEmpty {
-                Label(errorText, systemImage: "exclamationmark.circle")
+                Label(DisplayText.label(errorText), systemImage: "exclamationmark.circle")
                     .font(.footnote)
                     .foregroundStyle(.red)
             } else if files.isEmpty {
-                Text(isAgent ? "No files or saved memory" : "Use + to create or import a file.")
+                Text(isAgent ? String(localized: "No files or saved memory") : String(localized: "Use + to create or import a file."))
                     .foregroundStyle(.secondary)
             }
             ForEach(files, id: \.self) { file in
@@ -48,7 +48,7 @@ struct WorkspaceFiles: View {
                 }
             }
         } header: {
-            Text(isAgent ? "Files and memory" : "On this device")
+            Text(isAgent ? String(localized: "Files and memory") : String(localized: "On this device"))
         }
         .sheet(item: $editing) { source in
             SwiftEditor(directory: directory, name: source.id.lastPathComponent, original: source.text)

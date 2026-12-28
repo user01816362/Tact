@@ -18,7 +18,7 @@ struct ActivityView: View {
                     }
                 }
                 if !recent.isEmpty {
-                    Section(filter?.rawValue ?? "Recent") {
+                    Section(DisplayText.label(filter?.rawValue ?? "Recent")) {
                         ForEach(recent) { item in ActivityLink(item: item) }
                     }
                 }
@@ -44,7 +44,7 @@ struct ActivityView: View {
                         Picker("Recent activity", selection: $filter) {
                             Text("All").tag(nil as ActivityItem.Kind?)
                             ForEach(ActivityItem.Kind.allCases, id: \.self) { kind in
-                                Text(kind.rawValue).tag(Optional(kind))
+                                Text(DisplayText.label(kind.rawValue)).tag(Optional(kind))
                             }
                         }
                     } label: {
@@ -81,7 +81,7 @@ private struct ActivityLink: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.title).font(.headline).lineLimit(2)
                     Text(item.detail).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
-                    Text("\(item.status) · \(item.date, style: .relative)")
+                    Text("\(DisplayText.label(item.status)) · \(item.date, style: .relative)")
                         .font(.caption)
                         .foregroundStyle(item.isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                 }

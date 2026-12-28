@@ -19,14 +19,14 @@ struct BotSettings: View {
                         }
                     }
                     LabeledContent("Model", value: workspace.data.provider(for: id).model)
-                    LabeledContent("Tools", value: bot.identity.access?.rawValue ?? Access.off.rawValue)
+                    LabeledContent("Tools", value: DisplayText.label(bot.identity.access?.rawValue ?? Access.off.rawValue))
                 }
                 Section {
                     NavigationLink("Files, memory and browser") {
                         AgentWorkspace(agent: bot.identity, showsConnections: false)
                     }
                     NavigationLink("Channels") { ConnectionsView(agent: bot.identity) }
-                    Button(bot.paused ? "Resume bot" : "Pause bot", systemImage: bot.paused ? "play" : "pause") {
+                    Button(bot.paused ? String(localized: "Resume bot") : String(localized: "Pause bot"), systemImage: bot.paused ? "play" : "pause") {
                         var next = bot
                         next.paused.toggle()
                         workspace.saveBot(next)

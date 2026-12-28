@@ -58,7 +58,7 @@ private struct AgentRow: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
-                        Text(agent.access?.rawValue ?? Access.off.rawValue)
+                        Text(DisplayText.label(agent.access?.rawValue ?? Access.off.rawValue))
                             .font(.caption)
                             .foregroundStyle(agent.access == .automatic ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
                             .padding(.top, 2)

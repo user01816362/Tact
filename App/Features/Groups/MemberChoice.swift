@@ -31,15 +31,17 @@ struct MemberChoice: View {
 }
 
 struct GroupMark: View {
+    @Environment(\.layoutDirection) private var direction
     let members: [Agent]
+    private var offset: CGFloat { direction == .rightToLeft ? -8 : 8 }
     var body: some View {
         ZStack {
             if let first = members.first, let last = members.dropFirst().first {
-                AgentMark(agent: first, size: 32).offset(x: -8, y: -8)
+                AgentMark(agent: first, size: 32).offset(x: -offset, y: -8)
                 AgentMark(agent: last, size: 32)
                     .background(.background, in: Circle())
                     .overlay { Circle().stroke(.background, lineWidth: 2) }
-                    .offset(x: 8, y: 8)
+                    .offset(x: offset, y: 8)
             } else if let first = members.first {
                 AgentMark(agent: first, size: 44)
             } else {

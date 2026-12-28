@@ -75,7 +75,7 @@ struct BotInbox {
             for room in rooms {
                 for message in room.messages {
                     guard let text = excerpt(message.body) else { continue }
-                    matches.append(Hit(id: message.id, name: room.name, preview: "\(message.speaker) · \(text)",
+                    matches.append(Hit(id: message.id, name: room.name, preview: "\(message.displaySpeaker) · \(text)",
                                        date: message.date, destination: .group(room.id, focus: message.id)))
                 }
             }

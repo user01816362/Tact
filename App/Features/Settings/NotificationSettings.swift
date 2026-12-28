@@ -34,7 +34,7 @@ struct NotificationSettings: View {
             ))
             .disabled(requesting)
             if !notice.isEmpty {
-                Label(notice, systemImage: "info.circle")
+                Label(DisplayText.label(notice), systemImage: "info.circle")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

@@ -22,6 +22,8 @@ audience: [users]
 
 ## Choose a model
 
+Tact follows your iOS language preference. To switch between English and Arabic, open the Tact page under **Settings → Apps** and choose a language. Bot names, message content and model IDs stay as written.
+
 The presets use Chat Completions compatibility endpoints. Model availability and tool support vary by account. If **Find models** fails, enter a model ID from the provider. An HTTP 401 usually means the key needs attention. If a model rejects a tool request, try **Chat only** in a new conversation.
 
 ## Work in a direct chat
@@ -55,25 +57,25 @@ Expand the action count above a reply to see what ran. Permission and outcome ar
 
 ## Chat with a bot
 
-In **Bots**, tap **+** at the top right. Choose a name and instructions or start from an existing agent. The copy has its own ID, tool controls, browser data, memory and files. It does not inherit the original agent’s access. A model ID override applies only to the current provider endpoint. Select **Create** to open the first chat. Tact runs the conversation loop on iOS and sends requests to the selected provider. A messaging account and desktop are unnecessary.
+In **Bots**, tap **+**. Choose a name and instructions or start from an existing agent. The copy has its own ID, tool controls, browser data, memory and files. It does not inherit the original agent’s access. A model ID override applies only to the current provider endpoint. Select **Create** to open the first chat. Tact runs the conversation loop on iOS and sends requests to the selected provider. A messaging account and desktop are unnecessary.
 
 - Search the inbox by bot name, group name or message. Under **Messages**, choose a result to open the matching private chat or group at that message.
 - Tap a bot to return to its most recent chat or an unsent new draft. Tap **New chat** for a separate thread with the same bot. Tools can access the bot’s memory across threads when permitted.
 - Select **Chat history** to find, open or delete a thread. Edit or retry a prompt from its menu to create a branch. Private messages stay out of channel delivery.
 - Open **Bot settings** to edit instructions and permissions, manage files and memory or add an optional channel. Start a new chat to apply changed instructions.
-- Swipe right on a bot to pin it. Swipe left to pause it. Pausing stops a discussion if this bot is one of its selected speakers. Resume from its chat or settings.
+- Swipe toward the trailing edge to pin a bot or the leading edge to pause it. Pausing stops a discussion if this bot is one of its selected speakers. Resume from its chat or settings.
 
 ## Run a discussion
 
-1. In **Bots**, tap **New group** at the top left. You can also open a bot’s menu and choose **New group with this bot**.
+1. In **Bots**, tap the people icon for **New group**. You can also open a bot’s menu and choose **New group with this bot**.
 2. Select two to six bots in the order you want them to reply. Use **New bot** to create a missing member. Enter a name or keep the suggestion, then tap **Create**.
 3. Write your message. Tap the people button beside the field to pick specific speakers and their order. **Everyone available** skips paused members. You can also start a message with one or more names, such as **@Editor @Planner Review this timeline**. If a name is shared, remove the mention and use the picker.
 4. Check the names and reply count above the field. Tap **Send**. Each speaker sees earlier replies in this branch. A single speaker answers once. With multiple speakers, you can choose up to three rounds. Six speakers over three rounds can make 18 provider requests.
-5. Swipe right on a message to reply to its branch. Tap a quote to return to its parent. From a message menu, choose **Regenerate** to ask the same bot again, **Open task** to review a request or **Message details** to inspect identifiers and the recorded model.
+5. Swipe toward the trailing edge on a message to reply to its branch. Tap a quote to return to its parent. From a message menu, choose **Regenerate** to ask the same bot again, **Open task** to review a request or **Message details** to inspect identifiers and the recorded model.
 
 **Group privacy.** Selecting speakers controls who replies. All group members share the discussion. Use a private bot chat for confidential messages. Group responses are text only and have no access to private tool results, files or memory unless you include them in a message.
 
-Tap the group title to rename it or change membership. Adding a member to an existing discussion asks for confirmation because its model may receive earlier messages. Swipe right on the group in the inbox to pin it.
+Tap the group title to rename it or change membership. Adding a member to an existing discussion asks for confirmation because its model may receive earlier messages. Use the group’s menu to pin it.
 
 ## Manage connections
 

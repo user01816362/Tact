@@ -24,7 +24,7 @@ actor OCIImageArchiveDownloader {
         try Task.checkCancellation()
         await progress("Authorizing image download")
         let token = try await RegistryHTTP.bearerToken(for: distribution)
-        await progress("Reading \(distribution.name) \(version) manifest")
+        await progress(String(localized: "Reading \(distribution.name) \(version) manifest"))
         let initial = try await manifest(distribution: distribution, reference: version, token: token)
 
         var manifestData = initial.data
@@ -122,7 +122,7 @@ actor OCIImageArchiveDownloader {
 
             for (offset, layer) in manifestObject.layers.enumerated() {
                 try Task.checkCancellation()
-                await progress("Downloading layer \(offset + 1) of \(manifestObject.layers.count)")
+                await progress(String(localized: "Downloading layer \(offset + 1) of \(manifestObject.layers.count)"))
                 let blob = try await downloadBlob(layer, distribution: distribution, token: token)
                 do {
                     let blobValues = try blob.resourceValues(forKeys: [.fileSizeKey])

@@ -149,7 +149,7 @@ private struct ModelCatalogSection: View {
             if !models.isEmpty {
                 Picker("Available model", selection: $provider.model) {
                     if !models.contains(provider.model) {
-                        Text(provider.model.isEmpty ? "Choose a model" : provider.model).tag(provider.model)
+                        Text(provider.model.isEmpty ? String(localized: "Choose a model") : provider.model).tag(provider.model)
                     }
                     ForEach(models, id: \.self) { model in
                         Text(model).tag(model)
@@ -159,7 +159,7 @@ private struct ModelCatalogSection: View {
             }
 
             if !errorText.isEmpty {
-                Label(errorText, systemImage: "exclamationmark.circle")
+                Label(DisplayText.label(errorText), systemImage: "exclamationmark.circle")
                     .font(.footnote)
                     .foregroundStyle(.red)
             }

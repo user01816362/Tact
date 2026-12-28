@@ -1,0 +1,7 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSLocalNetworkUsageDescription": {"extractionState":"manual","localizations":{"en":{"stringUnit":{"state":"translated","value":"Connect to the model endpoint you choose on your local network."}},"ar":{"stringUnit":{"state":"translated","value":"الاتصال بنقطة اتصال النموذج التي تختارها على شبكتك المحلية."}}}}
+  },
+  "version": "1.0"
+}

@@ -10,7 +10,7 @@ struct ToolApprovalView: View {
                 VStack(alignment: .leading, spacing: 22) {
                     LabeledContent("Agent", value: review.agentName)
 
-                    LabeledContent("Action", value: review.step.title)
+                    LabeledContent("Action", value: DisplayText.label(review.step.title))
                         .font(.body.weight(.medium))
 
                     if let name = review.step.filename {
@@ -22,7 +22,7 @@ struct ToolApprovalView: View {
                     if let fields = try? JSONDecoder().decode([String: String].self, from: Data(review.arguments.utf8)) {
                         ForEach(fields.keys.sorted().filter { $0 != "name" }, id: \.self) { key in
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(key.capitalized).font(.subheadline.weight(.semibold))
+                                Text(DisplayText.label(key.capitalized)).font(.subheadline.weight(.semibold))
                                 Text(verbatim: fields[key] ?? "")
                                     .font(.callout.monospaced()).textSelection(.enabled)
                                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -91,7 +91,7 @@ struct GroupChat: View {
                 }
                 ToolbarOverflowMenu {
                     Button("Edit group", systemImage: "person.2") { editing = true }
-                    Button(room.pinned == true ? "Unpin" : "Pin", systemImage: room.pinned == true ? "pin.slash" : "pin") {
+                    Button(room.pinned == true ? String(localized: "Unpin") : String(localized: "Pin"), systemImage: room.pinned == true ? "pin.slash" : "pin") {
                         workspace.togglePin(room)
                     }
                     Button("Provider and model", systemImage: "cpu") {

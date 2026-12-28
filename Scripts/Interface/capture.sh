@@ -68,10 +68,16 @@ display=""
 mkdir -p screenshots
 for appearance in light dark; do
   xcrun simctl ui "$device_id" appearance "$appearance"
-  for screen in new chat backoff recovery agents bots botchat match group members recipients activity library editor settings; do
+  for screen in new chat backoff recovery agents bots botchat match group members recipients activity library editor settings arabicbots arabicgroup arabicsettings large; do
     rm -f "$ready"
+    language=en
+    locale=en_US
+    if [[ "$screen" == arabic* ]]; then
+      language=ar
+      locale=ar_SA
+    fi
     SIMCTL_CHILD_TACT_SCREEN="$screen" xcrun simctl launch --terminate-running-process \
-      "$device_id" com.user01816362.Tact
+      "$device_id" com.user01816362.Tact -AppleLanguages "($language)" -AppleLocale "$locale"
     for attempt in {1..60}; do
       if [[ -f "$ready" ]] && [[ "$(cat "$ready")" == "$screen" ]]; then break; fi
       sleep 1

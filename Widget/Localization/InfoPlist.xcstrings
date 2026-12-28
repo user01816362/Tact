@@ -1,0 +1,7 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleDisplayName": {"extractionState":"manual","localizations":{"en":{"stringUnit":{"state":"translated","value":"Tact Activity"}},"ar":{"stringUnit":{"state":"translated","value":"نشاط Tact"}}}}
+  },
+  "version": "1.0"
+}

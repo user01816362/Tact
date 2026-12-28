@@ -13,7 +13,7 @@ Tact uses native SwiftUI navigation, focused chat controls, and profile-scoped w
 
 **Scope:** `App/Design/` and `App/Features/`
 **Platform:** iOS and iPadOS 27+
-**Review date:** 2026-12-26
+**Review date:** 2026-12-28
 
 **Contents**
 
@@ -100,6 +100,12 @@ Tap a group title to edit the membership. Swipe right on a message or use its me
 
 Agent rows, group messages and bot connections share [AgentMark](../App/Design/AgentMark.swift). The editor offers initials, eleven symbols and seven colors. Names remain visible. Each bot has its own history and settings. Connections are optional. Activity shows one entry per task and keeps the current run above filtered history.
 
+### Languages and reading direction
+
+Tact follows the app language selected in iOS Settings. English is the source language. Arabic uses right-to-left navigation and Arabic plural forms for reply, member, action and widget counts. The [app catalogs](../App/Localization/) and [widget catalogs](../Widget/Localization/) include separate property list translations for the local network prompt and widget name.[^localization]
+
+Keep user names, original messages, file names, URLs and model IDs unchanged. Store stable state values in the archive and translate them when displaying them. Use system leading and trailing alignment. Keep Swift source and code snippets left-to-right.[^rtl]
+
 ### Profile, provider and storage settings
 
 Profile selection lives in Settings. Open Settings from Chat’s overflow menu or Library. Settings opens separate screens for profile management, provider and model, operating systems, notifications, and storage and usage. The operating system row opens its own catalog screen with distribution, version, source and download controls. Provider settings separate endpoint credentials from model discovery. Tool approval presents the requested operation and arguments before the two explicit decisions, **Deny** and **Allow once**.
@@ -132,6 +138,8 @@ Profile selection lives in Settings. Open Settings from Chat’s overflow menu o
 
 Run [Interface review](../.github/workflows/interface.yml) in GitHub Actions and select iPhone, iPad or iPhone Duo. The standard iPhone review uses a numbered model. On a multi-display device the script selects the primary display reported by the simulator. It captures all five tabs, New chat, the retry countdown, an interrupted agent run, a private bot conversation, a search result in an older thread, a group, its member editor and reply selection sheet, the Swift editor and Settings in both appearances. Check that the search preview shows revision 7 with the children’s room opening time, and that replies retain the same leading margin as Chat. The interrupted run fixture reopens a saved profile and checks tool revocation, discarding recovery and preservation of the visible transcript. Capture waits for the sample app to mount each destination and signal readiness. The simulator uses [sample conversations](../Scripts/Interface/PreviewApp.swift) with the app’s real views. Only this job replaces the entry point in its disposable checkout. The [offline bot scenario](../Scripts/Interface/BotScenario.swift) uses a reserved test host and a local URL protocol. It checks one approval, a single file write, an interrupted follow-up request, archive recovery, group creation, ordered rounds, quoted replies, regeneration, group editing and optional channel actions. No real accounts are involved. The workflow keeps the PNGs for seven days. Optional log previews are reduced JPEGs encoded as Base64.
 
+The simulator also launches the inbox, group discussion and settings in Arabic and checks the Arabic dual form for two replies. A separate inbox fixture uses the second accessibility text size. Review the screenshots for clipped controls and verify remaining sizes, reading order and VoiceOver on a device. The [catalog check](../Scripts/check-localizations.py) validates plural branches, translated placeholders and selected literal UI labels. Archive checks read the translated resources from the app and extension bundles.
+
 Run [`Scripts/check.sh`](../Scripts/check.sh) for Swift parser, workflow YAML and whitespace checks. GitHub Actions type-checks and archives the app. Device rendering requires a separate review, and a parser pass does not verify visual spacing, Dynamic Type, VoiceOver order or runtime presentation behavior. Review those states on iPhone and iPad before release.
 
 ## Glossary
@@ -151,3 +159,6 @@ Run [`Scripts/check.sh`](../Scripts/check.sh) for Swift parser, workflow YAML an
 [^text]: Apple, [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields) and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), accessed 2026-12-26.
 
 [^resize]: Apple, [Supporting resizable scenes](https://developer.apple.com/documentation/technotes/tn3192-migrating-your-app-from-the-deprecated-uirequiresfullscreen-key), accessed 2026-12-27.
+
+[^localization]: Apple, [Localizing and varying text with a string catalog](https://developer.apple.com/documentation/xcode/localizing-and-varying-text-with-a-string-catalog), accessed 2026-12-28.
+[^rtl]: Apple, [Right to left](https://developer.apple.com/design/human-interface-guidelines/right-to-left), accessed 2026-12-28.

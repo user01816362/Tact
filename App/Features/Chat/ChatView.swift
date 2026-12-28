@@ -36,7 +36,7 @@ struct ChatView: View {
                 ChatComposer(text: $workspace.draft, conversationID: workspace.selected,
                              agent: workspace.chatAgent, send: workspace.send)
             }
-            .navigationTitle(workspace.chat?.agent.name ?? "New chat")
+            .navigationTitle(workspace.chat?.agent.name ?? String(localized: "New chat"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

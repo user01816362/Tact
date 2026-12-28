@@ -89,7 +89,7 @@ private struct SourceRow: View {
         VStack(alignment: .leading, spacing: 5) {
             Text(source.name)
                 .font(.headline)
-            Label(source.catalog ? "JSON catalog" : "Direct file", systemImage: source.catalog ? "list.bullet" : "doc")
+            Label(source.catalog ? String(localized: "JSON catalog") : String(localized: "Direct file"), systemImage: source.catalog ? "list.bullet" : "doc")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
