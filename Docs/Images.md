@@ -1,7 +1,7 @@
 ---
 title: "System images"
 date: 2026-12-26
-last_updated: 2026-12-27
+last_updated: 2026-12-30
 version: 1.0.0
 status: development
 audience: [users]
@@ -13,12 +13,17 @@ audience: [users]
 
 **Contents**
 
+- [Export and verify a transfer](#export-and-verify-a-transfer)
 - [Choose a distribution and version](#choose-a-distribution-and-version)
 - [Understand what downloads](#understand-what-downloads)
 - [Add a direct file](#add-a-direct-file)
 - [Publish a custom catalog](#publish-a-custom-catalog)
 - [Recover from an error](#recover-from-an-error)
 - [References](#references)
+
+## Export and verify a transfer
+
+Open **Operating systems → Saved images** for files at the root of the current profile’s Library. In an agent or bot folder, long-press an image and choose **Image file**. Export the file and calculate its SHA-256. Share the checksum separately and compare it on the receiving device. This digest covers the complete archive. A registry manifest digest identifies a different object. Matching checksums establish file integrity only. These files do not include a running machine’s state.
 
 ## Choose a distribution and version
 

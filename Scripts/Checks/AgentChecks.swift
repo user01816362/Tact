@@ -3,6 +3,16 @@ import Foundation
 enum AgentChecks {
     @MainActor
     static func verify() async throws {
+        var receipt = ToolStep(operation: "ssh_exec", filename: nil)
+        receipt.finish(.interrupted)
+        precondition(receipt.expiredApproval && !receipt.unconfirmed)
+        receipt.permission = .allowed
+        precondition(!receipt.expiredApproval && receipt.unconfirmed)
+        receipt.receivedResult = true
+        receipt.finish(.failed)
+        precondition(!receipt.unconfirmed)
+        receipt.finish(.completed)
+        precondition(!receipt.unconfirmed)
         let automatic = Agent(access: .automatic)
         var current = automatic
         current.reviewTools = ["ssh_exec", "remember"]

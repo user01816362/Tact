@@ -55,7 +55,7 @@ While a private reply runs, type a follow-up or add photos and tap **Queue**. Up
 
 ## Set tool access
 
-Choose **Review later** to leave a request pending during the current app session. Return through **Activity → Needs attention**. Quitting interrupts the request. No pending approval is replayed after launch.
+Choose **Review later** to leave a request pending during the current app session. Return through **Activity → Needs attention**. Quitting interrupts the request. No pending approval is replayed after launch. **Approval expired** means a pending request was interrupted. **Outcome unconfirmed** means a remote action may have run. Check its destination before retrying. The activity details include the action ID.
 
 **Delegate workspace research** lets a private assistant request up to three file or folder reads. It receives the assignment separately from the parent history. Each read follows the parent’s permissions. It cannot read the root memory file, write files, call remote tools or delegate again. Ordinary parallel delegation remains tool-free. A turn uses one delegation mode. After a research result, recovery checkpoints stay off for that turn to avoid replaying previously authorized file contents.
 
@@ -95,7 +95,7 @@ In **Bots**, tap **+**. Choose a name and instructions or start from an existing
 
 ## Run a discussion
 
-Choose **Draft private assignment** on a completed message and select a member. Tact copies the message into a private draft. Edit it and check the recipient and tool access before sending. Results stay private until you share them.
+Choose **Draft private assignment** on a completed message and select a member. Tact copies the message into a private draft. Edit it and check the recipient and tool access before sending. In the resulting private chat, **Open original message** returns to the source. **Draft reply to group** copies the latest completed reply into the group composer for review. Check its contents and recipients before sending. Tact preserves an existing group draft.
 
 1. In **Bots**, tap the people icon for **New group**. You can also open a bot’s menu and choose **New group with this bot**.
 2. Select two to six bots in the order you want them to reply. Use **New bot** to create a missing member. Enter a name or keep the suggestion, then tap **Create**.

@@ -31,5 +31,9 @@ struct Turn: Identifiable, Codable {
 
 extension Turn {
     var deliveryConfirmed: Bool { delivery == BotDelivery.sent }
-    var activityStatus: String { status == "Completed" ? (delivery ?? status) : status }
+    var activityStatus: String {
+        if steps?.contains(where: \.unconfirmed) == true { return "Outcome unconfirmed" }
+        if steps?.contains(where: \.expiredApproval) == true { return "Approval expired" }
+        return status == "Completed" ? (delivery ?? status) : status
+    }
 }

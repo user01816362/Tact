@@ -7,6 +7,7 @@ struct WorkspaceFiles: View {
     let isAgent: Bool
     @State private var files: [URL] = []
     @State private var preview: URL?
+    @State private var export: URL?
     private struct Source: Identifiable {
         let id: URL
         let text: String
@@ -41,6 +42,11 @@ struct WorkspaceFiles: View {
                             preview = file
                         }
                     }
+                    .contextMenu {
+                        if ArchiveExport.supports(file) {
+                            Button("Image file", systemImage: "archivebox") { export = file }
+                        }
+                    }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button("Delete", systemImage: "trash", role: .destructive) {
                             do {
@@ -57,6 +63,11 @@ struct WorkspaceFiles: View {
         }
         .sheet(item: $editing) { source in
             SwiftEditor(directory: directory, name: source.id.lastPathComponent, original: source.text)
+        }
+        .sheet(isPresented: Binding(get: { export != nil }, set: { if !$0 { export = nil } })) {
+            if let export {
+                NavigationStack { Form { ArchiveExport(file: export) }.navigationTitle("Image file") }
+            }
         }
         .quickLookPreview($preview)
         .task(id: workspace.filesRevision) {

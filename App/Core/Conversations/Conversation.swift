@@ -15,6 +15,12 @@ struct Conversation: Identifiable, Codable {
         let photos: [UUID]
     }
 
+    struct AssignmentOrigin: Codable {
+        let room: UUID
+        let message: UUID
+    }
+
+    var assignment: AssignmentOrigin?
     var followUps: [FollowUp]?
     var summary: Summary?
     var autoCompact: Bool?

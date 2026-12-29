@@ -68,6 +68,9 @@ struct SystemsView: View {
                 Text("Saved registry sources")
             }
 
+            NavigationLink { SavedImages() } label: {
+                Label("Saved images", systemImage: "archivebox")
+            }
             NavigationLink { ImageImport() } label: {
                 Label("Import system image", systemImage: "square.and.arrow.down")
             }

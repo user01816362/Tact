@@ -11,7 +11,7 @@ extension Workspace {
             answer = .allowOnce
             step.permission = .automatic
         } else {
-            record(step, conversation: conversation)
+            guard record(step, conversation: conversation) else { throw Provider.Failure.storage }
             answer = await withCheckedContinuation { continuation in
                 notify("Approval needed")
                 decision = continuation
@@ -34,7 +34,11 @@ extension Workspace {
                 throw Provider.Failure.changed
             }
             step.state = .running
-            record(step, conversation: conversation)
+            guard record(step, conversation: conversation) else {
+                step.state = .waiting
+                step.permission = .pending
+                throw Provider.Failure.storage
+            }
             let output: ToolOutput
             if ToolSpec.publishes.contains(step.operation) {
                 guard let repository = repositories[agent.id], repository.publishing,
@@ -90,26 +94,14 @@ extension Workspace {
                 output = try await tools.execute(step.operation, args: arguments)
                 if !output.failed && (step.isMemory || step.operation == "write_file" || step.operation == "create_folder") { filesRevision += 1 }
             }
+            step.receivedResult = true
             step.finish(output.failed ? .failed : .completed)
-            record(step, conversation: conversation)
+            guard record(step, conversation: conversation) else { throw Provider.Failure.storage }
             return output
         } catch {
             step.finish(Task.isCancelled ? .stopped : .failed)
             record(step, conversation: conversation)
             throw error
         }
-    }
-
-    func record(_ step: ToolStep, conversation: UUID) {
-        guard let i = data.chats.firstIndex(where: { $0.id == conversation }),
-              let j = data.chats[i].turns.indices.last else { return }
-        var steps = data.chats[i].turns[j].steps ?? []
-        if let index = steps.firstIndex(where: { $0.id == step.id }) {
-            steps[index] = step
-        } else {
-            steps.append(step)
-        }
-        data.chats[i].turns[j].steps = steps
-        save()
     }
 }

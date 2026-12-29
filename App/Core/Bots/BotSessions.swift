@@ -31,12 +31,20 @@ extension Workspace {
             presentation = .providerSettings
             return nil
         }
-        let conversation: Conversation
+        var conversation: Conversation
         if let session {
             guard let existing = data.sessions(for: id).first(where: { $0.id == session }) else { return nil }
             conversation = existing
         } else {
             conversation = Conversation(bot: true, botID: id, agent: bot.identity)
+            if let origin = pendingAssignments[id] {
+                guard let room = data.rooms?.first(where: { $0.id == origin.room }),
+                      room.members.contains(id), room.messages.contains(where: { $0.id == origin.message }) else {
+                    issue = String(localized: "This assignment is no longer available. Clear the draft to start again.")
+                    return nil
+                }
+                conversation.assignment = origin
+            }
         }
         guard run(text, in: conversation, provider: provider, images: images[key] ?? []) else { return nil }
         drafts[key] = nil

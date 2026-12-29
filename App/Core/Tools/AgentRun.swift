@@ -20,16 +20,7 @@ extension Workspace {
             guard provider == data.provider(for: agent.id), data.bot(agent.id)?.paused != true else {
                 throw Provider.Failure.changed
             }
-            var current = effectiveAgent(agent)
-            if chat.sshSession == nil || chat.sshSession != ssh[owner.id]?.id {
-                current.extraGrants?.remove("ssh_exec")
-            }
-            if chat.repositorySession == nil || chat.repositorySession != repositories[owner.id]?.id {
-                current.extraGrants?.remove("github_read")
-            }
-            if chat.repositorySession != repositories[owner.id]?.id || repositories[owner.id]?.publishing != true {
-                current.extraGrants?.subtract(ToolSpec.publishes)
-            }
+            let current = sessionAgent(agent, in: chat)
             guard state.canResume(with: current) else { throw Provider.Failure.changed }
             let permitted = current.permittedTools.filter { spec in
                 return !chat.isChannel || !ToolSpec.optional.contains(where: { $0.id == spec.id })

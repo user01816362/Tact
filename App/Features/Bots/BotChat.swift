@@ -88,6 +88,18 @@ struct BotChat: View {
                         .disabled(current == nil)
                 }
                 ToolbarOverflowMenu {
+                    if let current, let origin = current.assignment,
+                       let room = workspace.data.rooms?.first(where: { $0.id == origin.room }),
+                       room.members.contains(id), room.messages.contains(where: { $0.id == origin.message }) {
+                        Button("Open original message", systemImage: "arrow.uturn.backward") {
+                            workspace.botPath = [.group(room.id, focus: origin.message)]
+                        }
+                        if let last = current.turns.last, last.status == "Completed", !last.reply.isEmpty {
+                            Button("Draft reply to group", systemImage: "arrowshape.turn.up.left") {
+                                workspace.returnAssignment(current.id, turn: last.id)
+                            }
+                        }
+                    }
                     Button("Chat history", systemImage: "clock.arrow.circlepath") { history = true }
                     Button("New group with this bot", systemImage: "person.2.badge.plus") { creatingGroup = true }
                         .disabled(bot.paused)

@@ -48,7 +48,9 @@ struct SystemImageSettingsView: View {
                     }
                 } else if let downloadedFile {
                     LabeledContent("Saved", value: downloadedFile.lastPathComponent)
-                    ShareLink(item: downloadedFile) {
+                    NavigationLink {
+                        Form { ArchiveExport(file: downloadedFile) }.navigationTitle("Image file")
+                    } label: {
                         Label("Export OCI archive", systemImage: "square.and.arrow.up")
                     }
                 } else {

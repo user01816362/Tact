@@ -31,6 +31,14 @@ struct ToolActivityDisclosure: View {
                 ForEach(steps) { step in
                     VStack(alignment: .leading, spacing: 6) {
                         StepLine(title: DisplayText.label(step.title), state: step.state)
+                        if step.unconfirmed {
+                            Label("Check the destination before retrying. The action may have completed.", systemImage: "exclamationmark.triangle")
+                                .font(.footnote)
+                        } else if step.expiredApproval {
+                            Text("Approval expired").font(.footnote)
+                        }
+                        LabeledContent("Action ID", value: step.id.uuidString)
+                            .font(.caption2.monospaced()).textSelection(.enabled)
                         if let file = step.filename {
                             Text(verbatim: file).font(.caption.monospaced()).textSelection(.enabled)
                         }

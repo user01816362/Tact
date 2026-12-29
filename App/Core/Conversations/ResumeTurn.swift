@@ -16,7 +16,7 @@ extension Workspace {
               let last = data.chats[index].turns.indices.last else { return }
         let turn = data.chats[index].turns[last]
         guard turn.status == "Failed" || turn.status == "Interrupted", let state = turn.recovery else { return }
-        let agent = effectiveAgent(data.chats[index].agent)
+        let agent = sessionAgent(data.chats[index].agent, in: data.chats[index])
         guard data.bot(agent.id)?.paused != true else { return }
         let provider = data.provider(for: agent.id)
         guard provider.endpoint == state.endpoint, provider.model == turn.model, provider.effort == turn.effort,

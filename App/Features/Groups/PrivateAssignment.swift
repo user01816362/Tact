@@ -21,6 +21,7 @@ struct PrivateAssignment: View {
                         }
                         let context = String(localized: "Reference from \(current.name) · \(source.displaySpeaker)")
                         workspace.drafts[member.id] = context + "\n" + source.body + "\n\n"
+                        workspace.pendingAssignments[member.id] = .init(room: roomID, message: source.id)
                         workspace.botPath.append(.chat(member.id, session: nil))
                     }
                     .disabled(workspace.data.bot(member.id)?.paused != false)

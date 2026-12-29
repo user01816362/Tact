@@ -37,7 +37,10 @@ struct TurnProgressView: View {
                 Label(DisplayText.label(turn.failure ?? turn.status),
                       systemImage: turn.status == "Stopped" ? "stop.circle" : "exclamationmark.circle")
                     .font(.subheadline)
-                if let recovery = turn.recovery {
+                if turn.steps?.contains(where: \.unconfirmed) == true {
+                    Text("Check the destination before retrying. The action may have completed.")
+                        .font(.footnote)
+                } else if let recovery = turn.recovery {
                     let retry = recovery.exchanges.isEmpty
                     HStack {
                         Button(retry ? String(localized: "Retry") : String(localized: "Resume"), systemImage: retry ? "arrow.clockwise" : "play.fill") { confirming = true }

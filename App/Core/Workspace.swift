@@ -38,7 +38,12 @@ enum WorkspacePresentation: Identifiable {
     var pages: [UUID: BrowserSession] = [:]
     var channels: [UUID: ChannelSession] = [:]
     var botPath: [BotDestination] = []
-    var drafts: [UUID: String] = [:]
+    var pendingAssignments: [UUID: Conversation.AssignmentOrigin] = [:]
+    var drafts: [UUID: String] = [:] {
+        didSet {
+            pendingAssignments = pendingAssignments.filter { drafts[$0.key]?.isEmpty == false }
+        }
+    }
     var groupDrafts: [UUID: GroupDraft] = [:]
     var images: [UUID: [ImageAttachment]] = [:]
     var compacting: UUID?

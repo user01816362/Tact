@@ -25,6 +25,16 @@ struct ToolStep: Codable, Identifiable, Sendable {
 
     var isMemory: Bool { operation == "remember" || (operation == "write_file" && filename?.lowercased() == "memory.md") }
 
+    var receivedResult: Bool?
+
+    var expiredApproval: Bool { permission == .pending && state == .interrupted }
+
+    var unconfirmed: Bool {
+        guard receivedResult != true, permission == .allowed || permission == .automatic,
+              state == .interrupted || state == .failed || state == .stopped else { return false }
+        return operation == "ssh_exec" || operation.hasPrefix("mcp_") || ToolSpec.publishes.contains(operation)
+    }
+
     var title: String {
         if let remoteTool { return remoteTool }
         if let tool = ToolSpec.optional.first(where: { $0.id == operation }) { return tool.title }
