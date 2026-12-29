@@ -31,7 +31,7 @@ extension Workspace {
             guard let target = UUID(uuidString: fields["destination"] ?? ""),
                   let message = room.messages.first(where: {
                       $0.id == UUID(uuidString: fields["message"] ?? "") && $0.author == owner.id
-                  }), routeMessage(message.id, from: room.id, to: target) else {
+                  }), routeMessage(message.id, from: room.id, to: target, by: owner.id) else {
                 return .failure("Choose your own completed reply and a different group that has not received it.")
             }
             return .success("Queued in group inbox \(target).")
@@ -40,7 +40,7 @@ extension Workspace {
             guard action == "accept" || action == "decline",
                   let item = room.deliveries?.first(where: {
                       $0.pending && $0.id == UUID(uuidString: fields["delivery"] ?? "")
-                  }), reviewDelivery(item, in: room.id, accept: action == "accept") else {
+                  }), reviewDelivery(item, in: room.id, accept: action == "accept", by: owner.id) else {
                 return .failure("Delivery unavailable or invalid decision.")
             }
             return .success("Recorded decision on delivery \(item.id).")

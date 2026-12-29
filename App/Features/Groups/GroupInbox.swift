@@ -13,6 +13,9 @@ struct GroupInbox: View {
                    let original = source.messages.first(where: { $0.id == item.message }) {
                     Section {
                         Text(verbatim: original.body).textSelection(.enabled)
+                        DisclosureGroup("Delivery details") {
+                            DeliveryReceipt(item: item, destination: id)
+                        }
                         if item.pending {
                             Button("Accept into group") { workspace.reviewDelivery(item, in: id, accept: true) }
                             Button("Decline", role: .destructive) { workspace.reviewDelivery(item, in: id, accept: false) }

@@ -35,7 +35,7 @@ struct BotInbox {
         var latest: Date? {
             switch self {
             case .direct(_, let chat): chat?.turns.last?.date
-            case .group(let room): room.messages.last?.date
+            case .group(let room): [room.messages.last?.date, room.deliveries?.last?.date].compactMap { $0 }.max()
             }
         }
     }

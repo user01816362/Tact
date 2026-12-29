@@ -15,6 +15,9 @@ struct BotInboxRow: View {
                 VStack(alignment: .leading, spacing: 5) {
                     HStack {
                         Text(item.name).font(.headline).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                        if case .group(let room) = item, room.deliveries?.contains(where: \.pending) == true {
+                            Image(systemName: "tray.full.fill").font(.caption).accessibilityLabel("Pending delivery")
+                        }
                         if item.pinned { Image(systemName: "pin.fill").font(.caption).accessibilityLabel("Pinned") }
                         if workspace.channels[item.id]?.active == true {
                             Image(systemName: "link").font(.caption).accessibilityLabel("Channel active")

@@ -103,6 +103,7 @@ struct GroupMessageDetailsView: View {
                 LabeledContent("Group", value: roomID.uuidString)
                 LabeledContent("Task", value: message.task.uuidString)
                 LabeledContent("Message", value: message.id.uuidString)
+                MessageDeliveries(roomID: roomID, message: message)
                 if let author = message.author { LabeledContent("Author", value: author.uuidString) }
                 if let recipients = message.recipients {
                     ForEach(Array(recipients.enumerated()), id: \.offset) { index, id in

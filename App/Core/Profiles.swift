@@ -8,7 +8,7 @@ import WebKit
         var name: String
     }
 
-    static let original = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+    static let original = BrowserStoreID.originalProfile
     private(set) var entries: [Entry]
     private(set) var current: UUID
     private var sessions: [UUID: Workspace] = [:]

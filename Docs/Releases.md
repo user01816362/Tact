@@ -43,7 +43,7 @@ gh run watch 51947802673 --exit-status
 gh run view 51947802673 --log-failed
 ```
 
-The **groups** job runs [Swift group checks](../Scripts/verify-groups.sh) on a separate Ubuntu runner while Xcode is queued. It checks member selection, routing, branch history and decoding. The Xcode job repeats these checks alongside inbox, provider and tool tests. Publication requires both jobs to pass.
+The **groups** job runs [Swift group checks](../Scripts/verify-groups.sh) on a separate Ubuntu runner while Xcode is queued. It checks member selection, routing, branch history, delivery decisions, decoding, browser IDs and workspace path isolation. The Xcode job repeats the group scenarios alongside inbox, provider and tool tests. Publication requires both jobs to pass.
 
 Confirm the group, archive and publish jobs succeeded. Compare the source commit with the release notes. A green archive cannot establish device signing, microphone behavior or widget provisioning. Retain the app extension when signing. The app and widget require the same App Group for activity snapshots.
 

@@ -6,7 +6,7 @@ xcrun swiftc -swift-version 6 -parse-as-library \
   App/Core/Identities/{Agent,BrowserAccess}.swift App/Core/Bots/{BotInbox,ChatBot}.swift App/Core/Connections/BotRoute.swift \
   App/Core/Groups/{BotRoom,GroupDelivery,GroupRecipients,GroupSetup}.swift App/Core/Conversations/{Conversation,RunRecovery}.swift \
   App/Core/Connections/{ChannelActions,ChannelRouting,TelegramAPI}.swift App/Core/Compiler/StudioInstallation.swift \
-  App/Core/Tools/{WorkspacePath,ToolOutput,ToolCatalog,ToolPermissions,Delegation}.swift App/Core/Connections/BotDelivery.swift \
+  App/Core/Tools/{ToolOutput,ToolCatalog,ToolPermissions,Delegation}.swift App/Core/Connections/BotDelivery.swift \
   Scripts/Checks/{ProviderChecks,PluginChecks,AgentChecks,BotChecks,GroupChecks,DeliveryChecks,StreamChecks,NetworkChecks}.swift \
   App/Core/Compiler/SwiftSource.swift App/Core/Tools/ToolStep.swift \
   App/Core/Conversations/Turn.swift App/Features/Rendering/Reply{Table,Block}.swift \

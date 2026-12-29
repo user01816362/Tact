@@ -2,16 +2,17 @@ import Foundation
 
 extension Workspace {
     @discardableResult
-    func routeMessage(_ message: UUID, from source: UUID, to target: UUID) -> Bool {
+    func routeMessage(_ message: UUID, from source: UUID, to target: UUID, by actor: UUID? = nil) -> Bool {
         guard let origin = data.rooms?.first(where: { $0.id == source }),
               let original = origin.messages.first(where: { $0.id == message }) else { return false }
-        return updateMailbox(target) { $0.receive(original, from: source) }
+        if let actor, actor != origin.leader || actor != original.author { return false }
+        return updateMailbox(target) { $0.receive(original, from: source, by: actor) }
     }
 
     @discardableResult
-    func reviewDelivery(_ item: GroupDelivery, in target: UUID, accept: Bool) -> Bool {
+    func reviewDelivery(_ item: GroupDelivery, in target: UUID, accept: Bool, by actor: UUID? = nil) -> Bool {
         guard let source = data.rooms?.first(where: { $0.id == item.source }) else { return false }
-        guard updateMailbox(target, change: { $0.resolve(item.id, from: source, accept: accept) }) else { return false }
+        guard updateMailbox(target, change: { $0.resolve(item.id, from: source, accept: accept, by: actor) }) else { return false }
         if accept { publishSnapshot() }
         return true
     }

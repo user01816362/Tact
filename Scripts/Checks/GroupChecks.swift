@@ -64,7 +64,10 @@ enum GroupChecks {
         precondition(target.receive(first, from: room.id))
         precondition(!target.receive(first, from: room.id) && target.messages.isEmpty)
         let delivery = target.deliveries![0].id
-        precondition(target.resolve(delivery, from: room, accept: true))
+        precondition(!target.resolve(delivery, from: room, accept: true, by: original.id))
+        precondition(target.deliveries?[0].pending == true)
+        precondition(target.resolve(delivery, from: room, accept: true, by: other.id))
+        precondition(target.deliveries?[0].reviewedBy == other.id && target.deliveries?[0].reviewedAt != nil)
         precondition(!target.resolve(delivery, from: room, accept: true))
         precondition(target.messages.count == 1 && target.messages[0].delivery == delivery)
         precondition(target.receive(retry, from: room.id))

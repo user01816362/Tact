@@ -95,7 +95,7 @@ Browser access starts disabled. Allow a single HTTPS origin in Tool access, then
 
 To download an image, add a direct HTTPS source with its SHA-256 checksum in Operating systems. Grant listing and download separately. Each verified file appears in the identity’s folder under its digest with an .img extension. This step stores the file only. For a registry, open the repository in Settings and choose **Save registry source**. Grant version lookup and archive download separately. Choose an exact tag. Activity shows download stages and the archive appears under the requesting identity. JSON catalogs stay in Settings.
 
-**Plan · read only** limits tools to approved reads of files and memory. In **Ask each time** or **YOLO**, enabling **Create bot** allows the identity to create a separate chat-only bot. The new bot inherits no tool grants. YOLO skips review for enabled actions. Clearing history clears deliveries.
+**Plan · read only** limits tools to approved reads of files and memory. In **Ask each time** or **YOLO**, enabling **Create bot** allows the identity to create a separate chat-only bot. The new bot inherits no tool grants. YOLO skips review for enabled actions. A tray marks pending deliveries in Bots. Open **Delivery details** in the group inbox or **Message details** on the original message to see both group IDs, the delivery ID, timestamps and reviewer. These local IDs identify records and do not verify a digital signature. Clearing history clears deliveries.
 
 **Group privacy.** Selecting speakers controls who replies. All group members share the discussion. Use a private bot chat for confidential messages. Group responses are text only and have no access to private tool results, files or memory unless you include them in a message.
 

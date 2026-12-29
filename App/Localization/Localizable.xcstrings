@@ -1,6 +1,14 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Delivery details": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تفاصيل التسليم"}}}},
+    "Accepted message": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الرسالة المقبولة"}}}},
+    "Reviewed": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"وقت المراجعة"}}}},
+    "Reviewed by": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"راجعها"}}}},
+    "Forwarded by": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أعاد التوجيه"}}}},
+    "Source message": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الرسالة الأصلية"}}}},
+    "Source group": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"المجموعة المرسلة"}}}},
+    "Pending delivery": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"بانتظار المراجعة"}}}},
     "Cancel automatic sending": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إلغاء الإرسال التلقائي"}}}},
     "Auto-send · 4s": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إرسال تلقائي · ٤ ث"}}}},
     "Add your API key and choose a model. You can write a draft before connecting.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أضف مفتاح API واختر نموذجًا. يمكنك كتابة مسودة قبل الاتصال."}}}},
