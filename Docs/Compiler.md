@@ -52,3 +52,7 @@ The [bridge](../Tools/Compiler/Bridge/) exposes the compiler entry points. The [
 | [Appwright 1bc4ef3](https://github.com/blackpaw-studio/appwright/tree/1bc4ef31494c67aecc2c69fdc706c04ce4c3247a/host/EditRunKit/Sources/EditRunKit/Build), [prebuilt dependencies](https://github.com/blackpaw-studio/appwright/pull/23) and [project settings](https://github.com/blackpaw-studio/appwright/pull/26) | Serialize compiler calls, validate reuse inputs, separate build failures and support per-project icons and property lists. | Serialize parsing and verify published compiler reuse. Project settings, SDK resolution, file and line diagnostics, incremental builds and export are still missing. |
 
 These comparisons cover source behavior. They establish no performance or reliability ranking.
+
+## Hosted projects
+
+Enable **Allow manual workflow runs** in GitHub connections. Choose a trusted dispatchable workflow and confirm its branch or tag. GitHub builds the checked-in revision with default inputs. Local files stay on the phone.

@@ -7,6 +7,7 @@ struct BotRoom: Identifiable, Codable {
     var messages: [RoomMessage] = []
     var pinned: Bool?
     var leader: UUID?
+    var space: SharedSpace?
     var deliveries: [GroupDelivery]?
 }
 
@@ -27,6 +28,7 @@ struct RoomMessage: Identifiable, Codable {
     var recipientNames: [String]?
     var quoted: Bool?
     var usage: TokenUsage?
+    var spaceRevision: UUID?
     var delivery: UUID?
 }
 

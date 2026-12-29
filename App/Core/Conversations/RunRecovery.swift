@@ -16,6 +16,7 @@ struct RunRecovery: Codable, Sendable {
 
         let content: String
         let actions: [Result]
+        var guidance: String?
     }
 
     let endpoint: String
@@ -39,6 +40,9 @@ struct RunRecovery: Codable, Sendable {
                              "tool_calls": exchange.actions.map(\.message)])
             for action in exchange.actions {
                 messages.append(["role": "tool", "tool_call_id": action.id, "content": action.output])
+            }
+            if let guidance = exchange.guidance {
+                messages.append(["role": "user", "content": guidance])
             }
         }
         return messages

@@ -79,6 +79,12 @@ enum AgentChecks {
         precondition(restricted.permits(call("read_file", ["name": "source.txt"])))
         let action = RunRecovery.Exchange.Result(id: "first", operation: "remember", input: #"{"text":"a"}"#, output: "Saved")
         let checkpoint = RunRecovery(endpoint: "test", exchanges: [.init(content: "", actions: [action])])
+        var guided = checkpoint
+        guided.exchanges[0].guidance = "Change direction"
+        let restoredGuidance = try JSONDecoder().decode(RunRecovery.self, from: JSONEncoder().encode(guided))
+        let messages = restoredGuidance.messages(after: [])
+        precondition(messages.last?["role"] as? String == "user")
+        precondition(messages.last?["content"] as? String == "Change direction")
         precondition(checkpoint.canResume(with: automatic))
         precondition(!checkpoint.canResume(with: restricted))
         precondition(RunRecovery(endpoint: "test", chatOnly: true).canResume(with: Agent()))

@@ -42,6 +42,9 @@ struct TurnDetailView: View {
                     if workspace.running == chatID && chat.turns.last?.id == turnID {
                         Button("Stop", systemImage: "stop.fill") { workspace.stop() }
                     }
+                    if let parallel = workspace.parallelReplies[chatID], chat.turns.last?.id == turnID {
+                        Button("Stop", systemImage: "stop.fill") { parallel.cancel() }
+                    }
                     if chat.isChannel {
                         NavigationLink("Open channel conversation") { ChannelTranscript(id: chatID) }
                     } else if let botID = chat.botID {

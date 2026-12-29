@@ -2,7 +2,7 @@ import Foundation
 
 extension Workspace {
     func recordUsage(_ usage: TokenUsage?, in id: UUID, delegated: Bool = false) {
-        guard running == id, let i = data.chats.firstIndex(where: { $0.id == id }),
+        guard running == id || parallelReplies[id] != nil, let i = data.chats.firstIndex(where: { $0.id == id }),
               let j = data.chats[i].turns.indices.last else { return }
         var turn = data.chats[i].turns[j]
         turn.requests = (turn.requests ?? 0) + 1
@@ -12,7 +12,7 @@ extension Workspace {
     }
 
     func recordDuration(_ started: Date, in id: UUID) {
-        guard running == id, let i = data.chats.firstIndex(where: { $0.id == id }),
+        guard running == id || parallelReplies[id] != nil, let i = data.chats.firstIndex(where: { $0.id == id }),
               let j = data.chats[i].turns.indices.last else { return }
         let elapsed = max(0, Date().timeIntervalSince(started))
         data.chats[i].turns[j].duration = (data.chats[i].turns[j].duration ?? 0) + elapsed

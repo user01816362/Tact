@@ -25,10 +25,11 @@ extension Workspace {
             let permitted = current.permittedTools.filter { spec in
                 return !chat.isChannel || !ToolSpec.optional.contains(where: { $0.id == spec.id })
             }
+            let allowCheckpoint = !state.exchanges.contains { $0.actions.contains { $0.operation == "delegate_research" } }
+            try applySteering(&state, chat: conversation, recoverable: allowCheckpoint)
             let body = try provider.payload(history: history, images: images, recovery: state, tools: permitted,
                                             stream: provider.streamTools ?? true)
-            let hasResearch = state.exchanges.contains { $0.actions.contains { $0.operation == "delegate_research" } }
-            try checkpoint(hasResearch ? nil : state, conversation: conversation)
+            try checkpoint(allowCheckpoint ? state : nil, conversation: conversation)
             let response = try await provider.completion(body, observe: observe, preparing: { count in
                 await self.updatePreparation(count, in: conversation)
             }) { fragment in

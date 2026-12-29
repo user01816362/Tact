@@ -38,7 +38,7 @@ extension Workspace {
     }
 
     func removeChat(_ id: UUID) {
-        guard running != id else { return }
+        guard running != id, parallelReplies[id] == nil else { return }
         pauseQueue(id)
         let old = data.chats
         data.chats.removeAll { $0.id == id }
@@ -50,10 +50,11 @@ extension Workspace {
     }
 
     func clearHistory() {
-        guard running == nil else { return }
+        guard running == nil, parallelReplies.isEmpty else { return }
         let previous = data
         data.chats.removeAll()
         for index in (data.rooms ?? []).indices {
+            data.rooms?[index].space = nil
             data.rooms?[index].messages.removeAll()
             data.rooms?[index].deliveries = nil
         }

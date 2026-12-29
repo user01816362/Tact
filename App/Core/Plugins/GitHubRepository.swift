@@ -21,9 +21,11 @@ struct GitHubRepository: Sendable {
     private let token: String
 
     let publishing: Bool
+    let dispatchEnabled: Bool
 
-    init?(name: String, token: String, publishing: Bool = false) {
-        guard !publishing || !token.isEmpty else { return nil }
+    init?(name: String, token: String, publishing: Bool = false, dispatchEnabled: Bool = false) {
+        self.dispatchEnabled = dispatchEnabled
+        guard !(publishing || dispatchEnabled) || !token.isEmpty else { return nil }
         self.publishing = publishing
         let value = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard value.wholeMatch(of: #/[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}/#) != nil,

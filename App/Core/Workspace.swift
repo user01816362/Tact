@@ -53,6 +53,7 @@ enum WorkspacePresentation: Identifiable {
     var activeSpeakers: Set<UUID> = []
     var queueAccess: [UUID: QueueAuthorization] = [:]
     var editingQueues: Set<UUID> = []
+    var parallelReplies: [UUID: Task<Void, Never>] = [:]
     var running: UUID?
     var preparingTools = 0
     var retry: RetryNotice?
@@ -136,7 +137,7 @@ enum WorkspacePresentation: Identifiable {
             data.chats[i].turns[j].status = status
             awaitingDelivery = status == "Completed" && data.chats[i].isChannel
             if awaitingDelivery { data.chats[i].turns[j].delivery = "Not sent" }
-            if status != "Failed" || data.chats[i].isChannel { data.chats[i].turns[j].recovery = nil }
+            if (status != "Failed" && status != "Interrupted") || data.chats[i].isChannel { data.chats[i].turns[j].recovery = nil }
         }
         if !awaitingDelivery { notify("Task " + status.lowercased()) }
         preparingTools = 0

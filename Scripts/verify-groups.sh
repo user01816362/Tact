@@ -4,6 +4,6 @@ set -euo pipefail
 swiftc -swift-version 6 -parse-as-library \
   App/Core/Conversations/ActivityRoute.swift App/Core/SSH/{RemoteShell,RemoteContainer,ContainerLaunch}.swift App/Core/BrowserStoreID.swift App/Core/Tools/WorkspacePath.swift App/Core/Providers/TokenUsage.swift App/Core/Plugins/PluginServer.swift \
   App/Core/Identities/Agent.swift App/Core/Bots/ChatBot.swift \
-  App/Core/Groups/{BotRoom,GroupDelivery,GroupRecipients,GroupSetup}.swift \
+  App/Core/Groups/{BotRoom,SharedSpace,GroupDelivery,GroupRecipients,GroupSetup}.swift \
   Scripts/Checks/{GroupChecks,WorkspaceChecks,GroupRunner}.swift -o "$RUNNER_TEMP/GroupChecks"
 "$RUNNER_TEMP/GroupChecks"

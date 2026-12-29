@@ -19,7 +19,7 @@ extension Workspace {
     }
 
     func compact(_ id: UUID?) {
-        guard let id, running == nil, let chat = data.chats.first(where: { $0.id == id }),
+        guard let id, running == nil, parallelReplies[id] == nil, let chat = data.chats.first(where: { $0.id == id }),
               let through = chat.compactThrough, let last = chat.turns.last?.id,
               let end = chat.turns.last(where: { $0.status == "Completed" })?.id,
               data.bot(chat.agent.id)?.paused != true else { return }

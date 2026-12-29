@@ -85,6 +85,10 @@ private struct RunAction: View {
                 Button("Stop recording", systemImage: "stop.fill", action: voice.finishRecording)
                     .buttonStyle(.glassProminent)
             }
+        } else if let conversationID, let reply = workspace.parallelReplies[conversationID] {
+            Button("Stop", systemImage: "stop.fill") { reply.cancel() }
+                .buttonStyle(.glassProminent)
+                .tint(.red)
         } else if let running = workspace.running {
             if running == conversationID {
                 Button("Stop", systemImage: "stop.fill") {

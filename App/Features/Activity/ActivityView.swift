@@ -7,7 +7,8 @@ struct ActivityView: View {
     var body: some View {
         @Bindable var workspace = workspace
         let items = workspace.data.activity(running: workspace.running, waiting: workspace.review != nil)
-        let recent = items.filter { !$0.isCurrent && (filter == nil || $0.kind == filter) }
+        let parallel = items.filter { workspace.parallelReplies[$0.conversationID] != nil && $0.status == "Running" }
+        let recent = items.filter { !$0.isCurrent && $0.status != "Running" && (filter == nil || $0.kind == filter) }
         let current = items.first(where: \.isCurrent)
 
         NavigationStack {
@@ -32,6 +33,11 @@ struct ActivityView: View {
                         }
                     }
                 }
+                if !parallel.isEmpty {
+                    Section("Parallel replies") {
+                        ForEach(parallel) { item in ActivityLink(item: item) }
+                    }
+                }
                 BrowserActivity()
                 if let current {
                     Section("In progress") {
@@ -49,7 +55,7 @@ struct ActivityView: View {
                 }
             }
             .overlay {
-                if workspace.pages.isEmpty && current == nil && recent.isEmpty &&
+                if parallel.isEmpty && workspace.pages.isEmpty && current == nil && recent.isEmpty &&
                     !workspace.data.chats.contains(where: { $0.followUps?.isEmpty == false }) {
                     if filter != nil {
                         ContentUnavailableView {

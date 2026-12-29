@@ -2,6 +2,7 @@ import Foundation
 
 enum WorkflowReport {
     enum Query {
+        case workflows
         case runs
         case jobs(Int)
         case annotations(Int)
@@ -9,12 +10,20 @@ enum WorkflowReport {
 
         var path: String {
             switch self {
+            case .workflows: "actions/workflows"
             case .runs: "actions/runs"
             case .jobs(let id): "actions/runs/\(id)/jobs"
             case .annotations(let id): "check-runs/\(id)/annotations"
             case .artifacts(let id): "actions/runs/\(id)/artifacts"
             }
         }
+    }
+
+    struct Workflows: Decodable { let workflows: [Workflow] }
+    struct Workflow: Decodable, Identifiable {
+        let id: Int
+        let path: String
+        let state: String
     }
 
     struct Runs: Decodable { let workflow_runs: [Run] }
@@ -73,6 +82,17 @@ enum WorkflowReport {
 }
 
 extension GitHubRepository {
+    func dispatchRequest(_ id: Int, ref: String) throws -> URLRequest {
+        guard dispatchEnabled, id > 0, !ref.isEmpty, ref.utf8.count < 256,
+              ref.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
+              ref.rangeOfCharacter(from: .controlCharacters) == nil else { throw Provider.Failure.configuration }
+        var request = repositoryRequest("actions/workflows/\(id)/dispatches", listing: false)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(["ref": ref])
+        return request
+    }
+
     func report<T: Decodable & Sendable>(_ query: WorkflowReport.Query, as: T.Type) async throws -> T {
         let data = try await fetch(repositoryRequest(query.path, listing: true))
         return try JSONDecoder().decode(T.self, from: data)

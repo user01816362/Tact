@@ -10,7 +10,7 @@ struct QueueAuthorization {
 
 extension Workspace {
     func canQueue(in id: UUID) -> Bool {
-        guard let running, compacting == nil,
+        guard let running, compacting == nil, parallelReplies[id] == nil,
               let chat = data.chats.first(where: { $0.id == id && !$0.isChannel }),
               let owner = data.identity(for: chat.agent.id), owner.owns(chat),
               data.bot(owner.id)?.paused != true, let turn = chat.turns.last else { return false }
@@ -34,10 +34,10 @@ extension Workspace {
         }
     }
 
-    func enqueue(_ text: String, in id: UUID) -> Bool {
+    func enqueue(_ text: String, in id: UUID, steer: Bool = false) -> Bool {
         let prompt = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let photos = images[id] ?? []
-        guard canQueue(in: id),
+        guard !steer || (canSteer(id) && photos.isEmpty), canQueue(in: id),
               let index = data.chats.firstIndex(where: { $0.id == id && !$0.isChannel }),
               !prompt.isEmpty || !photos.isEmpty, !prompt.hasPrefix("/"), !prompt.hasPrefix("@") else { return false }
         let chat = data.chats[index]
@@ -48,7 +48,7 @@ extension Workspace {
             return false
         }
         guard storeImages(photos, provider: provider) else { return false }
-        let item = Conversation.FollowUp(text: prompt, photos: photos.map(\.id))
+        let item = Conversation.FollowUp(text: prompt, photos: photos.map(\.id), steerTurn: steer ? chat.turns.last?.id : nil)
         data.chats[index].followUps = (chat.followUps ?? []) + [item]
         guard save() else {
             data.chats[index] = chat

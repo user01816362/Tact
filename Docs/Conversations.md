@@ -34,6 +34,10 @@ The presets use Chat Completions compatibility endpoints. Model availability and
 
 ## Work in a direct chat
 
+Use **Steer** during a tool run to add a text correction after the next completed tool batch. A correction does not cancel commands already approved. If the model finishes without another batch, the correction follows as a queued message. Stopping or opening the queue pauses delivery.
+
+While the main task runs, open another completed private chat with no enabled tools. Choose **Send now** for a text-only reply. Up to two extra replies can run concurrently. Stop each independently in its chat or Activity. Tool requests use the main run.
+
 While a private reply runs, type a follow-up or add photos and tap **Queue**. You can also open another completed private conversation and queue a message there. The oldest eligible message across conversations goes next. Each conversation holds up to 20 messages. Stopping or failing a task pauses automatic delivery across the profile. After success, Tact sends the next message automatically. Opening the queue pauses delivery for review. Edit, reorder or remove items there. **Send first message** sends only that item. Stopping, failure, relaunch or a change of connection or permissions can leave items paused. Find them in **Activity**. A branch starts without a queue.
 
 - In **New chat**, tap the agent name to switch agents. The model name opens the picker for this identity. New chats use the latest saved agent settings. A draft stays in memory for the selected agent or conversation until it is sent, deleted or the app exits.
@@ -96,6 +100,8 @@ In **Bots**, tap **+**. Choose a name and instructions or start from an existing
 - Swipe toward the trailing edge to pin a bot or the leading edge to pause it. Pausing stops a discussion if this bot is one of its selected speakers. Resume from its chat or settings.
 
 ## Run a discussion
+
+Open **Shared space** in a group to edit a note, add completed messages or preview Markdown and drawings. Saving makes the note available to the selected bots and their providers on future group requests, including retries. Each bot reply records the revision ID. A group keeps up to 12 revisions of 32 KiB each. Select an older revision and save to restore it. Sharing exports the current draft only. Clearing history removes the notes. This space belongs to the local profile.
 
 Use **Share messages** to select completed messages. Preview the speaker names and text before sharing. Message bodies can contain sensitive material. Private task histories and configuration are excluded.
 

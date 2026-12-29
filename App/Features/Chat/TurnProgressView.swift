@@ -22,7 +22,11 @@ struct TurnProgressView: View {
 
     var body: some View {
         if turn.status == "Running" {
-            if let retry = workspace.retry {
+            if workspace.parallelReplies.keys.contains(where: { id in
+                workspace.data.chats.first(where: { $0.id == id })?.turns.last?.id == turn.id
+            }) {
+                ProgressView("Working").controlSize(.small)
+            } else if let retry = workspace.retry {
                 RetryStatus(notice: retry)
             } else if workspace.preparingTools > 0 {
                 ProgressView {

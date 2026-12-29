@@ -13,7 +13,10 @@ extension Workspace {
         }
         data.bots = updated
         guard save() else { data.bots = old; return false }
-        if bot.paused { channels[bot.id]?.stop() }
+        if bot.paused {
+            channels[bot.id]?.stop()
+            for chat in data.sessions(for: bot.id) { parallelReplies[chat.id]?.cancel() }
+        }
         if bot.paused && (data.chats.contains { $0.id == running && $0.agent.id == bot.id }
             || activeSpeakers.contains(bot.id)) {
             stop()

@@ -42,6 +42,8 @@ Completion, Stop, discarding the saved progress, sending another turn in the thr
 
 ## Device checks
 
+Active direct replies and group rounds request limited [background time from iOS](https://developer.apple.com/documentation/uikit/uiapplication/beginbackgroundtask(withname:expirationhandler:)). The system can decline or expire the request. Check a profile switch, device lock and relaunch separately. When time expires, Tact requests cancellation and preserves eligible recovery checkpoints. The app cannot continue executing after termination. A hosted workflow can continue independently.
+
 1. Disable networking before a request. Confirm the timer appears. Stop during backoff and confirm there is no later send.
 2. Disconnect after partial output and verify the reply stays visible. Restore connectivity and confirm a single Resume preserves the previous tool result.
 3. Relaunch during a tool decision. Confirm no action executes automatically. Switch profiles and check the other profile has no access to the pending decision.

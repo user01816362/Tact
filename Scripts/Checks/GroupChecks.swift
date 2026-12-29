@@ -3,6 +3,14 @@ import Foundation
 enum GroupChecks {
     @discardableResult
     static func verify() throws -> BotRoom {
+        var space = SharedSpace()
+        precondition(space.publish("Initial", replacing: nil))
+        precondition(!space.publish("Stale", replacing: nil))
+        for i in 1...13 {
+            let base = space.current?.id
+            precondition(space.publish(String(i), replacing: base))
+        }
+        precondition(space.revisions.count == 12 && space.current?.text == "13")
         let original = Agent(name: "Research")
         var bot = ChatBot()
         bot.copyInstructions(from: original)

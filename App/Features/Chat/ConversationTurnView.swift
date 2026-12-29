@@ -23,6 +23,12 @@ struct ConversationTurnView: View {
                 PromptMessageView(prompt: turn.prompt, onEdit: onEdit, onRetry: onRetry, canRetry: canRetry)
             }
 
+            if let guidance = turn.guidance {
+                ForEach(guidance.indices, id: \.self) { index in
+                    Label(guidance[index], systemImage: "arrow.turn.down.right")
+                        .font(.subheadline).textSelection(.enabled)
+                }
+            }
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     Text(agent.name).font(.subheadline.weight(.semibold))

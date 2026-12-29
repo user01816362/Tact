@@ -6,6 +6,11 @@ enum PluginChecks {
         precondition(repo.request(.runs).url?.path == "/repos/example/project/actions/runs")
         precondition(repo.request(.issues).url?.absoluteString.contains("fixture") == false)
         precondition(GitHubRepository(name: "example/..", token: "") == nil)
+        precondition((try? repo.dispatchRequest(123, ref: "main")) == nil)
+        let runner = GitHubRepository(name: "example/project", token: "fixture", dispatchEnabled: true)!
+        let dispatch = try runner.dispatchRequest(123, ref: "main")
+        precondition(dispatch.url?.path == "/repos/example/project/actions/workflows/123/dispatches")
+        precondition(dispatch.httpMethod == "POST" && !runner.publishing)
         let writer = GitHubRepository(name: "example/project", token: "fixture", publishing: true)!
         let fields = ["title": "Review", "body": "Changes", "base": "main", "head": "topic"]
         precondition((try? repo.publication("github_issue", fields: fields)) == nil)

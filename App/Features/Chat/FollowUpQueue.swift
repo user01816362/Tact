@@ -31,6 +31,17 @@ struct FollowUpBar: View {
                 Spacer()
                 if eligible {
                     let chat = workspace.data.chats.first { $0.id == id }
+                    if workspace.canReplyAlongside(id), !draft.isEmpty, workspace.images[id]?.isEmpty != false {
+                        Button("Send now") {
+                            if workspace.replyAlongside(text, in: id) { text = "" }
+                        }
+                    }
+                    if workspace.canSteer(id), workspace.images[id]?.isEmpty != false {
+                        Button("Steer") {
+                            if workspace.enqueue(text, in: id, steer: true) { text = "" }
+                        }
+                        .accessibilityHint("Apply after the current tool batch or send as a follow-up.")
+                    }
                     let title = workspace.running == id ? String(localized: "Queue")
                         : String(localized: "Queue for \(chat?.agent.name ?? "")")
                     Button(title, systemImage: "text.append") {

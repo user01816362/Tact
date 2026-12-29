@@ -4,6 +4,7 @@ struct RepositoryView: View {
     @Environment(Workspace.self) private var workspace
     let owner: UUID
     @State private var name = ""
+    @State private var dispatchEnabled = false
     @State private var publishing = false
     @State private var token = ""
     @State private var feed = GitHubRepository.Feed.runs
@@ -20,10 +21,14 @@ struct RepositoryView: View {
                     Button("Disconnect", role: .destructive) {
                         workspace.repositories[owner] = nil
                         publishing = false
+                        dispatchEnabled = false
                         rows = []
                         error = nil
                     }
                     .disabled(workspace.running != nil)
+                }
+                if repository.dispatchEnabled {
+                    NavigationLink("Run workflow") { WorkflowLauncher(repository: repository) }
                 }
                 Picker("Show", selection: $feed) {
                     ForEach(GitHubRepository.Feed.allCases, id: \.self) { choice in
@@ -61,12 +66,13 @@ struct RepositoryView: View {
         Section {
             TextField("owner/repository", text: $name)
             Toggle("Allow issues and draft pull requests", isOn: $publishing)
-            SecureField(publishing ? String(localized: "Repository token") : String(localized: "Read-only token (optional)"), text: $token)
+            Toggle("Allow manual workflow runs", isOn: $dispatchEnabled)
+            SecureField((publishing || dispatchEnabled) ? String(localized: "Repository token") : String(localized: "Read-only token (optional)"), text: $token)
             Button("Connect") {
-                workspace.repositories[owner] = GitHubRepository(name: name, token: token, publishing: publishing)
+                workspace.repositories[owner] = GitHubRepository(name: name, token: token, publishing: publishing, dispatchEnabled: dispatchEnabled)
                 token = ""
             }
-            .disabled(GitHubRepository(name: name, token: token, publishing: publishing) == nil || workspace.running != nil)
+            .disabled(GitHubRepository(name: name, token: token, publishing: publishing, dispatchEnabled: dispatchEnabled) == nil || workspace.running != nil)
         } footer: {
             Text("Use a token scoped to one repository for private access. It stays in memory. Grant Read GitHub repository separately to share results with the model.")
         }

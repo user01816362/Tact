@@ -37,7 +37,7 @@ import WebKit
         guard let session = sessions[id] else { return "" }
         if session.review != nil { return "Approval needed" }
         if session.retry != nil { return "Retrying" }
-        if session.running != nil { return "Running" }
+        if session.running != nil || !session.parallelReplies.isEmpty { return "Running" }
         return session.lastResult ?? ""
     }
 
@@ -80,14 +80,14 @@ extension Workspace {
         }
     }
 
-    func notify(_ status: String, approval: UUID? = nil) {
+    func notify(_ status: String, approval: UUID? = nil, route: ActivityRoute? = nil) {
         lastResult = status
         guard data.notifications == true else { return }
         let content = UNMutableNotificationContent()
         content.title = noticeName
         content.body = DisplayText.label(status)
         content.sound = .default
-        let identifier = notificationRoute(approval: approval)?.identifier ?? profile.uuidString
+        let identifier = route?.identifier ?? notificationRoute(approval: approval)?.identifier ?? profile.uuidString
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request, withCompletionHandler: nil)
     }

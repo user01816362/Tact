@@ -13,6 +13,7 @@ struct Conversation: Identifiable, Codable {
         var id = UUID()
         var text: String
         let photos: [UUID]
+        var steerTurn: UUID?
     }
 
     struct AssignmentOrigin: Codable {
@@ -83,6 +84,7 @@ extension Conversation {
             if isChannel && !prior.deliveryConfirmed { continue }
             let prompt = prior.prompt.isEmpty && prior.imageIDs != nil ? "[Photos omitted]" : prior.prompt
             result.append(["role": "user", "content": prompt])
+            for guidance in prior.guidance ?? [] { result.append(["role": "user", "content": guidance]) }
             let answer = isChannel ? prior.editedDelivery ?? prior.reply : prior.reply
             result.append(["role": "assistant", "content": answer])
         }

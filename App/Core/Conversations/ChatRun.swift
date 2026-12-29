@@ -20,7 +20,7 @@ extension Workspace {
 
     func run(_ prompt: String, in conversation: Conversation, provider: Provider,
              images: [ImageAttachment] = [], incomingID: Int? = nil, sourceMessageID: Int? = nil) -> Bool {
-        guard running == nil, storeImages(images, provider: provider) else { return false }
+        guard running == nil, parallelReplies[conversation.id] == nil, storeImages(images, provider: provider) else { return false }
         var current = conversation
         if current.turns.isEmpty && !current.isChannel {
             current.sshSession = ssh[current.agent.id]?.id
@@ -46,11 +46,7 @@ extension Workspace {
     func startTurn(_ current: Conversation, provider: Provider, recovery: RunRecovery?, images: [ImageAttachment]) {
         guard let turn = current.turns.last else { return }
         let agent = sessionAgent(current.agent, in: current)
-        var messages = [["role": "system", "content": agent.instructions + ReplyDrawing.instruction +
-                         "\nFor a bar chart use a fenced chart block with a JSON object mapping labels to numeric values."]]
-        messages += current.completedMessages
-        messages.append(["role": "user", "content": turn.prompt])
-        let history = messages
+        let history = conversationHistory(current, prompt: turn.prompt)
         let id = current.id
         running = id
         let chatOnly = recovery?.chatOnly == true || agent.permittedTools.isEmpty || provider.selectedModel?.allowsTools == false
@@ -59,9 +55,18 @@ extension Workspace {
            let j = data.chats[i].turns.indices.last {
             data.chats[i].turns[j].recovery = RunRecovery(endpoint: provider.endpoint, chatOnly: true)
         }
-        save()
+        guard save() else {
+            finish("Interrupted")
+            return
+        }
         let started = Date()
         task = Task {
+            let window = BackgroundWindow { [weak self] in
+                guard let self, self.running == id else { return }
+                self.stop()
+                self.save()
+            }
+            defer { window.end() }
             do {
                 if chatOnly {
                     let usage = try await provider.stream(history, images: images, observe: retryObserver(for: id)) { text in
@@ -73,7 +78,7 @@ extension Workspace {
                                        images: images, startingAt: recovery ?? RunRecovery(endpoint: provider.endpoint))
                 }
                 recordDuration(started, in: id)
-                finish(Task.isCancelled ? "Stopped" : "Completed")
+                finish(window.expired ? "Interrupted" : (Task.isCancelled ? "Stopped" : "Completed"))
                 if !Task.isCancelled { compactIfNeeded(id) }
             } catch {
                 let cancelled = Task.isCancelled || error is CancellationError
@@ -83,13 +88,21 @@ extension Workspace {
                     if !Self.canResume(error) { data.chats[i].turns[j].recovery = nil }
                 }
                 recordDuration(started, in: id)
-                finish(cancelled ? "Stopped" : "Failed")
+                finish(window.expired ? "Interrupted" : (cancelled ? "Stopped" : "Failed"))
             }
         }
     }
 
+    func conversationHistory(_ current: Conversation, prompt: String) -> [[String: String]] {
+        var messages = [["role": "system", "content": current.agent.instructions + ReplyDrawing.instruction +
+                         "\nFor a bar chart use a fenced chart block with a JSON object mapping labels to numeric values."]]
+        messages += current.completedMessages
+        messages.append(["role": "user", "content": prompt])
+        return messages
+    }
+
     func append(_ text: String, to id: UUID) {
-        guard running == id, let i = data.chats.firstIndex(where: { $0.id == id }),
+        guard running == id || parallelReplies[id] != nil, let i = data.chats.firstIndex(where: { $0.id == id }),
               let j = data.chats[i].turns.indices.last else { return }
         data.chats[i].turns[j].reply += text
     }
