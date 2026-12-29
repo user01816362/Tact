@@ -29,7 +29,7 @@ struct ProfileSettings: View {
                 NavigationLink {
                     DictationSettings()
                 } label: {
-                    Label("Dictation", systemImage: "waveform")
+                    Label("Voice and dictation", systemImage: "waveform")
                 }
                 NavigationLink {
                     SystemsView()
@@ -45,6 +45,9 @@ struct ProfileSettings: View {
                     NotificationSettings()
                 } label: {
                     Label("Notifications", systemImage: "bell")
+                }
+                NavigationLink { TransferSettings() } label: {
+                    Label("Transfer settings", systemImage: "square.and.arrow.down")
                 }
                 NavigationLink {
                     StorageSettings()

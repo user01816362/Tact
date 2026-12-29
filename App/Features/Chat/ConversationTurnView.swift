@@ -29,6 +29,7 @@ struct ConversationTurnView: View {
                     Spacer(minLength: 4)
                     if turn.status != "Running" {
                         Menu {
+                            ReadReplyButton(id: turn.id, text: turn.reply)
                             Button("Message details", systemImage: "info.circle") { details = true }
                             Button("Edit in new chat", systemImage: "pencil", action: onEdit)
                             Button("Try again in new chat", systemImage: "arrow.clockwise", action: onRetry)

@@ -3,6 +3,7 @@ import SwiftUI
 struct ChatComposer: View {
     @State private var voice = InlineDictation()
     @Environment(Workspace.self) private var workspace
+    @Environment(\.scenePhase) private var phase
     @Binding var text: String
     let conversationID: UUID?
     let agent: Agent
@@ -42,6 +43,16 @@ struct ChatComposer: View {
             }
         }
         .tactContentWidth(880)
+        .onChange(of: workspace.running) { previous, current in
+            guard let conversationID, previous == conversationID, current == nil,
+                  phase == .active, workspace.presentation == nil, !metrics,
+                  workspace.data.readReplies == true, !voice.active,
+                  let chat = workspace.data.chats.first(where: { $0.id == conversationID }),
+                  !chat.isChannel, let turn = chat.turns.last, turn.status == "Completed",
+                  chat.isBot ? workspace.tab == .bots : workspace.tab == .chat else { return }
+            workspace.speech.read(turn.reply, id: turn.id, voice: workspace.data.replyVoice)
+        }
+        .onDisappear { workspace.speech.stop() }
         .sheet(isPresented: $metrics) {
             NavigationStack { ChatContext(agentID: agent.id, conversationID: conversationID) }
                 .presentationDetents([.medium, .large])

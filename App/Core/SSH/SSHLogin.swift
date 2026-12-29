@@ -3,7 +3,12 @@ import NIOCore
 import NIOSSH
 
 struct SSHLogin: Sendable {
-    let id = UUID()
+    let target: SSHAccount
+    let jump: SSHAccount?
+    var label: String { target.label + (jump.map { " ← " + $0.label } ?? "") }
+}
+
+struct SSHAccount: Sendable {
     let host: String
     let port: Int
     let user: String
@@ -16,10 +21,10 @@ struct SSHLogin: Sendable {
 enum SSHFailure: Error { case keyMismatch, disconnected, oversized, invalid }
 
 final class SSHAuthentication: NIOSSHClientServerAuthenticationDelegate, NIOSSHClientUserAuthenticationDelegate {
-    private let login: SSHLogin
+    private let login: SSHAccount
     private var offered = false
 
-    init(_ login: SSHLogin) { self.login = login }
+    init(_ login: SSHAccount) { self.login = login }
 
     func validateHostKey(hostKey: NIOSSHPublicKey, validationCompletePromise: EventLoopPromise<Void>) {
         guard hostKey == login.key else {

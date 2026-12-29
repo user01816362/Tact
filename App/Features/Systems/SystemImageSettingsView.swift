@@ -96,7 +96,7 @@ struct SystemImageSettingsView: View {
             guard !Task.isCancelled else { return }
             versions = found
             if !found.contains(where: { $0.name == selectedVersion }) {
-                selectedVersion = found.first?.name ?? ""
+                selectedVersion = found.first(where: { $0.name == "latest" })?.name ?? found.first?.name ?? ""
             }
             if found.isEmpty { failure = "No matching tags were returned from this registry." }
         } catch {

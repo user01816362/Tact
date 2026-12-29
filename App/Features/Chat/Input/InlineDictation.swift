@@ -21,6 +21,7 @@ final class InlineDictation {
 
     func begin(locale: Locale, draft: Binding<String>, workspace: Workspace) {
         guard !active else { return }
+        workspace.speech.stop()
         let token = UUID()
         recording = token
         original = draft.wrappedValue
@@ -58,7 +59,8 @@ final class InlineDictation {
                     uploading = true
                     update(try await service.transcript(audio: data, provider: provider))
                 } else {
-                    try await LiveDictation.listen(locale: locale, meter: meter, update: update)
+                    let selected = workspace.data.dictationLocale.map { Locale(identifier: $0) } ?? locale
+                    try await LiveDictation.listen(locale: selected, meter: meter, update: update)
                 }
             } catch {
                 if recording == token && !Task.isCancelled { workspace.issue = error.localizedDescription }

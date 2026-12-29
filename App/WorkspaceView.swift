@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct WorkspaceView: View {
+    @Environment(\.scenePhase) private var phase
     let profiles: Profiles
 
     var body: some View {
@@ -68,6 +69,9 @@ struct WorkspaceView: View {
         .onChange(of: workspace.data.chats.count + (workspace.data.rooms?.count ?? 0)) {
             workspace.publishSnapshot()
         }
+        .onChange(of: phase) { if phase != .active { workspace.speech.stop() } }
+        .onChange(of: workspace.tab) { workspace.speech.stop() }
+        .onDisappear { workspace.speech.stop() }
         .environment(workspace)
         .environment(profiles)
         .id(workspace.profile)

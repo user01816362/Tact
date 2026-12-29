@@ -10,7 +10,7 @@ struct ImageSource: Identifiable, Codable, Sendable {
 
     var valid: Bool {
         guard !name.isEmpty, let url = URL(string: address), url.scheme == "https",
-              url.host != nil, url.user == nil, url.password == nil, url.query == nil else { return false }
+              url.host != nil, url.user == nil, url.password == nil, url.query == nil, url.fragment == nil else { return false }
         return catalog || checksum.wholeMatch(of: #/[A-Fa-f0-9]{64}/#) != nil
     }
 

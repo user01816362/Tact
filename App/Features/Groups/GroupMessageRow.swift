@@ -37,6 +37,7 @@ struct GroupMessageRow: View {
                 Menu {
                     Button("Reply", systemImage: "arrowshape.turn.up.left", action: onReply)
                     if message.author != nil {
+                        if message.state == "Completed" { ReadReplyButton(id: message.id, text: message.body) }
                         Button("Regenerate", systemImage: "arrow.clockwise", action: onRetry)
                             .disabled(!canRetry || message.state == "Running")
                     }

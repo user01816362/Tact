@@ -5,6 +5,7 @@ struct DictationSettings: View {
 
     var body: some View {
         List {
+            SpeechPreferences()
             Button {
                 apply(nil)
             } label: {
@@ -37,7 +38,7 @@ struct DictationSettings: View {
                 SpeechModelPicker(provider: provider, select: apply)
             }
         }
-        .navigationTitle("Dictation")
+        .navigationTitle("Voice and dictation")
     }
 
     private func apply(_ value: Transcription?) {

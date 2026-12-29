@@ -68,6 +68,9 @@ struct SystemsView: View {
                 Text("Saved registry sources")
             }
 
+            NavigationLink { ImageImport() } label: {
+                Label("Import system image", systemImage: "square.and.arrow.down")
+            }
             SourceList()
         }
         .searchable(text: $search, prompt: "Search operating systems")

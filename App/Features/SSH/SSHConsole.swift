@@ -4,11 +4,9 @@ import NIOSSH
 struct SSHConsole: View {
     @Environment(Workspace.self) private var workspace
     let owner: Identity
-    @State private var host = ""
-    @State private var port = "22"
-    @State private var username = ""
-    @State private var password = ""
-    @State private var publicKey = ""
+    @State private var target = SSHAccountDraft()
+    @State private var jump = SSHAccountDraft()
+    @State private var useJump = false
     @State private var command = ""
     @State private var output = ""
     @State private var failure: String?
@@ -43,14 +41,14 @@ struct SSHConsole: View {
                     Text("Output is limited to 64 KiB. Closing the connection may leave a remote process running.")
                 }
             } else {
+                Section("Destination") { SSHAccountFields(draft: $target) }
                 Section {
-                    TextField("Host", text: $host).keyboardType(.URL)
-                    TextField("Port", text: $port).keyboardType(.numberPad)
-                    TextField("Username", text: $username).textContentType(.username)
-                    SecureField("Password", text: $password).textContentType(.password)
-                    TextField("OpenSSH host public key", text: $publicKey, axis: .vertical).lineLimit(1...4)
+                    Toggle("Use SSH jump host", isOn: $useJump)
+                    if useJump { SSHAccountFields(draft: $jump) }
+                }
+                Section {
                     Button("Use for this session") { configure() }
-                        .disabled(host.isEmpty || username.isEmpty || password.isEmpty || publicKey.isEmpty || workspace.running != nil)
+                        .disabled(workspace.running != nil)
                 } footer: {
                     Text("Get the host public key from your server administrator. Tact verifies it on every connection. Login details stay in memory for this identity. Enable SSH in Tool access separately to let a private chat run commands.")
                 }
@@ -64,14 +62,14 @@ struct SSHConsole: View {
     }
 
     private func configure() {
-        guard let number = Int(port), (1...65535).contains(number),
-              host.rangeOfCharacter(from: .whitespacesAndNewlines) == nil, !host.contains("/"),
-              let key = try? NIOSSHPublicKey(openSSHPublicKey: publicKey.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+        let gateway = useJump ? jump.account : nil
+        guard let account = target.account, !useJump || gateway != nil else {
             failure = String(localized: "Check the host, port and OpenSSH public key.")
             return
         }
-        workspace.ssh[owner.id] = SSHLogin(host: host, port: number, user: username, password: password, key: key)
-        password = ""
+        workspace.ssh[owner.id] = SSHLogin(target: account, jump: gateway)
+        target.password = ""
+        jump.password = ""
         failure = nil
     }
 

@@ -20,6 +20,10 @@ struct MessageBar<Leading: View>: View {
     }
 
     var body: some View {
+        if workspace.speech.playing != nil {
+            Button("Stop speaking", systemImage: "stop.fill") { workspace.speech.stop() }
+                .buttonStyle(.glass)
+        }
         if voice.active {
             DictationStatus(voice: voice, text: $text, allowsAutomatic: allowsAutomatic, send: send)
         }
