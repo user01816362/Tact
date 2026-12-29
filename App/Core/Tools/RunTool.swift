@@ -46,6 +46,11 @@ extension Workspace {
                 else { throw Provider.Failure.changed }
                 do { output = .success(try await repository.publish(step.operation, fields: arguments)) }
                 catch { throw RepositoryPublicationError() }
+            } else if step.operation == "github_diagnostics" {
+                guard let repository = repositories[agent.id], let run = Int(arguments["run"] ?? ""), run > 0,
+                      data.chats.contains(where: { $0.id == conversation && $0.repositorySession == repository.id && request.owner.owns($0) })
+                else { throw Provider.Failure.changed }
+                output = .success(try await repository.diagnostics(run: run))
             } else if step.operation == "github_read" {
                 guard let repository = repositories[agent.id], step.remoteTool == "GitHub · " + repository.name,
                       data.chats.contains(where: { $0.id == conversation && $0.repositorySession == repository.id && request.owner.owns($0) }),

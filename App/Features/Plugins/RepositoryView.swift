@@ -30,34 +30,46 @@ struct RepositoryView: View {
                         Text(DisplayText.label(choice.title)).tag(choice)
                     }
                 }
-                Section {
-                    if loading { ProgressView() }
-                    else if let error { Text(error).foregroundStyle(.secondary) }
-                    else if rows.isEmpty { Text("No results") }
-                    ForEach(rows.indices, id: \.self) { index in
-                        Text(verbatim: rows[index]).textSelection(.enabled)
-                    }
+                if feed == .runs {
+                    WorkflowHistory(repository: repository).id(repository.id)
+                } else {
+                    feedRows(repository)
                 }
-                .task(id: feed) { await load(repository) }
-                .refreshable { await load(repository) }
             } else {
-                Section {
-                    TextField("owner/repository", text: $name)
-                    Toggle("Allow issues and draft pull requests", isOn: $publishing)
-                    SecureField(publishing ? String(localized: "Repository token") : String(localized: "Read-only token (optional)"), text: $token)
-                    Button("Connect") {
-                        workspace.repositories[owner] = GitHubRepository(name: name, token: token, publishing: publishing)
-                        token = ""
-                    }
-                    .disabled(GitHubRepository(name: name, token: token, publishing: publishing) == nil || workspace.running != nil)
-                } footer: {
-                    Text("Use a token scoped to one repository for private access. It stays in memory. Grant Read GitHub repository separately to share results with the model.")
-                }
+                connection
             }
         }
         .navigationTitle("GitHub")
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
+    }
+
+    private func feedRows(_ repository: GitHubRepository) -> some View {
+        Section {
+            if loading { ProgressView() }
+            else if let error { Text(error).foregroundStyle(.secondary) }
+            else if rows.isEmpty { Text("No results") }
+            ForEach(rows.indices, id: \.self) { index in
+                Text(verbatim: rows[index]).textSelection(.enabled)
+            }
+        }
+        .task(id: feed) { await load(repository) }
+        .refreshable { await load(repository) }
+    }
+
+    private var connection: some View {
+        Section {
+            TextField("owner/repository", text: $name)
+            Toggle("Allow issues and draft pull requests", isOn: $publishing)
+            SecureField(publishing ? String(localized: "Repository token") : String(localized: "Read-only token (optional)"), text: $token)
+            Button("Connect") {
+                workspace.repositories[owner] = GitHubRepository(name: name, token: token, publishing: publishing)
+                token = ""
+            }
+            .disabled(GitHubRepository(name: name, token: token, publishing: publishing) == nil || workspace.running != nil)
+        } footer: {
+            Text("Use a token scoped to one repository for private access. It stays in memory. Grant Read GitHub repository separately to share results with the model.")
+        }
     }
 
     private func load(_ repository: GitHubRepository) async {

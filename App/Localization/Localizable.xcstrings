@@ -1,6 +1,15 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Artifacts": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"المخرجات"}}}},
+    "Annotations": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الملاحظات"}}}},
+    "Jobs": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"المهام"}}}},
+    "Showing up to 20 entries.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يُعرض ما يصل إلى ٢٠ عنصرًا."}}}},
+    "Expired": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"منتهي الصلاحية"}}}},
+    "No artifacts": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"لا توجد مخرجات"}}}},
+    "No annotations": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"لا توجد ملاحظات"}}}},
+    "Open on GitHub": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"فتح في GitHub"}}}},
+    "Read workflow diagnostics": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"قراءة تشخيصات سير العمل"}}}},
     "Image file": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"ملف صورة النظام"}}}},
     "No saved images": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"لا توجد صور أنظمة محفوظة"}}}},
     "Saved images": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"صور الأنظمة المحفوظة"}}}},

@@ -15,6 +15,9 @@ enum PluginChecks {
         precondition(payload?["draft"] as? Bool == true && draft.httpMethod == "POST")
         let runs = try GitHubRepository.decode(Data(#"{"workflow_runs":[{"name":"Test","conclusion":"success"}]}"#.utf8), .runs)
         precondition(runs == ["Test · success"])
+        let jobs = try JSONDecoder().decode(WorkflowReport.Jobs.self, from: Data(#"{"jobs":[{"id":42,"name":"iOS","status":"completed","conclusion":"failure","head_sha":"1234567890abcdef","check_run_url":"https://example.invalid/check-runs/92","steps":[{"name":"Archive","conclusion":"failure"}]}]}"#.utf8))
+        precondition(jobs.jobs.first?.check == 92 && jobs.jobs.first?.summary.contains("Archive") == true)
+        precondition(WorkflowReport.Query.annotations(92).path == "check-runs/92/annotations")
         let registry = Data("""
         {"servers":[{"_meta":{"io.modelcontextprotocol.registry/official":{"status":"active","isLatest":true}},
         "server":{"name":"example/demo","icons":[{"src":"https://localhost/image.png"},

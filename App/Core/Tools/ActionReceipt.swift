@@ -23,7 +23,7 @@ extension Workspace {
         }
         let repository = repositories[agent.id]
         let connected = repository != nil && chat.repositorySession == repository?.id
-        if !connected { current.extraGrants?.remove("github_read") }
+        if !connected { current.extraGrants?.subtract(["github_read", "github_diagnostics"]) }
         if !connected || repository?.publishing != true {
             current.extraGrants?.subtract(ToolSpec.publishes)
         }
