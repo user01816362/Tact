@@ -33,9 +33,13 @@ struct ChatView: View {
             .id(workspace.selected)
             .scrollDismissesKeyboard(.interactively)
             .safeAreaBar(edge: .bottom, spacing: 0) {
-                ChatComposer(text: $workspace.draft, conversationID: workspace.selected,
-                             agent: workspace.chatAgent, draftID: workspace.selected ?? workspace.chatAgent.id, send: workspace.send)
-                    .id(workspace.selected ?? workspace.chatAgent.id)
+                let key = workspace.selected ?? workspace.chatAgent.id
+                ChatComposer(text: Binding(
+                    get: { workspace.drafts[key] ?? "" },
+                    set: { workspace.drafts[key] = $0.isEmpty ? nil : $0 }
+                ), conversationID: workspace.selected,
+                             agent: workspace.chatAgent, draftID: key, send: workspace.send)
+                    .id(key)
             }
             .navigationTitle(workspace.chat?.agent.name ?? String(localized: "New chat"))
             .navigationBarTitleDisplayMode(.inline)

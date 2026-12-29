@@ -33,7 +33,8 @@ enum AgentAccent: String, CaseIterable {
     case blue, indigo, purple, pink, orange, green, teal
 
     static func color(for name: String?) -> Color {
-        switch AgentAccent(rawValue: name ?? "") ?? .blue {
+        guard let name, let accent = AgentAccent(rawValue: name) else { return .primary }
+        return switch accent {
         case .blue: .blue
         case .indigo: .indigo
         case .purple: .purple

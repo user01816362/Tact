@@ -7,6 +7,7 @@ struct TactApp: App {
     var body: some Scene {
         WindowGroup {
             WorkspaceView(profiles: profiles)
+                .tint(Color.primary)
         }
     }
 }

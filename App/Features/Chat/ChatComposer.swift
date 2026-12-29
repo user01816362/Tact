@@ -8,13 +8,12 @@ struct ChatComposer: View {
     var draftID: UUID?
     let send: () -> Void
     @State private var transferring = false
-    @State private var dictating = false
     @State private var metrics = false
 
     private var key: UUID { draftID ?? conversationID ?? agent.id }
     private var hasImages: Bool { workspace.images[key]?.isEmpty == false }
     private var canAutoSend: Bool {
-        guard workspace.running == nil, !hasImages, text.isEmpty, agent.access != .automatic,
+        guard workspace.running == nil, !hasImages, agent.access != .automatic,
               !workspace.data.provider(for: agent.id).model.isEmpty else { return false }
         if let bot = workspace.data.bot(agent.id) {
             return !bot.paused && workspace.tab == .bots
@@ -34,21 +33,12 @@ struct ChatComposer: View {
             AttachmentPreviews(key: key)
             ComposerModelBar(agent: agent, conversationID: conversationID) { metrics = true }
             MessageBar(prompt: "Message \(agent.name)", text: $text, conversationID: conversationID,
-                       valid: !transferring, hasAttachments: hasImages, dictate: { dictating = true },
-                       send: submit) {
-                ChatAttachmentMenu(text: $text, busy: $transferring, key: key, agent: agent) { dictating = true }
+                       valid: !transferring, hasAttachments: hasImages, allowsAutomatic: canAutoSend,
+                       send: submit) { dictate in
+                ChatAttachmentMenu(text: $text, busy: $transferring, key: key, agent: agent, dictate: dictate)
             }
         }
         .tactContentWidth(880)
-        .sheet(isPresented: $dictating) {
-            DictationView(canAutoSend: canAutoSend) { words, automatic in
-                let shouldSend = automatic && canAutoSend && !words.hasPrefix("/") && !words.hasPrefix("@")
-                let existing = workspace.drafts[key] ?? ""
-                workspace.drafts[key] = existing.isEmpty ? words : existing + " " + words
-                if shouldSend { send() }
-            }
-            .presentationDetents([.medium, .large])
-        }
         .sheet(isPresented: $metrics) {
             NavigationStack { ChatContext(agentID: agent.id, conversationID: conversationID) }
                 .presentationDetents([.medium, .large])

@@ -95,7 +95,7 @@ struct ProviderLabel: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                .foregroundStyle(selected ? Color.primary : Color.secondary)
             VStack(alignment: .leading, spacing: 3) {
                 Text(verbatim: provider.displayName).font(.headline)
                 Text(verbatim: provider.model).font(.subheadline).foregroundStyle(.secondary)

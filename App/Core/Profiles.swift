@@ -73,7 +73,7 @@ extension Workspace {
     func clearBrowserCache() {
         let types: Set<String> = [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache]
         for id in [profile] + data.participants.map(\.id) {
-            WKWebsiteDataStore(forIdentifier: id).removeData(ofTypes: types, modifiedSince: .distantPast) {}
+            BrowserStore.store(for: id).removeData(ofTypes: types, modifiedSince: .distantPast) {}
         }
     }
 

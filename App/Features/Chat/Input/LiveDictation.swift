@@ -14,7 +14,8 @@ enum LiveDictation {
         }
     }
 
-    @concurrent static func listen(locale: Locale, update: @escaping @MainActor @Sendable (String) -> Void) async throws {
+    @concurrent static func listen(locale: Locale, meter: @escaping @MainActor @Sendable (Double) -> Void,
+                                   update: @escaping @MainActor @Sendable (String) -> Void) async throws {
         guard await AVCaptureDevice.requestAccess(for: .audio) else { throw Failure.permission }
         guard let supported = await DictationTranscriber.supportedLocale(equivalentTo: locale),
               let microphone = AVCaptureDevice.default(.microphone, for: .audio, position: .unspecified)
@@ -30,7 +31,11 @@ enum LiveDictation {
         let analyzer = SpeechAnalyzer(modules: [transcriber])
         try Task.checkCancellation()
         start(provider.captureSession)
-        defer { stop(provider.captureSession) }
+        let monitor = AudioMeter.monitor(provider.captureSession, update: meter)
+        defer {
+            monitor?.cancel()
+            stop(provider.captureSession)
+        }
         await update("")
         try await withThrowingDiscardingTaskGroup { group in
             group.addTask {

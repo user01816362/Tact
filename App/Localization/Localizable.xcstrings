@@ -166,6 +166,7 @@
     "Data and credentials": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"البيانات وبيانات الدخول"}}}},
     "Date": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"التاريخ"}}}},
     "Declined": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مرفوض"}}}},
+    "Discard dictation": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تجاهل الإملاء"}}}},
     "Default": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الافتراضي"}}}},
     "Delegate work": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تفويض العمل"}}}},
     "Delete": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"حذف"}}}},

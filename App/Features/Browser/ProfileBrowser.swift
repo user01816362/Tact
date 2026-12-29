@@ -64,7 +64,7 @@ struct ProfileBrowser: View {
         .onAppear {
             guard page == nil else { return }
             var configuration = WebPage.Configuration()
-            configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: id)
+            configuration.websiteDataStore = BrowserStore.store(for: id)
             page = WebPage(configuration: configuration, navigationDecider: BrowserPolicy())
             requested = initialURL
             address = initialURL?.absoluteString ?? ""

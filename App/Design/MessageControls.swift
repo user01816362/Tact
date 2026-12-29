@@ -6,20 +6,34 @@ struct MessageBar<Leading: View>: View {
     let conversationID: UUID?
     var valid = true
     var hasAttachments = false
-    var dictate: (() -> Void)? = nil
+    var allowsAutomatic = false
+    @Environment(Workspace.self) private var workspace
+    @Environment(\.locale) private var locale
+    @Environment(\.scenePhase) private var phase
+    @State private var voice = InlineDictation()
     let send: () -> Void
-    @ViewBuilder let leading: () -> Leading
+    @ViewBuilder let leading: (@escaping () -> Void) -> Leading
+
+    private func begin() {
+        guard phase == .active, workspace.running == nil else { return }
+        voice.begin(locale: locale, draft: $text, workspace: workspace)
+    }
 
     var body: some View {
+        if voice.active {
+            DictationStatus(voice: voice, text: $text, allowsAutomatic: allowsAutomatic, send: send)
+        }
         GlassEffectContainer(spacing: 4) {
             HStack(alignment: .bottom, spacing: 8) {
-                leading()
+                leading(begin)
+                    .disabled(voice.active)
                     .labelStyle(.iconOnly)
                     .buttonStyle(.glass)
                     .buttonBorderShape(.circle)
                     .controlSize(.large)
                     .frame(width: 48, height: 48)
                 TextField(prompt, text: $text, axis: .vertical)
+                    .disabled(voice.active)
                     .lineLimit(1...6)
                     .textFieldStyle(.plain)
                     .padding(.horizontal, 16)
@@ -28,7 +42,7 @@ struct MessageBar<Leading: View>: View {
                     .glassEffect(.regular, in: .rect(cornerRadius: 24))
                 RunAction(conversationID: conversationID, valid: valid,
                           hasContent: hasAttachments || !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                          dictate: dictate, send: send)
+                          voice: voice, dictate: begin, send: send)
                     .labelStyle(.iconOnly)
                     .buttonBorderShape(.circle)
                     .controlSize(.large)
@@ -39,6 +53,10 @@ struct MessageBar<Leading: View>: View {
         .padding(.top, 6)
         .padding(.bottom, 10)
         .tactContentWidth(880)
+        .onDisappear { voice.stop() }
+        .onChange(of: phase) { if phase != .active { voice.stop() } }
+        .onChange(of: workspace.running) { if workspace.running != nil { voice.stop() } }
+        .onChange(of: workspace.presentation != nil) { if workspace.presentation != nil { voice.stop() } }
     }
 }
 
@@ -47,11 +65,15 @@ private struct RunAction: View {
     let conversationID: UUID?
     let valid: Bool
     let hasContent: Bool
-    let dictate: (() -> Void)?
+    let voice: InlineDictation
+    let dictate: () -> Void
     let send: () -> Void
 
     var body: some View {
-        if let running = workspace.running {
+        if voice.active {
+            Button("Stop recording", systemImage: "stop.fill") { voice.stop() }
+                .buttonStyle(.glassProminent)
+        } else if let running = workspace.running {
             if running == conversationID {
                 Button("Stop", systemImage: "stop.fill") {
                     guard workspace.running == conversationID else { return }
@@ -64,7 +86,7 @@ private struct RunAction: View {
                     .buttonStyle(.glass)
                     .accessibilityHint("Another conversation is running")
             }
-        } else if !hasContent, let dictate {
+        } else if !hasContent {
             Button("Dictate", systemImage: "mic", action: dictate)
                 .buttonStyle(.glass)
                 .disabled(!valid)

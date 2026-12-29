@@ -30,6 +30,7 @@ struct AgentIdentitySection: View {
                 }
             }
             Picker("Color", selection: $agent.accent) {
+                Text("Default").tag(nil as String?)
                 ForEach(AgentAccent.allCases, id: \.self) { accent in
                     Label {
                         Text(DisplayText.label(accent.rawValue.capitalized))
@@ -37,7 +38,7 @@ struct AgentIdentitySection: View {
                         Image(systemName: "circle.fill")
                             .foregroundStyle(AgentAccent.color(for: accent.rawValue))
                     }
-                    .tag(accent == .blue ? nil : Optional(accent.rawValue))
+                    .tag(Optional(accent.rawValue))
                 }
             }
         }

@@ -1,0 +1,58 @@
+import SwiftUI
+
+struct DictationStatus: View {
+    @Environment(\.scenePhase) private var phase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Bindable var voice: InlineDictation
+    @Binding var text: String
+    let allowsAutomatic: Bool
+    let send: () -> Void
+    @State private var countdown = 0
+
+    private var eligible: Bool {
+        allowsAutomatic && voice.startedEmpty && phase == .active && voice.listening &&
+            !text.hasPrefix("/") && !text.hasPrefix("@")
+    }
+
+    var body: some View {
+        HStack {
+            if voice.listening {
+                HStack(spacing: 2) {
+                    ForEach(voice.levels.indices, id: \.self) { index in
+                        Capsule().frame(width: 3, height: 3 + 21 * voice.levels[index])
+                    }
+                }
+                .frame(height: 26)
+                .animation(reduceMotion ? nil : .linear(duration: 0.08), value: voice.levels)
+                .accessibilityLabel("Listening…")
+                if eligible {
+                    Toggle("Send after 4 seconds without changes", isOn: $voice.automatic)
+                        .font(.caption)
+                        .toggleStyle(.button)
+                }
+                if countdown > 0 && voice.automatic {
+                    Text("Sending in \(countdown)…").font(.caption).monospacedDigit()
+                }
+            } else {
+                ProgressView("Preparing dictation…").controlSize(.small)
+            }
+            Spacer(minLength: 0)
+            Button("Discard dictation", systemImage: "xmark") { voice.discard($text) }
+                .labelStyle(.iconOnly)
+                .frame(width: 44, height: 44)
+        }
+        .padding(.horizontal)
+        .onChange(of: eligible) { if !eligible { voice.automatic = false } }
+        .task(id: eligible && voice.automatic ? voice.revision : nil) {
+            countdown = 0
+            let words = text
+            guard eligible, voice.automatic, !words.isEmpty else { return }
+            for seconds in (1...4).reversed() {
+                countdown = seconds
+                do { try await Task.sleep(for: .seconds(1)) } catch { return }
+            }
+            guard !Task.isCancelled, voice.active, eligible, voice.automatic, text == words else { return }
+            if await voice.finishForSend(), phase == .active, text == words { send() }
+        }
+    }
+}

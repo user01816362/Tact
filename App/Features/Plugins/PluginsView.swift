@@ -10,7 +10,7 @@ struct PluginsView: View {
             List {
                 Section {
                     NavigationLink {
-                        ConnectionsView(agent: owner)
+                        ChannelSettings(agent: owner)
                     } label: {
                         Label("Channels", systemImage: "bubble.left.and.bubble.right")
                     }

@@ -63,7 +63,7 @@ struct GroupComposer: View {
                 }
             }
             MessageBar(prompt: "Message or @mention", text: $draft.text, conversationID: room.id,
-                       valid: (try? result.get()) != nil, send: send) {
+                       valid: (try? result.get()) != nil, send: send) { _ in
                 Button("Choose who replies", systemImage: draft.targets.isEmpty ? "person.2" : "person.2.fill") {
                     choosing = true
                 }
