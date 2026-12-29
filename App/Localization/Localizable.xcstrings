@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Connect a host in the agent or bot SSH console first. After launch, choose Docker containers in that console to connect.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"اتصل بمضيف عبر طرفية SSH للوكيل أو البوت أولًا. بعد التشغيل اختر حاويات Docker في الطرفية للاتصال."}}}},
+    "The server pulls this tag and runs a Linux container without network access. It needs Docker, /bin/sh and sleep. The container stays on the server until you remove it.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يسحب الخادم الصورة ويشغّل حاوية لينكس دون شبكة. يلزم Docker و‎/bin/sh وsleep. تبقى الحاوية على الخادم حتى تزيلها."}}}},
+    "Limit: 1 CPU, 512 MB of memory and 128 processes.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الحد معالج واحد و٥١٢ ميغابايت و١٢٨ عملية."}}}},
+    "Invalid image reference": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مرجع الصورة غير صالح"}}}},
+    "Launch unconfirmed. Check Docker containers before retrying.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"لم يُؤكّد التشغيل. تحقق من حاويات Docker قبل إعادة المحاولة."}}}},
+    "Choose SSH host": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"اختيار مضيف SSH"}}}},
+    "Starting container": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"جارٍ بدء الحاوية"}}}},
+    "Start container?": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"بدء الحاوية؟"}}}},
+    "Start container": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"بدء الحاوية"}}}},
+    "Run on server": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تشغيل على الخادم"}}}},
     "Reads Docker metadata through SSH. Choosing a container replaces this connection. Start a new chat to use it.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تُقرأ معلومات Docker عبر SSH. اختيار حاوية يستبدل الاتصال الحالي. ابدأ محادثة جديدة لاستخدامه."}}}},
     "Find running containers": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"البحث عن الحاويات قيد التشغيل"}}}},
     "Docker containers": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"حاويات Docker"}}}},

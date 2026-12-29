@@ -8,6 +8,10 @@ enum WorkspaceChecks {
         precondition(ActivityRoute("bad/" + route.identifier) == nil)
         let complete = ActivityRoute(profile: route.profile, conversation: route.conversation, task: route.task)
         precondition(complete != route && ActivityRoute(complete.identifier) == complete)
+        let launch = ContainerLaunch(registry: "docker.io", repository: "library/example", tag: "1.0")!
+        precondition(launch.command.contains("--network=none") && launch.command.contains("--cap-drop=ALL"))
+        precondition(ContainerLaunch(registry: "docker.io", repository: "library/example", tag: "tag;echo") == nil)
+        precondition(ContainerLaunch(registry: "docker.io", repository: "library/../other", tag: "1") == nil)
         let container = String(repeating: "a", count: 64)
         precondition(RemoteShell.docker(id: "invalid", offline: false) == nil)
         let row = container + "\tfixture\timage\tnone"

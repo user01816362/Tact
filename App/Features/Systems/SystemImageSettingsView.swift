@@ -36,6 +36,10 @@ struct SystemImageSettingsView: View {
                 Task { await loadVersions() }
             }
 
+            if !loading && versions.contains(where: { $0.name == selectedVersion }) {
+                NavigationLink("Run on server") { RemoteLaunchView(source: source, tag: selectedVersion) }
+            }
+
             Section {
                 if downloadTask != nil {
                     HStack {

@@ -25,6 +25,10 @@ audience: [users]
 
 Open **Operating systems → Saved images** for files at the root of the current profile’s Library. In an agent or bot folder, long-press an image and choose **Image file**. Export the file and calculate its SHA-256. Share the checksum separately and compare it on the receiving device. This digest covers the complete archive. A registry manifest digest identifies a different object. Matching checksums establish file integrity only. These files do not include a running machine’s state.
 
+## Run a selected tag on a server
+
+Choose a fetched tag, then **Run on server**. Check the SSH destination, image and generated container name. The server pulls the current tag for its own architecture and starts a container with networking disabled. Use a trusted image with a shell and sleep utility. The server needs Docker access and uses its own credentials. A tag can change after selection. This operation is independent of the local archive. If confirmation is lost, look for the generated name before retrying. Choose the running container from the SSH console and start a new private chat. Manage shutdown and removal on the host.
+
 ## Choose a distribution and version
 
 Open **Profile menu → Settings → Operating systems**. Tact searches Docker Hub’s official-image index and displays the repository names and descriptions returned by the provider. The initial query is `linux`; replace it with another search term to find more results. Open a repository to fetch its current tags, then choose a version from the menu. Search results can cover different image types; Tact confirms Linux ARM64 support in the selected image manifest before download.
