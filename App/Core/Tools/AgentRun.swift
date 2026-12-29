@@ -23,6 +23,7 @@ extension Workspace {
             let current = effectiveAgent(agent)
             guard state.canResume(with: current) else { throw Provider.Failure.changed }
             let permitted = current.permittedTools.filter { spec in
+                if spec.id == "github_read" && repositories[owner.id] == nil { return false }
                 if spec.id == "ssh_exec" && ssh[owner.id] == nil { return false }
                 return !chat.isChannel || !ToolSpec.optional.contains(where: { $0.id == spec.id })
             }
@@ -56,6 +57,9 @@ extension Workspace {
                 step.remoteTool = live.pluginTitle(for: call.operation)
                 if call.operation == "ssh_exec", let login = ssh[owner.id] {
                     step.remoteTool = "SSH · " + login.label
+                }
+                if call.operation == "github_read", let repository = repositories[owner.id] {
+                    step.remoteTool = "GitHub · " + repository.name
                 }
                 let request = ToolReview(owner: owner, step: step, agentName: agent.name, arguments: call.input)
                 let output = try await runTool(request, call: call, conversation: conversation,

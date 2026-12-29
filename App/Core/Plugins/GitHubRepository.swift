@@ -1,0 +1,73 @@
+import Foundation
+
+struct GitHubRepository: Sendable {
+    enum Feed: String, CaseIterable {
+        case branches, commits, issues, pulls, releases, runs
+
+        var title: String {
+            switch self {
+            case .branches: "Branches"
+            case .commits: "Commits"
+            case .issues: "Issues and pull requests"
+            case .pulls: "Pull requests"
+            case .releases: "Releases"
+            case .runs: "Workflow runs"
+            }
+        }
+    }
+
+    let name: String
+    private let token: String
+
+    init?(name: String, token: String) {
+        let value = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard value.wholeMatch(of: #/[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}/#) != nil,
+              !value.hasSuffix("/."), !value.hasSuffix("/.."), !token.contains(where: { $0.isNewline }) else { return nil }
+        self.name = value
+        self.token = token
+    }
+
+    func request(_ feed: Feed) -> URLRequest {
+        let path = feed == .runs ? "actions/runs" : feed.rawValue
+        let url = URL(string: "https://api.github.com/repos/")!.appending(path: name + "/" + path)
+        var request = URLRequest(url: url.appending(queryItems: [URLQueryItem(name: "per_page", value: "20")]))
+        request.setValue("Tact-iOS", forHTTPHeaderField: "User-Agent")
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        request.setValue("2026-03-10", forHTTPHeaderField: "X-GitHub-Api-Version")
+        if !token.isEmpty { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
+        return request
+    }
+
+    func load(_ feed: Feed) async throws -> [String] {
+        let (stream, _) = try await NetworkClient.open(request(feed), observe: nil)
+        defer { stream.task.cancel() }
+        var bytes = Data()
+        for try await byte in stream {
+            guard bytes.count < 4_194_304 else { throw Provider.Failure.limit }
+            bytes.append(byte)
+        }
+        let rows = try Self.decode(bytes, feed)
+        guard token.isEmpty || !rows.contains(where: { $0.contains(token) }) else { throw Provider.Failure.incomplete }
+        return rows
+    }
+
+    static func decode(_ bytes: Data, _ feed: Feed) throws -> [String] {
+        typealias Fields = [String: Any]
+        let json = try JSONSerialization.jsonObject(with: bytes)
+        let payload = feed == .runs ? (json as? Fields)?["workflow_runs"] : json
+        guard let items = payload as? [Fields] else { throw URLError(.cannotParseResponse) }
+        return items.prefix(20).map { item in
+            let commit = item["commit"] as? Fields
+            let values: [Any?]
+            switch feed {
+            case .branches: values = [item["name"], commit?["sha"]]
+            case .commits: values = [item["sha"], commit?["message"]]
+            case .issues, .pulls: values = [item["number"], item["title"], item["html_url"]]
+            case .releases: values = [item["tag_name"], item["name"], item["html_url"]]
+            case .runs: values = [item["name"], item["status"], item["conclusion"], item["html_url"]]
+            }
+            let parts = values.compactMap { ($0 as? String) ?? ($0 as? NSNumber)?.stringValue }
+            return String(parts.joined(separator: " · ").prefix(600))
+        }
+    }
+}

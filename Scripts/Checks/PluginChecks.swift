@@ -2,6 +2,12 @@ import Foundation
 
 enum PluginChecks {
     static func verify() throws {
+        let repo = GitHubRepository(name: "example/project", token: "fixture")!
+        precondition(repo.request(.runs).url?.path == "/repos/example/project/actions/runs")
+        precondition(repo.request(.issues).url?.absoluteString.contains("fixture") == false)
+        precondition(GitHubRepository(name: "example/..", token: "") == nil)
+        let runs = try GitHubRepository.decode(Data(#"{"workflow_runs":[{"name":"Test","conclusion":"success"}]}"#.utf8), .runs)
+        precondition(runs == ["Test · success"])
         let registry = Data("""
         {"servers":[{"_meta":{"io.modelcontextprotocol.registry/official":{"status":"active","isLatest":true}},
         "server":{"name":"example/demo","icons":[{"src":"https://localhost/image.png"},

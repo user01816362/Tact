@@ -10,6 +10,11 @@ struct PluginsView: View {
             List {
                 Section {
                     NavigationLink {
+                        RepositoryView(owner: id)
+                    } label: {
+                        Label("GitHub", systemImage: "point.3.connected.trianglepath.dotted")
+                    }
+                    NavigationLink {
                         ChannelSettings(agent: owner)
                     } label: {
                         Label("Channels", systemImage: "bubble.left.and.bubble.right")

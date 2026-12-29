@@ -1,0 +1,73 @@
+import SwiftUI
+
+struct RepositoryView: View {
+    @Environment(Workspace.self) private var workspace
+    let owner: UUID
+    @State private var name = ""
+    @State private var token = ""
+    @State private var feed = GitHubRepository.Feed.runs
+    @State private var rows: [String] = []
+    @State private var loading = false
+    @State private var error: String?
+
+    var body: some View {
+        Form {
+            if let repository = workspace.repositories[owner] {
+                Section {
+                    Text(verbatim: repository.name)
+                    Button("Disconnect", role: .destructive) {
+                        workspace.repositories[owner] = nil
+                        rows = []
+                        error = nil
+                    }
+                    .disabled(workspace.running != nil)
+                }
+                Picker("Show", selection: $feed) {
+                    ForEach(GitHubRepository.Feed.allCases, id: \.self) { choice in
+                        Text(DisplayText.label(choice.title)).tag(choice)
+                    }
+                }
+                Section {
+                    if loading { ProgressView() }
+                    else if let error { Text(error).foregroundStyle(.secondary) }
+                    else if rows.isEmpty { Text("No results") }
+                    ForEach(rows.indices, id: \.self) { index in
+                        Text(verbatim: rows[index]).textSelection(.enabled)
+                    }
+                }
+                .task(id: feed) { await load(repository) }
+                .refreshable { await load(repository) }
+            } else {
+                Section {
+                    TextField("owner/repository", text: $name)
+                    SecureField("Read-only token (optional)", text: $token)
+                    Button("Connect") {
+                        workspace.repositories[owner] = GitHubRepository(name: name, token: token)
+                        token = ""
+                    }
+                    .disabled(GitHubRepository(name: name, token: token) == nil || workspace.running != nil)
+                } footer: {
+                    Text("Use a token scoped to one repository for private access. It stays in memory. Grant Read GitHub repository separately to share results with the model.")
+                }
+            }
+        }
+        .navigationTitle("GitHub")
+        .textInputAutocapitalization(.never)
+        .autocorrectionDisabled()
+    }
+
+    private func load(_ repository: GitHubRepository) async {
+        loading = true
+        error = nil
+        rows = []
+        do {
+            let result = try await repository.load(feed)
+            try Task.checkCancellation()
+            rows = result
+        } catch {
+            if Task.isCancelled { return }
+            self.error = error.localizedDescription
+        }
+        loading = false
+    }
+}

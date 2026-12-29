@@ -33,6 +33,7 @@ enum WorkspacePresentation: Identifiable {
     var selected: UUID?
     var newAgentID: UUID?
     let speech = ReplySpeech()
+    var repositories: [UUID: GitHubRepository] = [:]
     var ssh: [UUID: SSHLogin] = [:]
     var pages: [UUID: BrowserSession] = [:]
     var channels: [UUID: ChannelSession] = [:]
