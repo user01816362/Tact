@@ -49,7 +49,7 @@ struct RunRecovery: Codable, Sendable {
         let text: String
 
         init?(_ operation: String, _ arguments: [String: String]) {
-            if ToolSpec.publishes.contains(operation), let data = try? JSONSerialization.data(withJSONObject: arguments, options: [.sortedKeys]) {
+            if (ToolSpec.publishes.contains(operation) || operation == "ssh_exec" || operation.hasPrefix("team_") || operation == "create_bot"), let data = try? JSONSerialization.data(withJSONObject: arguments, options: [.sortedKeys]) {
                 name = operation
                 text = data.base64EncodedString()
                 return
@@ -72,9 +72,12 @@ struct RunRecovery: Codable, Sendable {
 
     func validate(_ calls: [ModelReply.Call]) throws {
         let previous = exchanges.flatMap(\.actions)
+        guard previous.count + calls.count <= 24 else { throw Provider.Failure.limit }
+        let delegations = calls.filter { $0.operation == "delegate" || $0.operation == "delegate_research" }
+        guard delegations.count <= (delegated ? 0 : 1) else { throw Provider.Failure.duplicate }
         var ids = Set(previous.map(\.id))
         var writes = Set<Write>()
-        for entry in previous where ToolSpec.publishes.contains(entry.operation) || entry.operation == "write_file" || entry.operation == "remember" || entry.operation.hasPrefix("mcp_") {
+        for entry in previous {
             let args = try JSONDecoder().decode([String: String].self, from: Data(entry.input.utf8))
             if let write = Write(entry.operation, args) { writes.insert(write) }
         }

@@ -1,6 +1,11 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Only selected messages and speaker names are included. Review the text for private information.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تشمل المشاركة الرسائل المحددة وأسماء المتحدثين فقط. راجع النص للتأكد من عدم وجود معلومات خاصة."}}}},
+    "Preview": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"معاينة"}}}},
+    "Share messages": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مشاركة الرسائل"}}}},
+    "Share drawing": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مشاركة الرسم"}}}},
+    "Prepare image": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تجهيز الصورة"}}}},
     "Connect a host in the agent or bot SSH console first. After launch, choose Docker containers in that console to connect.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"اتصل بمضيف عبر طرفية SSH للوكيل أو البوت أولًا. بعد التشغيل اختر حاويات Docker في الطرفية للاتصال."}}}},
     "The server pulls this tag and runs a Linux container without network access. It needs Docker, /bin/sh and sleep. The container stays on the server until you remove it.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يسحب الخادم الصورة ويشغّل حاوية لينكس دون شبكة. يلزم Docker و‎/bin/sh وsleep. تبقى الحاوية على الخادم حتى تزيلها."}}}},
     "Limit: 1 CPU, 512 MB of memory and 128 processes.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الحد معالج واحد و٥١٢ ميغابايت و١٢٨ عملية."}}}},

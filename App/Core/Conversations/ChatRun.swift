@@ -46,7 +46,7 @@ extension Workspace {
     func startTurn(_ current: Conversation, provider: Provider, recovery: RunRecovery?, images: [ImageAttachment]) {
         guard let turn = current.turns.last else { return }
         let agent = sessionAgent(current.agent, in: current)
-        var messages = [["role": "system", "content": agent.instructions +
+        var messages = [["role": "system", "content": agent.instructions + ReplyDrawing.instruction +
                          "\nFor a bar chart use a fenced chart block with a JSON object mapping labels to numeric values."]]
         messages += current.completedMessages
         messages.append(["role": "user", "content": turn.prompt])

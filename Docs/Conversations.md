@@ -55,6 +55,8 @@ While a private reply runs, type a follow-up or add photos and tap **Queue**. Yo
 
 ## Set tool access
 
+A direct tool turn has a budget of 24 parent actions across at most ten model exchanges. Repeated SSH commands, identical team requests and repeated delegation requests stop the batch before execution. Check the previous result before intentionally repeating an operation in a new turn.
+
 Tap a task notification to open its profile and Activity details. An approval notification opens a decision only when its original action is still pending. The notification itself never approves anything. Choose **Review later** to leave a request pending during the current app session. Return through **Activity → Needs attention**. Quitting interrupts the request. No pending approval is replayed after launch. **Approval expired** means a pending request was interrupted. **Outcome unconfirmed** means a remote action may have run. Check its destination before retrying. The activity details include the action ID.
 
 **Delegate workspace research** lets a private assistant request up to three file or folder reads. It receives the assignment separately from the parent history. Each read follows the parent’s permissions. It cannot read the root memory file, write files, call remote tools or delegate again. Ordinary parallel delegation remains tool-free. A turn uses one delegation mode. After a research result, recovery checkpoints stay off for that turn to avoid replaying previously authorized file contents.
@@ -94,6 +96,10 @@ In **Bots**, tap **+**. Choose a name and instructions or start from an existing
 - Swipe toward the trailing edge to pin a bot or the leading edge to pause it. Pausing stops a discussion if this bot is one of its selected speakers. Resume from its chat or settings.
 
 ## Run a discussion
+
+Use **Share messages** to select completed messages. Preview the speaker names and text before sharing. Message bodies can contain sensitive material. Private task histories and configuration are excluded.
+
+Agents and bots can return a diagram in a fenced `drawing` block. Choose **Prepare image** and **Share drawing** for an image, or copy the JSON source. Invalid drawings remain readable as code.
 
 Choose **Draft private assignment** on a completed message and select a member. Tact copies the message into a private draft. Edit it and check the recipient and tool access before sending. In the resulting private chat, **Open original message** returns to the source. **Draft reply to group** copies the latest completed reply into the group composer for review. Check its contents and recipients before sending. Tact preserves an existing group draft.
 

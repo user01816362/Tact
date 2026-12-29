@@ -93,3 +93,11 @@ The Settings system catalog searches Docker Hub’s official-image endpoint at r
 [`RegistryImageSource.swift`](../App/Core/Systems/RegistryImageSource.swift) stores user-selected registry sources in the active profile. [`OperatingSystemCatalog.swift`](../App/Core/Systems/OperatingSystemCatalog.swift) fetches repository metadata. [RegistryVersionCatalog.swift](../App/Core/Systems/RegistryVersionCatalog.swift) retrieves and sorts version tags. [`OCIImageArchive.swift`](../App/Core/Systems/OCIImageArchive.swift) writes the selected manifest, config and verified layer blobs into a standard OCI image layout archive. It checks each descriptor size and SHA-256 digest, caps a download at 8 GB, and checks free storage before writing.
 
 An OCI archive is a portable image package. It is not a booted Linux system or an iPhone VM. Execution requires a compatible runtime on a separate host; the iOS app stores and exports the image.
+
+## JIT-free extension boundary
+
+Tact targets a signed client that needs no JIT entitlement. SwiftUI draws validated shapes. Remote MCP tools describe capabilities as data. SSH and container processes run on the selected server. Adding a remote tool or drawing does not change the app binary. Native extensions and changes to the bundled compiler require a newly signed build.
+
+[Apple’s runtime security overview](https://support.apple.com/guide/security/security-of-runtime-process-sec15bfe098e/web) describes executable memory restrictions. [LiveContainer’s standalone setup](https://github.com/LiveContainer/livecontainer.github.io/blob/main/docs/installation/standalone.md) still requires signing guest applications in JIT-less mode. Keep guest IPA launching outside Tact. Avoid storing signing identities alongside chat credentials.
+
+[OMP’s loop](https://github.com/can1357/oh-my-pi/blob/main/packages/agent/src/agent-loop.ts) distinguishes steering and bounded retries. [Codex turn orchestration](https://github.com/openai/codex/blob/main/codex-rs/core/src/session/turn.rs) separates tool discovery and execution. [OpenCode policies](https://github.com/anomalyco/opencode/blob/dev/packages/core/src/permission/policy.ts) distinguish explicit grants. Tact keeps approval, limits, credential storage and recovery inside the client. The 24-action parent limit is a Tact design choice. A queued message begins a subsequent turn.

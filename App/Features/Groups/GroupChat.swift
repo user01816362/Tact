@@ -4,6 +4,7 @@ struct GroupChat: View {
     @Environment(Workspace.self) private var workspace
     let id: UUID
     var focus: UUID? = nil
+    @State private var exporting = false
     @State private var inbox = false
     @State private var editing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -95,6 +96,7 @@ struct GroupChat: View {
                     Button("Group inbox", systemImage: pending ? "tray.full.fill" : "tray") { inbox = true }
                 }
                 ToolbarOverflowMenu {
+                    Button("Share messages", systemImage: "square.and.arrow.up") { exporting = true }
                     Button("Edit group", systemImage: "person.2") { editing = true }
                     Button(room.pinned == true ? String(localized: "Unpin") : String(localized: "Pin"), systemImage: room.pinned == true ? "pin.slash" : "pin") {
                         workspace.togglePin(room)
@@ -108,6 +110,9 @@ struct GroupChat: View {
                 GroupTaskView(roomID: id, taskID: task, showsGroupLink: false)
             }
             .navigationDestination(isPresented: $inbox) { GroupInbox(id: id) }
+            .sheet(isPresented: $exporting) {
+                NavigationStack { GroupExport(room: room) }
+            }
             .sheet(isPresented: $editing) {
                 GroupPicker(setup: GroupSetup(room: room)) { _ in }
             }

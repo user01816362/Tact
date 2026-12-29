@@ -3,6 +3,10 @@ import Foundation
 enum AgentChecks {
     @MainActor
     static func verify() async throws {
+        let drawing = #"{"title":"Map","parts":[{"shape":"line","x":20,"y":20,"w":-20,"h":10}]}"#
+        precondition(ReplyDrawing.parse(drawing) != nil)
+        precondition(ReplyDrawing.parse(drawing.replacingOccurrences(of: "-20", with: "-21")) == nil)
+        precondition(ReplyDrawing.parse(drawing.replacingOccurrences(of: "line", with: "script")) == nil)
         var receipt = ToolStep(operation: "ssh_exec", filename: nil)
         receipt.finish(.interrupted)
         precondition(receipt.expiredApproval && !receipt.unconfirmed)
@@ -83,6 +87,14 @@ enum AgentChecks {
             fatalError("Accepted repeated memory write through file alias")
         } catch Provider.Failure.duplicate {}
 
+        do {
+            try checkpoint.validate([call("ssh_exec", ["command": "pwd"]), call("ssh_exec", ["command": "pwd"])])
+            fatalError("Repeated remote command")
+        } catch Provider.Failure.duplicate {}
+        do {
+            try checkpoint.validate((0..<24).map { _ in call("list_files", [:]) })
+            fatalError("Exceeded the total action budget")
+        } catch Provider.Failure.limit {}
         var states = [Int: ToolStep.State]()
         let answer = try await Delegation.collect(["first", "fail", "last"], execute: { task in
             if task == "fail" { throw URLError(.timedOut) }
