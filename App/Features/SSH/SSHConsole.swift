@@ -28,6 +28,14 @@ struct SSHConsole: View {
                 } footer: {
                     Text("Each command starts a new shell. Git and gh use the server’s installation and credentials.")
                 }
+                if case .host = login.shell {
+                    Section {
+                        NavigationLink("Interactive shell") { TerminalView(login: login) }
+                            .disabled(job != nil)
+                    } footer: {
+                        Text("Line input only. Leaving closes the shell. Input is visible, so avoid entering secrets.")
+                    }
+                }
                 Section {
                     TextField("Command", text: $command, axis: .vertical)
                         .font(.body.monospaced())

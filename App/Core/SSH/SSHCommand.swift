@@ -14,15 +14,7 @@ enum SSHCommand {
     static func run(_ command: String, login: SSHLogin) async throws -> SSHResponse {
         guard (1...4096).contains(command.utf8.count), !command.utf8.contains(0) else { throw SSHFailure.invalid }
         try Task.checkCancellation()
-        let bootstrap = ClientBootstrap(group: MultiThreadedEventLoopGroup.singleton)
-            .connectTimeout(.seconds(12))
-            .channelInitializer { channel in
-                channel.eventLoop.makeCompletedFuture {
-                    try install(login.jump ?? login.target, on: channel)
-                }
-            }
-        let first = login.jump ?? login.target
-        let connection = try await bootstrap.connect(host: first.host, port: first.port).get()
+        let connection = try await connect(login)
         let deadline = connection.eventLoop.scheduleTask(in: .seconds(60)) { connection.close(promise: nil) }
         defer {
             deadline.cancel()
@@ -58,5 +50,17 @@ enum SSHCommand {
                 return channel.eventLoop.makeFailedFuture(error)
             }
         }
+    }
+
+    static func connect(_ login: SSHLogin) async throws -> Channel {
+        let bootstrap = ClientBootstrap(group: MultiThreadedEventLoopGroup.singleton)
+            .connectTimeout(.seconds(12))
+            .channelInitializer { channel in
+                channel.eventLoop.makeCompletedFuture {
+                    try install(login.jump ?? login.target, on: channel)
+                }
+            }
+        let first = login.jump ?? login.target
+        return try await bootstrap.connect(host: first.host, port: first.port).get()
     }
 }

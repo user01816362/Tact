@@ -1,6 +1,13 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Connecting…": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"جارٍ الاتصال…"}}}},
+    "Shell connection failed": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تعذّر الاتصال بالطرفية"}}}},
+    "Shell options": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"خيارات الطرفية"}}}},
+    "Columns": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الأعمدة"}}}},
+    "Interrupt": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مقاطعة"}}}},
+    "Line input only. Leaving closes the shell. Input is visible, so avoid entering secrets.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الإدخال سطرًا بسطر. تُغلق الطرفية عند المغادرة. الإدخال ظاهر، فتجنّب إدخال الأسرار."}}}},
+    "Interactive shell": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"طرفية تفاعلية"}}}},
     "Publication unconfirmed. Check GitHub before trying again.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"لم يُؤكّد النشر. تحقق من GitHub قبل إعادة المحاولة."}}}},
     "Allow issues and draft pull requests": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"السماح بالمشكلات ومسودات طلبات السحب"}}}},
     "Repository token": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"رمز المستودع"}}}},
