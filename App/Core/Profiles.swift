@@ -11,6 +11,7 @@ import WebKit
     static let original = BrowserStoreID.originalProfile
     private(set) var entries: [Entry]
     private(set) var current: UUID
+    @ObservationIgnored private var notifications: NotificationRouter?
     private var sessions: [UUID: Workspace] = [:]
 
     init() {
@@ -25,6 +26,8 @@ import WebKit
             sessions[entry.id] = session
             if session.data.clearCache == true { session.clearBrowserCache() }
         }
+        notifications = NotificationRouter { [weak self] route in self?.open(route) }
+        UNUserNotificationCenter.current().delegate = notifications
     }
 
     var active: Workspace { sessions[current]! }
@@ -77,14 +80,15 @@ extension Workspace {
         }
     }
 
-    func notify(_ status: String) {
+    func notify(_ status: String, approval: UUID? = nil) {
         lastResult = status
         guard data.notifications == true else { return }
         let content = UNMutableNotificationContent()
         content.title = noticeName
         content.body = DisplayText.label(status)
         content.sound = .default
-        let request = UNNotificationRequest(identifier: profile.uuidString, content: content, trigger: nil)
+        let identifier = notificationRoute(approval: approval)?.identifier ?? profile.uuidString
+        let request = UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request, withCompletionHandler: nil)
     }
 }

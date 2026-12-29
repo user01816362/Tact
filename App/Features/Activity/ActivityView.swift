@@ -5,6 +5,7 @@ struct ActivityView: View {
     @State private var filter: ActivityItem.Kind?
 
     var body: some View {
+        @Bindable var workspace = workspace
         let items = workspace.data.activity(running: workspace.running, waiting: workspace.review != nil)
         let recent = items.filter { !$0.isCurrent && (filter == nil || $0.kind == filter) }
         let current = items.first(where: \.isCurrent)
@@ -62,6 +63,12 @@ struct ActivityView: View {
                     }
                 }
             }
+            .navigationDestination(item: $workspace.activityRoute) { route in
+                if route.profile == workspace.profile,
+                   let item = items.first(where: { $0.id == route.task && $0.conversationID == route.conversation }) {
+                    ActivityDestination(item: item)
+                }
+            }
             .navigationTitle("Activity")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -96,11 +103,7 @@ private struct ActivityLink: View {
 
     var body: some View {
         NavigationLink {
-            if item.kind == .group {
-                GroupTaskView(roomID: item.conversationID, taskID: item.id)
-            } else {
-                TurnDetailView(chatID: item.conversationID, turnID: item.id)
-            }
+            ActivityDestination(item: item)
         } label: {
             Label {
                 VStack(alignment: .leading, spacing: 4) {
@@ -114,6 +117,18 @@ private struct ActivityLink: View {
             } icon: {
                 Image(systemName: symbol)
             }
+        }
+    }
+}
+
+private struct ActivityDestination: View {
+    let item: ActivityItem
+
+    var body: some View {
+        if item.kind == .group {
+            GroupTaskView(roomID: item.conversationID, taskID: item.id)
+        } else {
+            TurnDetailView(chatID: item.conversationID, turnID: item.id)
         }
     }
 }

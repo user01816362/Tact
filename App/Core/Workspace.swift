@@ -59,6 +59,7 @@ enum WorkspacePresentation: Identifiable {
     var review: ToolReview?
     var decision: CheckedContinuation<ToolDecision, Never>?
     var presentation: WorkspacePresentation?
+    var activityRoute: ActivityRoute?
     var tab: WorkspaceTab = .chat
     var task: Task<Void, Never>?
     private var canSave = true

@@ -13,7 +13,7 @@ extension Workspace {
         } else {
             guard record(step, conversation: conversation) else { throw Provider.Failure.storage }
             answer = await withCheckedContinuation { continuation in
-                notify("Approval needed")
+                notify("Approval needed", approval: request.id)
                 decision = continuation
                 review = request
                 presentation = .toolReview(request)

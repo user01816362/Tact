@@ -2,6 +2,12 @@ import Foundation
 
 enum WorkspaceChecks {
     static func verify() throws {
+        let route = ActivityRoute(profile: UUID(), conversation: UUID(), task: UUID(), approval: UUID())
+        precondition(ActivityRoute(route.identifier) == route)
+        precondition(ActivityRoute(route.identifier + "/") == nil)
+        precondition(ActivityRoute("bad/" + route.identifier) == nil)
+        let complete = ActivityRoute(profile: route.profile, conversation: route.conversation, task: route.task)
+        precondition(complete != route && ActivityRoute(complete.identifier) == complete)
         let container = String(repeating: "a", count: 64)
         precondition(RemoteShell.docker(id: "invalid", offline: false) == nil)
         let offline = RemoteShell.docker(id: container, offline: true)!
