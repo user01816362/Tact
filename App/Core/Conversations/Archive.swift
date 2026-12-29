@@ -7,6 +7,7 @@ struct Archive: Codable {
     var provider = Provider()
     var savedProviders: [Provider]?
     var modelChoices: [UUID: ModelChoice]?
+    var transcription: Transcription?
     var notifications: Bool?
     var clearCache: Bool?
     var rooms: [BotRoom]?

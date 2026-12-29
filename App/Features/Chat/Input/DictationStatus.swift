@@ -10,13 +10,17 @@ struct DictationStatus: View {
     @State private var countdown = 0
 
     private var eligible: Bool {
-        allowsAutomatic && voice.startedEmpty && phase == .active && voice.listening &&
+        voice.host == nil && allowsAutomatic && voice.startedEmpty && phase == .active && voice.listening &&
             !text.hasPrefix("/") && !text.hasPrefix("@")
     }
 
     var body: some View {
         HStack {
-            if voice.listening {
+            if voice.uploading {
+                Text("Transcribing…")
+            } else if voice.reviewing, let host = voice.host {
+                Text("Upload audio to \(host)?").font(.subheadline)
+            } else if voice.listening {
                 HStack(spacing: 2) {
                     ForEach(voice.levels.indices, id: \.self) { index in
                         Capsule().frame(width: 3, height: 3 + 21 * voice.levels[index])

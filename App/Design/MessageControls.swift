@@ -54,7 +54,7 @@ struct MessageBar<Leading: View>: View {
         .padding(.bottom, 10)
         .tactContentWidth(880)
         .onDisappear { voice.stop() }
-        .onChange(of: phase) { if phase != .active { voice.stop() } }
+        .onChange(of: phase) { if phase == .background || (phase == .inactive && voice.listening) { voice.stop() } }
         .onChange(of: workspace.running) { if workspace.running != nil { voice.stop() } }
         .onChange(of: workspace.presentation != nil) { if workspace.presentation != nil { voice.stop() } }
     }
@@ -71,8 +71,15 @@ private struct RunAction: View {
 
     var body: some View {
         if voice.active {
-            Button("Stop recording", systemImage: "stop.fill") { voice.stop() }
-                .buttonStyle(.glassProminent)
+            if voice.uploading {
+                ProgressView()
+            } else if voice.reviewing {
+                Button("Upload", systemImage: "arrow.up.to.line", action: voice.upload)
+                    .buttonStyle(.glassProminent)
+            } else {
+                Button("Stop recording", systemImage: "stop.fill", action: voice.finishRecording)
+                    .buttonStyle(.glassProminent)
+            }
         } else if let running = workspace.running {
             if running == conversationID {
                 Button("Stop", systemImage: "stop.fill") {

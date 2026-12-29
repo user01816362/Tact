@@ -25,6 +25,12 @@ enum ProviderChecks {
         }
         let spoof = Provider(endpoint: "https://api.openai.com.invalid/v1/chat/completions")
         precondition(spoof.service == .custom)
+        let audio = Transcription(endpoint: custom.endpoint, model: "fixture")
+        let upload = try audio.request(audio: Data([1, 2]), token: "test-key")
+        precondition(upload.url?.absoluteString == "https://server.invalid/proxy/v1/audio/transcriptions")
+        precondition(upload.value(forHTTPHeaderField: "Authorization") == "Bearer test-key")
+        precondition(upload.httpMethod == "POST" && upload.httpBody?.isEmpty == false)
+        precondition(Transcription(endpoint: "http://server.invalid/chat/completions", model: "fixture").destination == nil)
         let catalog = try ModelCatalog(provider: custom)
         let request = try catalog.request(token: "fixture", after: "https://other.invalid?x=1&key=2")
         precondition(request.url?.host == "server.invalid" && request.url?.path == "/proxy/v1/models")

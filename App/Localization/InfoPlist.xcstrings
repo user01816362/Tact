@@ -41,13 +41,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transcribe your voice into an editable message on this device."
+            "value": "Dictate an editable message on this device or approve an upload to your selected provider."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حوّل كلامك على هذا الجهاز إلى رسالة يمكنك تعديلها."
+            "value": "أملِ رسالة قابلة للتعديل على هذا الجهاز أو وافق على رفع التسجيل إلى المزوّد الذي اخترته."
           }
         }
       }

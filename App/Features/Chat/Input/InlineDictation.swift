@@ -3,6 +3,11 @@ import SwiftUI
 @MainActor @Observable
 final class InlineDictation {
     var automatic = false
+    private(set) var host: String?
+    private(set) var reviewing = false
+    private(set) var uploading = false
+    private var finishRequested = false
+    private var approval: CheckedContinuation<Bool, Never>?
     private(set) var listening = false
     private(set) var levels = Array(repeating: 0.0, count: 9)
     private(set) var revision = 0
@@ -23,28 +28,64 @@ final class InlineDictation {
         listening = false
         automatic = false
         levels = Array(repeating: 0, count: levels.count)
+        let service = workspace.data.transcription
+        host = service?.destination?.host
+        reviewing = false
+        uploading = false
+        finishRequested = false
         capture = Task {
             do {
-                try await LiveDictation.listen(locale: locale) { [weak self] level in
+                let meter: @MainActor @Sendable (Double) -> Void = { [weak self] level in
                     guard let self, self.recording == token else { return }
-                    self.levels = Array(self.levels.dropFirst()) + [level]
-                } update: { [weak self] words in
-                    guard let self, self.recording == token else { return }
-                    guard draft.wrappedValue == self.last else { self.stop(); return }
                     self.listening = true
-                    let clean = words.trimmingCharacters(in: .whitespacesAndNewlines)
-                    let join = self.original.isEmpty || self.original.last?.isWhitespace == true || clean.isEmpty ? "" : " "
-                    let value = self.original + join + clean
-                    guard value != self.last else { return }
-                    self.last = value
-                    draft.wrappedValue = value
-                    self.revision += 1
+                    self.levels = Array(self.levels.dropFirst()) + [level]
+                }
+                let update: @MainActor @Sendable (String) -> Void = { [weak self] words in
+                    guard let self, self.recording == token else { return }
+                    self.replace(words, draft: draft)
+                }
+                if let service {
+                    guard host != nil else { throw Provider.Failure.configuration }
+                    let data = try await RemoteRecording.record(ready: { self.finishRequested }, meter: meter)
+                    try Task.checkCancellation()
+                    reviewing = true
+                    let allowed = await withCheckedContinuation { approval = $0 }
+                    guard allowed else { return }
+                    try Task.checkCancellation()
+                    guard recording == token, workspace.data.transcription == service,
+                          let provider = workspace.data.connections.first(where: { $0.endpoint == service.endpoint })
+                    else { throw Provider.Failure.changed }
+                    uploading = true
+                    update(try await service.transcript(audio: data, provider: provider))
+                } else {
+                    try await LiveDictation.listen(locale: locale, meter: meter, update: update)
                 }
             } catch {
                 if recording == token && !Task.isCancelled { workspace.issue = error.localizedDescription }
             }
             if recording == token && pending == nil { stop() }
         }
+    }
+
+    private func replace(_ words: String, draft: Binding<String>) {
+        guard draft.wrappedValue == last else { stop(); return }
+        listening = true
+        let clean = words.trimmingCharacters(in: .whitespacesAndNewlines)
+        let join = original.isEmpty || original.last?.isWhitespace == true || clean.isEmpty ? "" : " "
+        let value = original + join + clean
+        guard value != last else { return }
+        last = value
+        draft.wrappedValue = value
+        revision += 1
+    }
+
+    func finishRecording() {
+        if host == nil { stop() } else { finishRequested = true }
+    }
+
+    func upload() {
+        approval?.resume(returning: true)
+        approval = nil
     }
 
     func finishForSend() async -> Bool {
@@ -58,6 +99,8 @@ final class InlineDictation {
     }
 
     func stop() {
+        approval?.resume(returning: false)
+        approval = nil
         pending = nil
         recording = nil
         automatic = false

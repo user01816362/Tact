@@ -6,6 +6,10 @@ private struct PowerSource: @unchecked Sendable {
 }
 
 enum AudioMeter {
+    static func normalized(_ power: Float) -> Double {
+        min(1, max(0, (Double(power) + 55) / 50))
+    }
+
     static func monitor(_ session: AVCaptureSession, update: @escaping @MainActor @Sendable (Double) -> Void) -> Task<Void, Never>? {
         guard let channel = session.outputs.compactMap({ $0.connection(with: .audio) }).first?.audioChannels.first else {
             return nil
@@ -13,8 +17,7 @@ enum AudioMeter {
         let source = PowerSource(channel: channel)
         return Task {
             while !Task.isCancelled {
-                let power = Double(source.channel.averagePowerLevel)
-                await update(min(1, max(0, (power + 55) / 50)))
+                await update(normalized(source.channel.averagePowerLevel))
                 do { try await Task.sleep(for: .milliseconds(80)) } catch { return }
             }
         }

@@ -27,6 +27,11 @@ struct ProfileSettings: View {
                     Label("Provider and model", systemImage: "cpu")
                 }
                 NavigationLink {
+                    DictationSettings()
+                } label: {
+                    Label("Dictation", systemImage: "waveform")
+                }
+                NavigationLink {
                     SystemsView()
                 } label: {
                     Label("Operating systems", systemImage: "externaldrive")
