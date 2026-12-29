@@ -25,6 +25,12 @@ enum AgentChecks {
         precondition(leader.permits(create))
         precondition(!automatic.restricted(by: leader).permits(create))
         precondition(!leader.restricted(by: automatic).permits(create))
+        var researcher = automatic
+        researcher.extraGrants = ["delegate_research", "ssh_exec", "list_folder"]
+        precondition(Set(researcher.researchTools.map(\.id)) == ["list_files", "list_folder", "read_file"])
+        researcher.disabledTools = ["delegate", "read_file"]
+        precondition(!researcher.permittedTools.contains { $0.id == "delegate_research" })
+        precondition(!researcher.researchTools.contains { $0.id == "read_file" })
         var browser = automatic
         browser.extraGrants = ["browser_open"]
         let open = call("browser_open", ["url": "https://demo.invalid/path"])

@@ -1,6 +1,9 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Delegate workspace research": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تفويض بحث في مساحة العمل"}}}},
+    "Needs attention": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يتطلب الانتباه"}}}},
+    "Review later": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مراجعة لاحقًا"}}}},
     "Connecting…": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"جارٍ الاتصال…"}}}},
     "Shell connection failed": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تعذّر الاتصال بالطرفية"}}}},
     "Shell options": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"خيارات الطرفية"}}}},

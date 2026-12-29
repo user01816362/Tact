@@ -11,6 +11,15 @@ struct ActivityView: View {
 
         NavigationStack {
             List {
+                if let review = workspace.review {
+                    Section("Needs attention") {
+                        Button {
+                            workspace.presentation = .toolReview(review)
+                        } label: {
+                            LabeledContent(review.agentName, value: DisplayText.label(review.step.title))
+                        }
+                    }
+                }
                 let queues = workspace.data.chats.filter { $0.followUps?.isEmpty == false }
                 if !queues.isEmpty {
                     Section("Queued messages") {

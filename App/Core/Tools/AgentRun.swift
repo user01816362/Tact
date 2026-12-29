@@ -36,7 +36,8 @@ extension Workspace {
             }
             let body = try provider.payload(history: history, images: images, recovery: state, tools: permitted,
                                             stream: provider.streamTools ?? true)
-            try checkpoint(state, conversation: conversation)
+            let hasResearch = state.exchanges.contains { $0.actions.contains { $0.operation == "delegate_research" } }
+            try checkpoint(hasResearch ? nil : state, conversation: conversation)
             let response = try await provider.completion(body, observe: observe, preparing: { count in
                 await self.updatePreparation(count, in: conversation)
             }) { fragment in
@@ -75,7 +76,7 @@ extension Workspace {
                 let output = try await runTool(request, call: call, conversation: conversation,
                                                tools: tools, provider: provider, agent: live,
                                                permitDelegation: !delegated)
-                if call.operation == "delegate" { delegated = true }
+                if call.operation == "delegate" || call.operation == "delegate_research" { delegated = true }
                 actions.append(.init(id: call.id, operation: call.operation, input: call.input, output: output.text))
             }
             state.exchanges.append(.init(content: response.content, actions: actions))

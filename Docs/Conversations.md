@@ -55,6 +55,10 @@ While a private reply runs, type a follow-up or add photos and tap **Queue**. Up
 
 ## Set tool access
 
+Choose **Review later** to leave a request pending during the current app session. Return through **Activity → Needs attention**. Quitting interrupts the request. No pending approval is replayed after launch.
+
+**Delegate workspace research** lets a private assistant request up to three file or folder reads. It receives the assignment separately from the parent history. Each read follows the parent’s permissions. It cannot read the root memory file, write files, call remote tools or delegate again. Ordinary parallel delegation remains tool-free. A turn uses one delegation mode. After a research result, recovery checkpoints stay off for that turn to avoid replaying previously authorized file contents.
+
 **Read visible page text** requires browser access, an exact HTTPS page opened in this chat and separate approval on each read. Up to 12,000 characters may reach the model, including private account data. Only approve a page you have checked. A site may update its content between approval and capture.
 
 During streamed tool calls, **Preparing tools** shows the number of requests taking shape. Execution waits for the complete validated batch. Rediscovering a plugin compares current definitions with previously granted tools. Inspect changed schemas and select the tools again before saving.

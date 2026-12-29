@@ -29,7 +29,7 @@ struct RunRecovery: Codable, Sendable {
     }
 
     var delegated: Bool {
-        exchanges.contains { $0.actions.contains { $0.operation == "delegate" } }
+        exchanges.contains { $0.actions.contains { $0.operation == "delegate" || $0.operation == "delegate_research" } }
     }
 
     func messages(after history: [[String: String]]) -> [[String: Any]] {

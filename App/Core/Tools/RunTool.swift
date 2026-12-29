@@ -67,6 +67,10 @@ extension Workspace {
                 output = teamTool(call, owner: request.owner, conversation: conversation)
             } else if step.operation.hasPrefix("mcp_") {
                 output = try await runPlugin(call: call, agent: agent)
+            } else if step.operation == "delegate_research" {
+                guard permitDelegation else { throw Provider.Failure.limit }
+                output = try await researchAssignment(arguments["task"] ?? "", owner: request.owner,
+                    chat: conversation, agent: agent, provider: provider, tools: tools)
             } else if step.operation == "delegate" {
                 let tasks = (arguments["tasks"] ?? "").components(separatedBy: "\n---\n").filter { !$0.isEmpty }
                 if permitDelegation, (1...3).contains(tasks.count) {

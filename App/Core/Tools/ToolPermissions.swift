@@ -43,6 +43,7 @@ extension Agent {
         }
         let extra = ToolSpec.optional.filter {
             guard extraGrants?.contains($0.id) == true else { return false }
+            if $0.id == "delegate_research" { return disabledTools?.contains("delegate") != true }
             if $0.id == "browser_read" {
                 return allowedSite != nil && extraGrants?.contains("browser_open") == true
                     && disabledTools?.contains("browser_open") != true
@@ -54,8 +55,13 @@ extension Agent {
         }
     }
 
+    var researchTools: [ToolSpec] {
+        permittedTools.filter { ["list_files", "list_folder", "read_file"].contains($0.id) }
+    }
+
     func requiresReview(_ operation: String) -> Bool {
         if ToolSpec.mandatoryReview.contains(operation) || access != .automatic || reviewTools?.contains(operation) == true { return true }
+        if operation == "delegate_research" { return reviewTools?.contains("delegate") == true }
         if operation == "write_file" { return reviewTools?.contains("remember") == true }
         if operation == "read_file" { return reviewTools?.contains("recall") == true }
         return false

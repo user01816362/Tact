@@ -3,6 +3,7 @@ import SwiftUI
 struct ToolApprovalView: View {
     let review: ToolReview
     let onDecision: (ToolDecision) -> Void
+    @Environment(\.dismiss) private var dismiss
     @State private var feedback = ""
 
     private var hasFeedback: Bool {
@@ -61,6 +62,11 @@ struct ToolApprovalView: View {
                 .tactContentWidth(680)
             }
             .navigationTitle("Review action")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Review later") { dismiss() }
+                }
+            }
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaBar(edge: .bottom) {
                 HStack(spacing: 16) {
