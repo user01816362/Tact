@@ -22,6 +22,10 @@ extension Workspace {
              images: [ImageAttachment] = [], incomingID: Int? = nil, sourceMessageID: Int? = nil) -> Bool {
         guard running == nil, storeImages(images, provider: provider) else { return false }
         var current = conversation
+        if current.turns.isEmpty && !current.isChannel {
+            current.sshSession = ssh[current.agent.id]?.id
+            current.repositorySession = repositories[current.agent.id]?.id
+        }
         if let last = current.turns.indices.last { current.turns[last].recovery = nil }
         current.turns.append(Turn(prompt: prompt, model: provider.model, incomingID: incomingID,
                                   sourceMessageID: sourceMessageID, endpoint: provider.endpoint,

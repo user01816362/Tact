@@ -38,6 +38,7 @@ extension Workspace {
             let output: ToolOutput
             if step.operation == "github_read" {
                 guard let repository = repositories[agent.id], step.remoteTool == "GitHub · " + repository.name,
+                      data.chats.contains(where: { $0.id == conversation && $0.repositorySession == repository.id && request.owner.owns($0) }),
                       let feed = GitHubRepository.Feed(rawValue: arguments["feed"] ?? "") else {
                     throw Provider.Failure.changed
                 }
@@ -45,7 +46,7 @@ extension Workspace {
                 output = .success(rows.isEmpty ? "No results" : rows.joined(separator: "\n"))
             } else if step.operation == "ssh_exec" {
                 guard let login = ssh[agent.id], step.remoteTool == "SSH · " + login.label,
-                      data.chats.contains(where: { $0.id == conversation && request.owner.owns($0) }) else {
+                      data.chats.contains(where: { $0.id == conversation && $0.sshSession == login.id && request.owner.owns($0) }) else {
                     throw Provider.Failure.changed
                 }
                 let response = try await SSHCommand.run(arguments["command"] ?? "", login: login)

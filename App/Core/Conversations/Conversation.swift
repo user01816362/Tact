@@ -7,6 +7,8 @@ struct Conversation: Identifiable, Codable {
     var route: BotRoute?
     var agent: Agent
     var turns: [Turn] = []
+    var sshSession: UUID?
+    var repositorySession: UUID?
     var summary: Summary?
     var autoCompact: Bool?
     var compactionUsage: [TokenUsage]?
@@ -29,6 +31,8 @@ extension Conversation {
     func branch(before id: UUID) -> Conversation? {
         guard !isChannel, let index = turns.firstIndex(where: { $0.id == id }) else { return nil }
         var branch = Conversation(bot: bot, botID: botID, agent: agent)
+        branch.sshSession = sshSession
+        branch.repositorySession = repositorySession
         branch.turns = turns.prefix(index).map { original in
             var copy = original
             copy.recovery = nil

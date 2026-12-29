@@ -34,7 +34,7 @@ enum SSHCommand {
             if login.jump != nil { target = try await SSHJump.open(login.target, through: connection).get() }
             else { target = connection }
             try Task.checkCancellation()
-            return try await execute(command, on: target).get()
+            return try await execute(login.shell.prepare(command), on: target).get()
         } onCancel: {
             connection.close(promise: nil)
         }

@@ -1,6 +1,7 @@
 import Foundation
 
 struct GitHubRepository: Sendable {
+    let id = UUID()
     enum Feed: String, CaseIterable {
         case branches, commits, issues, pulls, releases, runs
 

@@ -1,6 +1,11 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Use a running container with /bin/sh and its full 64-character ID. Tact checks the network mode before each command when required. The server controls mounts and isolation.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"استخدم حاوية قيد التشغيل تتضمن ‎/bin/sh ومعرّفها الكامل المكوّن من ٦٤ حرفًا. يتحقق Tact من وضع الشبكة قبل كل أمر عند اشتراطه. يتحكم الخادم في نقاط الربط والعزل."}}}},
+    "Enter the full 64-character container ID.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أدخل معرّف الحاوية الكامل المكوّن من ٦٤ حرفًا."}}}},
+    "Require network mode none": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"اشتراط وضع الشبكة none"}}}},
+    "Full container ID": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"معرّف الحاوية الكامل"}}}},
+    "Run inside Docker": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تشغيل داخل Docker"}}}},
     "GitHub": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"GitHub"}}}},
     "Use a token scoped to one repository for private access. It stays in memory. Grant Read GitHub repository separately to share results with the model.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"استخدم رمزًا خاصًا بمستودع واحد للوصول الخاص. يبقى الرمز في الذاكرة. امنح إذن قراءة مستودع GitHub بشكل منفصل لمشاركة النتائج مع النموذج."}}}},
     "Connect": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"اتصال"}}}},

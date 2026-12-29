@@ -9,7 +9,7 @@ audience: [product, design, engineering]
 
 # Tact product plan
 
-> **BLUF:** Tact 1.0 is a native iOS control room for AI work. Long-running agents, bot deployments, shell and operating-system execution, and persistent unattended browsers require a paired or remote runtime. Those runtime capabilities are not implemented yet.
+> **BLUF:** Tact 1.0 is a native iOS control room for AI work. Private chats can execute individual commands on a configured SSH server or its running Docker container. Long-running agents, bot deployments, local OS boot and persistent unattended browsing remain open.
 
 **Contents**
 
@@ -44,14 +44,14 @@ There is no static operating-system distribution list. Source names, description
 
 | Area | Available in the client | Remaining work for 1.0 |
 | --- | --- | --- |
-| Conversations | Streaming, [request recovery](Recovery.md), photos, files, live dictation, summary controls, token reports, branches, Markdown, charts and drafts | Device validation of speech and opt-in automatic sending |
+| Conversations | Streaming, [request recovery](Recovery.md), photos, files, live dictation, voice selection, spoken replies, summary controls, token reports, branches, Markdown, charts and drafts | Device validation of speech and opt-in automatic sending |
 | Agents | Instructions, symbols, colors, scoped files, memory, per-tool controls, per-call approval, saved progress and bounded text delegation | Independent child lifecycles and enforced resource policies |
-| Bots | Private chats, independent memory, model overrides, optional channels, delivery status, group mentions, replies and retries | Persistent deployments with triggers |
+| Bots | Private chats, independent memory, model overrides, optional channels, group inboxes, delivery receipts, mentions, replies and retries | Persistent deployments with triggers |
 | Activity | Local run details, task IDs, filters, local notifications and widget snapshots | Verified host identity, reconnect and durable events |
 | Accounts | Local profiles, named HTTPS providers, Keychain, live discovery and per-identity choices | Supported provider sign-in flows |
 | Storage | Per-agent usage, preview, export, cache cleanup and history deletion | External folders, quotas and recovery |
-| Systems | Live repository search, tags, file URLs, catalogs and OCI archive export | Compatible execution runtime |
-| Developer tools | Swift file editor and Studio syntax checks | Device validation, source diagnostics, project build and export |
+| Systems | Live repository search, tags, file URLs, catalogs, verified imports and OCI archive export | Compatible execution runtime |
+| Developer tools | GitHub repository feeds, SSH commands, jump hosts, Swift file editor and Studio syntax checks | Device validation, source diagnostics, project build and export |
 
 ## Navigation and user flow
 

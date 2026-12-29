@@ -2,6 +2,14 @@ import Foundation
 
 enum WorkspaceChecks {
     static func verify() throws {
+        let container = String(repeating: "a", count: 64)
+        precondition(RemoteShell.docker(id: "invalid", offline: false) == nil)
+        let offline = RemoteShell.docker(id: container, offline: true)!
+        let prepared = offline.prepare("printf 'hello'")
+        precondition(prepared.contains("HostConfig.NetworkMode") && prepared.contains("|| exit 125"))
+        precondition(prepared.contains("docker container exec " + container + " /bin/sh -c "))
+        precondition(prepared.hasSuffix(#"'printf '"'"'hello'"'"''"#))
+        precondition(RemoteShell.host.prepare("pwd") == "pwd")
         let reserved = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
         let mapped = BrowserStoreID.resolve(reserved)
         precondition(mapped != reserved && mapped == BrowserStoreID.resolve(BrowserStoreID.originalProfile))

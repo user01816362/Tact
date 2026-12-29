@@ -4,6 +4,7 @@ import NIOSSH
 struct SSHConsole: View {
     @Environment(Workspace.self) private var workspace
     let owner: Identity
+    @State private var shell = RemoteShellDraft()
     @State private var target = SSHAccountDraft()
     @State private var jump = SSHAccountDraft()
     @State private var useJump = false
@@ -42,6 +43,7 @@ struct SSHConsole: View {
                 }
             } else {
                 Section("Destination") { SSHAccountFields(draft: $target) }
+                RemoteShellFields(draft: $shell)
                 Section {
                     Toggle("Use SSH jump host", isOn: $useJump)
                     if useJump { SSHAccountFields(draft: $jump) }
@@ -62,12 +64,16 @@ struct SSHConsole: View {
     }
 
     private func configure() {
+        guard let environment = shell.shell else {
+            failure = String(localized: "Enter the full 64-character container ID.")
+            return
+        }
         let gateway = useJump ? jump.account : nil
         guard let account = target.account, !useJump || gateway != nil else {
             failure = String(localized: "Check the host, port and OpenSSH public key.")
             return
         }
-        workspace.ssh[owner.id] = SSHLogin(target: account, jump: gateway)
+        workspace.ssh[owner.id] = SSHLogin(shell: environment, target: account, jump: gateway)
         target.password = ""
         jump.password = ""
         failure = nil

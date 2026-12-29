@@ -3,9 +3,11 @@ import NIOCore
 import NIOSSH
 
 struct SSHLogin: Sendable {
+    let id = UUID()
+    let shell: RemoteShell
     let target: SSHAccount
     let jump: SSHAccount?
-    var label: String { target.label + (jump.map { " ← " + $0.label } ?? "") }
+    var label: String { target.label + shell.label + (jump.map { " ← " + $0.label } ?? "") }
 }
 
 struct SSHAccount: Sendable {
