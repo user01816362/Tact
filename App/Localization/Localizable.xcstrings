@@ -1,6 +1,10 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Cancel automatic sending": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إلغاء الإرسال التلقائي"}}}},
+    "Auto-send · 4s": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إرسال تلقائي · ٤ ث"}}}},
+    "Add your API key and choose a model. You can write a draft before connecting.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أضف مفتاح API واختر نموذجًا. يمكنك كتابة مسودة قبل الاتصال."}}}},
+    "Connect a provider": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"ربط مزوّد"}}}},
     "Use letters A–Z, digits, underscores or hyphens. Dots are allowed after the first character.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"استخدم حروفًا لاتينية أو أرقامًا أو شرطات سفلية أو واصلات. تُسمح النقاط بعد الحرف الأول."}}}},
     "Delete folder and contents?": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"حذف المجلد ومحتوياته؟"}}}},
     "Workspace tools": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أدوات مساحة العمل"}}}},

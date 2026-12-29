@@ -23,7 +23,17 @@ struct NewChatOptions: View {
 
     var body: some View {
         let recent = workspace.data.chats.lazy.filter { !$0.isBot && !$0.turns.isEmpty }.prefix(3)
-        if !recent.isEmpty {
+        if workspace.data.connections.isEmpty {
+            ContentUnavailableView {
+                Label("Connect a provider", systemImage: "bubble.left.and.bubble.right")
+            } description: {
+                Text("Add your API key and choose a model. You can write a draft before connecting.")
+            } actions: {
+                Button("Add provider") { workspace.presentation = .providerSettings }
+                    .buttonStyle(.glassProminent)
+                    .disabled(workspace.running != nil)
+            }
+        } else if !recent.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Recent chats").font(.headline)
                 ForEach(Array(recent)) { chat in

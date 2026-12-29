@@ -1,7 +1,7 @@
 ---
 title: "Tact product plan"
 date: 2026-12-26
-last_updated: 2026-12-27
+last_updated: 2026-12-29
 version: 1.0.0
 status: development
 audience: [product, design, engineering]

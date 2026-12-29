@@ -1,7 +1,7 @@
 ---
 title: "Tact architecture"
 date: 2026-12-26
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 version: 1.0.0
 status: development
 audience: [engineering]

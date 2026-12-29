@@ -1,10 +1,11 @@
 import SwiftUI
 
 enum ChatCommand: String, CaseIterable {
-    case model = "/model", plugins = "/plugins", compact = "/compact", new = "/new"
+    case access = "/access", model = "/model", plugins = "/plugins", compact = "/compact", new = "/new"
 
     var symbol: String {
         switch self {
+        case .access: "hand.raised"
         case .model: "cpu"
         case .plugins: "puzzlepiece.extension"
         case .compact: "arrow.down.right.and.arrow.up.left"
@@ -22,7 +23,11 @@ struct ComposerActions {
 
     func run(_ command: ChatCommand) {
         switch command {
-        case .model: workspace.presentation = .modelPicker(agent.id)
+        case .access:
+            guard let owner = workspace.data.identity(for: agent.id) else { return }
+            workspace.presentation = .access(owner)
+        case .model:
+            workspace.presentation = workspace.data.connections.isEmpty ? .providerSettings : .modelPicker(agent.id)
         case .plugins: workspace.presentation = .plugins(agent.id)
         case .compact:
             guard workspace.running == nil,

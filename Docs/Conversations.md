@@ -1,7 +1,7 @@
 ---
 title: "Conversations and agents"
 date: 2026-12-26
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 version: 1.0.0
 status: development
 audience: [users]
@@ -24,7 +24,7 @@ audience: [users]
 
 Tact follows your iOS language preference. To switch between English and Arabic, open the Tact page under **Settings → Apps** and choose a language. Bot names, message content and model IDs stay as written.
 
-Tap **Choose model** above the message field. For a new account, select a service or **Custom provider**, name the connection, enter an HTTPS base URL or chat endpoint and supply the API key. Tap **Find models** to fetch the live catalog. Select a model and save. Tap a saved connection to set the profile default. Its info button edits the connection. Changing the address clears the key in the editor.
+When a profile has no account, choose **Add provider** in New chat. You can also tap **Choose model** above the message field. For a new account, select a service or **Custom provider**, name the connection, enter an HTTPS base URL or chat endpoint and supply the API key. Tap **Find models** to fetch the live catalog. Select a model and save. Tap a saved connection to set the profile default. Its info button edits the connection. Changing the address clears the key in the editor.
 
 For an individual agent or bot, tap the model above the field, choose a saved provider, select a model and tap **Use model**. This selection also follows the speaker into groups. **Use profile default** clears the override. Switching endpoints can send existing conversation text to another service.
 
@@ -37,12 +37,12 @@ The presets use Chat Completions compatibility endpoints. Model availability and
 - Tap **+** to attach up to three photos or take a picture. Tact converts each image to JPEG and stores the sent copy with this profile. The selected model receives images for that turn. Later turns use text history. Retrying a photo message sends the images again.
 - **Settings → Dictation** defaults to Apple’s on-device transcription. For a saved provider with a compatible audio endpoint, choose a transcription model from the catalog or enter its ID. Stop the recording within three minutes. Review the host and tap **Upload** or discard. Remote transcription returns editable text after upload. It never sends the message automatically.
 - Tap the microphone to dictate. Watch the microphone level and text in the composer. Stop to edit, or discard to restore your draft. Group messages always require a tap to send. On-device transcription may need speech assets for your language. In direct chats with an empty draft and YOLO off, you can opt in for one recording to send after four seconds of unchanged text. Stop or cancel before the countdown ends to prevent sending. A revised final transcript stays available for review.
-- Type `/` for model, plugin, compaction and new chat commands. Type `@` and choose a bot to open a private draft. This leaves the message unsent. Group mentions address members within the discussion.
+- Use `/access` to open this identity’s tool permissions. Type `/` for the complete command list. Type `@` and choose a bot to open a private draft. This leaves the message unsent. Group mentions address members within the discussion.
 - Tap the context icon to see the last reported request and model limit. Set a missing limit in the model picker only if your provider documents it. **Compact now** asks the selected model to summarize earlier completed text. Automatic compaction is optional and uses an extra request at 80% of a known limit. Tact keeps the newest exchange and retains the full transcript. **Use full history** drops the summary.
 - Open **Message details** to see elapsed time and reported input, output, cached and reasoning tokens. Usage sums reported model calls, including delegated work. A missing report leaves counts incomplete. These figures are unsuitable for billing.
 - Open a prompt’s menu and choose **Edit in new chat** or **Try again in new chat**. The new conversation copies earlier turns. The original remains in History.
 - Open **History** at the top left of Chat. Search by agent name, prompt or answer. Open **Activity** to revisit a run. A stopped or failed answer stays visible and is skipped when preparing future context.
-- Scroll up to read an earlier answer. Use **Jump to latest** to return to the end. Open an HTTPS link in the active profile’s browser. Copy a complete reply using the button beside the agent’s name.
+- Scroll up to read an earlier answer. Use **Jump to latest** to return to the end. Open an HTTPS reply link in the speaker’s browser. Copy a complete reply using the button beside the agent’s name.
 - Replies can include headings, numbered or bulleted lists, task checkboxes, quotes and pipe tables. Use at least three dashes per table separator. Tables larger than 12 columns or 100 data rows remain text. Checkboxes display the author’s report and cannot change a task.
 - If a compatible provider does not support streaming with tools, turn off **Stream agent responses** in **Provider and model**.
 - Tact shows a retry timer for short, temporary failures. Stop cancels a pending wait. If a request may have reached the provider, automatic retries stop. Check [recovery behavior](Recovery.md) before sending it again.

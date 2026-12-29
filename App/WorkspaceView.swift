@@ -28,15 +28,10 @@ struct WorkspaceView: View {
             switch presentation {
             case .chooseAgent:
                 NavigationStack { AgentChooser() }
+            case .access(let owner):
+                settingsSheet { ToolAccessView(owner: owner) }
             case .identity(let owner):
-                NavigationStack {
-                    IdentityProfile(owner: owner)
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button("Done") { workspace.presentation = nil }
-                            }
-                        }
-                }
+                settingsSheet { IdentityProfile(owner: owner) }
             case .providerSettings:
                 NavigationStack {
                     ProviderSettings(showsCancel: true)
@@ -44,22 +39,12 @@ struct WorkspaceView: View {
             case .modelPicker(let id):
                 NavigationStack { ModelPicker(agentID: id) }
             case .plugins(let id):
-                NavigationStack {
-                    PluginsView(id: id)
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button("Done") { workspace.presentation = nil }
-                            }
-                        }
-                }
+                settingsSheet { PluginsView(id: id) }
             case .profileSettings:
-                NavigationStack {
+                settingsSheet {
                     ProfileSettings()
                         .toolbar {
                             ToolbarItem(placement: .topBarLeading) { ProfileSwitcherButton() }
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button("Done") { workspace.presentation = nil }
-                            }
                         }
                 }
             case .toolReview(let review):
@@ -86,5 +71,16 @@ struct WorkspaceView: View {
         .environment(workspace)
         .environment(profiles)
         .id(workspace.profile)
+    }
+
+    private func settingsSheet<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        NavigationStack {
+            content()
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { profiles.active.presentation = nil }
+                    }
+                }
+        }
     }
 }

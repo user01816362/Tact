@@ -7,6 +7,7 @@ enum WorkspaceTab: Hashable {
 enum WorkspacePresentation: Identifiable {
     case chooseAgent
     case identity(Identity)
+    case access(Identity)
     case providerSettings
     case modelPicker(UUID)
     case plugins(UUID)
@@ -16,6 +17,7 @@ enum WorkspacePresentation: Identifiable {
     var id: String {
         switch self {
         case .chooseAgent: return "choose-agent"
+        case .access(let owner): return "permissions-\(owner.id)"
         case .identity(let owner): return "identity-\(owner.id)"
         case .providerSettings: return "provider-settings"
         case .modelPicker(let id): return "model-\(id)"

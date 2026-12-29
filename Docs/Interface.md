@@ -1,7 +1,7 @@
 ---
 title: "Interface design"
 date: 2026-12-26
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 version: 1.0.0
 status: development
 audience: [design, engineering]
@@ -80,7 +80,7 @@ flowchart TD
 
 A new chat shows the current agent and model as controls. A saved chat uses the agent name as its title. History leads the toolbar. The title opens a searchable agent chooser. An info button opens the selected profile without starting a chat. New chat and the overflow menu sit at the trailing edge. This uses the iOS 27 toolbar APIs for pinned and secondary actions instead of placing every action beside the title.[^toolbar]
 
-The transcript aligns prompts to the trailing side. Each answer identifies the agent. The shared renderer handles lists, quotes, tables, code and charts. The reader can scroll up during a reply and jump back to the latest text. New chat offers up to three recent conversations, excluding bot traffic.
+The transcript aligns prompts to the trailing side. Each answer identifies the agent. The shared renderer handles lists, quotes, tables, code and charts. The reader can scroll up during a reply and jump back to the latest text. New chat offers provider setup until a connection exists, then shows up to three recent agent conversations. The composer moves the model onto its own row at accessibility text sizes. During dictation, recording controls replace the model row.
 
 Three source reviews informed these choices. [CopilotKit OpenBot’s mobile event handler](https://github.com/CopilotKit/OpenBot/blob/b267acafb2f9aed9a8c8182c3fdb774f6b28ad63/mobile/src/live-run.ts#L253-L296) distinguishes tool arguments from results. [OpenBot Hub’s memory changes](https://github.com/openbot-hub/openbot/blob/86b3ac94a3263c25f363758a10d8a48976f17b68/apps/mobile/src/features/chat/components/chat-memory-changes.tsx#L10-L35) distinguish writes from unchanged data. Tact records permission and execution separately and keeps previous event text readable. [Codync’s conversation list](https://github.com/leepokai/Codync/blob/743769b2524bec542bc1b86f3cb917b5bb637ad9/apps/ios/Kit/Sources/CodyncUI/Chat/ConversationList.swift#L36-L65) and [task destination](https://github.com/leepokai/Codync/blob/743769b2524bec542bc1b86f3cb917b5bb637ad9/apps/ios/Kit/Sources/CodyncUI/Chat/ChatView.swift#L199-L202) informed the reading controls and the group task link. Tact still lacks durable host tasks, resuming an approval after relaunch and cross-device unread positions.
 
@@ -108,7 +108,7 @@ Keep user names, original messages, file names, URLs and model IDs unchanged. St
 
 ### Profile, provider and storage settings
 
-Profile selection lives in Settings. Open Settings from Chat’s overflow menu or Library. Settings opens separate screens for profile management, provider and model, operating systems, notifications, and storage and usage. The operating system row opens its own catalog screen with distribution, version, source and download controls. Provider settings separate endpoint credentials from model discovery. Tool approval displays the requesting identity, ID, action and arguments. Entering a reason replaces the normal decisions with **Deny with feedback**.
+Profile selection lives in Settings. Open Settings from Chat’s overflow menu or Library. Settings opens separate screens for profile management, provider and model, dictation, operating systems, developer tools, notifications, and storage and usage. The operating system row opens its own catalog screen with distribution, version, source and download controls. Provider settings separate endpoint credentials from model discovery. Tool approval displays the requesting identity, ID, action and arguments. Entering a reason replaces the normal decisions with **Deny with feedback**.
 
 ## 3. Visual and interaction rules
 

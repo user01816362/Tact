@@ -29,13 +29,19 @@ struct DictationStatus: View {
                 .frame(height: 26)
                 .animation(reduceMotion ? nil : .linear(duration: 0.08), value: voice.levels)
                 .accessibilityLabel("Listening…")
-                if eligible {
-                    Toggle("Send after 4 seconds without changes", isOn: $voice.automatic)
+                if eligible && (countdown == 0 || !voice.automatic) {
+                    Toggle("Auto-send · 4s", isOn: $voice.automatic)
+                        .accessibilityLabel("Send after 4 seconds without changes")
                         .font(.caption)
                         .toggleStyle(.button)
                 }
                 if countdown > 0 && voice.automatic {
-                    Text("Sending in \(countdown)…").font(.caption).monospacedDigit()
+                    Button { voice.automatic = false } label: {
+                        Label("Sending in \(countdown)…", systemImage: "pause.fill")
+                            .font(.caption).monospacedDigit()
+                            .frame(minHeight: 44)
+                    }
+                    .accessibilityHint("Cancel automatic sending")
                 }
             } else {
                 ProgressView("Preparing dictation…").controlSize(.small)
