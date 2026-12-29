@@ -10,6 +10,9 @@ enum WorkspaceChecks {
         precondition(complete != route && ActivityRoute(complete.identifier) == complete)
         let container = String(repeating: "a", count: 64)
         precondition(RemoteShell.docker(id: "invalid", offline: false) == nil)
+        let row = container + "\tfixture\timage\tnone"
+        let matches = RemoteContainer.parse(row + "\n" + row + "\ninvalid\tname\timage\tnone")
+        precondition(matches.count == 1 && matches.first?.networks == "none")
         let offline = RemoteShell.docker(id: container, offline: true)!
         let prepared = offline.prepare("printf 'hello'")
         precondition(prepared.contains("HostConfig.NetworkMode") && prepared.contains("|| exit 125"))

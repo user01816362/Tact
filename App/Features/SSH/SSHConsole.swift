@@ -30,6 +30,8 @@ struct SSHConsole: View {
                 }
                 if case .host = login.shell {
                     Section {
+                        NavigationLink("Docker containers") { ContainerPicker(owner: owner.id, login: login) }
+                            .disabled(job != nil || workspace.running != nil)
                         NavigationLink("Interactive shell") { TerminalView(login: login) }
                             .disabled(job != nil)
                     } footer: {
@@ -70,6 +72,11 @@ struct SSHConsole: View {
         .navigationTitle("SSH console")
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
+        .onChange(of: workspace.ssh[owner.id]?.id) {
+            command = ""
+            output = ""
+            failure = nil
+        }
         .onDisappear { job?.cancel() }
     }
 

@@ -1,6 +1,10 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Reads Docker metadata through SSH. Choosing a container replaces this connection. Start a new chat to use it.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تُقرأ معلومات Docker عبر SSH. اختيار حاوية يستبدل الاتصال الحالي. ابدأ محادثة جديدة لاستخدامه."}}}},
+    "Find running containers": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"البحث عن الحاويات قيد التشغيل"}}}},
+    "Docker containers": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"حاويات Docker"}}}},
+    "Check SSH and Docker access.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تحقّق من صلاحيات SSH وDocker."}}}},
     "Queue for %@": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إضافة إلى طابور %@"}}}},
     "Artifacts": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"المخرجات"}}}},
     "Annotations": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الملاحظات"}}}},
