@@ -42,17 +42,21 @@ enum SSHCommand {
 
     private static func execute(_ command: String, on channel: Channel) -> EventLoopFuture<SSHResponse> {
         channel.eventLoop.flatSubmit {
-            let handler = try channel.pipeline.syncOperations.handler(type: NIOSSHHandler.self)
-            let opened = channel.eventLoop.makePromise(of: Channel.self)
-            let response = channel.eventLoop.makePromise(of: SSHResponse.self)
-            handler.createChannel(opened) { child, kind in
-                child.eventLoop.makeCompletedFuture {
-                    guard kind == .session else { throw SSHFailure.invalid }
-                    try child.pipeline.syncOperations.addHandler(SSHResponseHandler(command, result: response))
+            do {
+                let handler = try channel.pipeline.syncOperations.handler(type: NIOSSHHandler.self)
+                let opened = channel.eventLoop.makePromise(of: Channel.self)
+                let response = channel.eventLoop.makePromise(of: SSHResponse.self)
+                handler.createChannel(opened) { child, kind in
+                    child.eventLoop.makeCompletedFuture {
+                        guard kind == .session else { throw SSHFailure.invalid }
+                        try child.pipeline.syncOperations.addHandler(SSHResponseHandler(command, result: response))
+                    }
                 }
+                opened.futureResult.whenFailure { response.fail($0) }
+                return response.futureResult
+            } catch {
+                return channel.eventLoop.makeFailedFuture(error)
             }
-            opened.futureResult.whenFailure { response.fail($0) }
-            return response.futureResult
         }
     }
 }

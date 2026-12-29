@@ -11,7 +11,9 @@ struct SSHAccountDraft {
     var account: SSHAccount? {
         guard let number = Int(port), (1...65535).contains(number), !host.isEmpty,
               !username.isEmpty, !password.isEmpty, host.utf8.count <= 253,
-              host.rangeOfCharacter(from: .whitespacesAndNewlines) == nil, !host.contains("/"),
+              host.rangeOfCharacter(from: .whitespacesAndNewlines) == nil, !host.contains("/"), !host.contains("@"),
+              username.rangeOfCharacter(from: .whitespacesAndNewlines) == nil, !username.contains("@"),
+              (host + username).rangeOfCharacter(from: .controlCharacters) == nil,
               let key = try? NIOSSHPublicKey(openSSHPublicKey: publicKey.trimmingCharacters(in: .whitespacesAndNewlines))
         else { return nil }
         return SSHAccount(host: host, port: number, user: username, password: password, key: key)

@@ -20,6 +20,8 @@ struct SSHConsole: View {
                     Text(verbatim: login.label).font(.body.monospaced())
                     Button("Forget login", role: .destructive) {
                         workspace.ssh[owner.id] = nil
+                        command = ""
+                        failure = nil
                         output = ""
                     }
                     .disabled(job != nil || workspace.running != nil)

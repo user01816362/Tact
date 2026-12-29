@@ -5,19 +5,23 @@ import NIOSSH
 enum SSHJump {
     static func open(_ target: SSHAccount, through gateway: Channel) -> EventLoopFuture<Channel> {
         gateway.eventLoop.flatSubmit {
-            guard let origin = gateway.localAddress else { throw SSHFailure.disconnected }
-            let transport = try gateway.pipeline.syncOperations.handler(type: NIOSSHHandler.self)
-            let promise = gateway.eventLoop.makePromise(of: Channel.self)
-            let route = SSHChannelType.DirectTCPIP(targetHost: target.host, targetPort: target.port,
-                                                  originatorAddress: origin)
-            transport.createChannel(promise, channelType: .directTCPIP(route)) { channel, kind in
-                channel.eventLoop.makeCompletedFuture {
-                    guard case .directTCPIP = kind else { throw SSHFailure.invalid }
-                    try channel.pipeline.syncOperations.addHandler(TunnelFrames())
-                    try SSHCommand.install(target, on: channel)
+            do {
+                guard let origin = gateway.localAddress else { throw SSHFailure.disconnected }
+                let transport = try gateway.pipeline.syncOperations.handler(type: NIOSSHHandler.self)
+                let promise = gateway.eventLoop.makePromise(of: Channel.self)
+                let route = SSHChannelType.DirectTCPIP(targetHost: target.host, targetPort: target.port,
+                                                      originatorAddress: origin)
+                transport.createChannel(promise, channelType: .directTCPIP(route)) { channel, kind in
+                    channel.eventLoop.makeCompletedFuture {
+                        guard case .directTCPIP = kind else { throw SSHFailure.invalid }
+                        try channel.pipeline.syncOperations.addHandler(TunnelFrames())
+                        try SSHCommand.install(target, on: channel)
+                    }
                 }
+                return promise.futureResult
+            } catch {
+                return gateway.eventLoop.makeFailedFuture(error)
             }
-            return promise.futureResult
         }
     }
 }

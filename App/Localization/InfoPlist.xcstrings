@@ -7,13 +7,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect to the model endpoint you choose on your local network."
+            "value": "Connect to model providers and SSH servers you choose on your local network."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الاتصال بنقطة اتصال النموذج التي تختارها على شبكتك المحلية."
+            "value": "الاتصال بمزوّدي النماذج وخوادم SSH التي تختارها على شبكتك المحلية."
           }
         }
       }

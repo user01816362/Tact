@@ -55,7 +55,7 @@ struct GitHubRepository: Sendable {
     static func decode(_ bytes: Data, _ feed: Feed) throws -> [String] {
         typealias Fields = [String: Any]
         let json = try JSONSerialization.jsonObject(with: bytes)
-        let payload = feed == .runs ? (json as? Fields)?["workflow_runs"] : json
+        let payload: Any? = feed == .runs ? (json as? Fields)?["workflow_runs"] : json
         guard let items = payload as? [Fields] else { throw URLError(.cannotParseResponse) }
         return items.prefix(20).map { item in
             let commit = item["commit"] as? Fields

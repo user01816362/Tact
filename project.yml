@@ -33,7 +33,7 @@ targets:
         INFOPLIST_KEY_NSCameraUsageDescription: Take a photo to attach to a message you choose to send.
         INFOPLIST_KEY_NSMicrophoneUsageDescription: Dictate an editable message on this device or approve an upload to your selected provider.
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Turn speech into text for your message.
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: Connect to the model endpoint you choose on your local network.
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: Connect to model providers and SSH servers you choose on your local network.
         PRODUCT_BUNDLE_IDENTIFIER: com.user01816362.Tact
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

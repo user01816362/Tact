@@ -1,7 +1,7 @@
 ---
 title: "Release operations"
 date: 2026-12-26
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 version: 1.0.0
 status: development
 audience: [engineering]
@@ -15,6 +15,7 @@ audience: [engineering]
 
 - [Choose a workflow](#choose-a-workflow)
 - [Monitor a build](#monitor-a-build)
+- [Test a signed build](#test-a-signed-build)
 - [Package the compiler](#package-the-compiler)
 - [References](#references)
 
@@ -46,6 +47,23 @@ gh run view 51947802673 --log-failed
 The **groups** job runs [Swift group checks](../Scripts/verify-groups.sh) on a separate Ubuntu runner while Xcode is queued. It checks member selection, routing, branch history, delivery decisions, decoding, browser IDs and workspace path isolation. The Xcode job repeats the group scenarios alongside inbox, provider and tool tests. Publication requires both jobs to pass.
 
 Confirm the group, archive and publish jobs succeeded. Compare the source commit with the release notes. A green archive cannot establish device signing, microphone behavior or widget provisioning. Retain the app extension when signing. The app and widget require the same App Group for activity snapshots.
+
+## Test a signed build
+
+Record the commit, IPA checksum, signing method, device model, iOS build and test date. Mark each scenario passed, failed or blocked. Use disposable accounts and redact credentials and private chat content from failure reports.
+
+**Table 2. Physical device acceptance checks.**
+
+| Scenario | Expected result |
+| --- | --- |
+| Open the browser from a cold launch, dismiss it, reopen it and return from the background | No crash or blank controls. A cookie set on a test site for one identity is absent for a second identity. |
+| Deny microphone access, then allow it in Settings. Dictate with system language and a second supported language | Denial leaves the draft intact. When permitted, the meter responds and editable text appears inline. With automatic sending off, stopping leaves the message unsent. |
+| Read a reply aloud, stop it and start dictation during playback | Playback stops before recording. Manual reading works with automatic reading off. |
+| Select remote transcription and decline the upload | No audio leaves the device. Check the test provider’s request log. |
+| Try light and dark appearance, large accessibility text, Arabic and English, portrait and landscape | The keyboard leaves the composer reachable. VoiceOver identifies each control. Long replies, menus and approval details remain readable. |
+| Use a test SSH server and jump host. Change one pinned key at a time | A mismatched key blocks the command. Correct keys allow a harmless command such as `pwd`. |
+| Require network mode none for a bridge container and then for an isolated container | The bridge attempt stops before execution. The isolated target returns its own working directory. |
+| Forget and reconnect SSH and GitHub, then revisit a previously approved private chat | The old chat cannot use the replacement connections. A new chat with the relevant grant can request approval. |
 
 ## Package the compiler
 
