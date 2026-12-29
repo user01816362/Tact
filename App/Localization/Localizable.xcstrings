@@ -1,6 +1,17 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Title": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"العنوان"}}}},
+    "Decision": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"القرار"}}}},
+    "Delivery": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"التسليم"}}}},
+    "Private chats only. Leaders can see directory and inbox previews when allowed. Inviting a bot shares earlier messages. YOLO skips review.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"للمحادثات الخاصة فقط. يمكن للقادة عرض الدليل ومعاينات الوارد عند السماح بذلك. دعوة روبوت تشارك الرسائل السابقة معه. يتجاوز وضع YOLO المراجعة."}}}},
+    "Review reads of files and memory. Changes, delegation and plugins are disabled.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"راجع طلبات قراءة الملفات والذاكرة. التغييرات والتفويض والإضافات معطّلة."}}}},
+    "Review group delivery": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مراجعة رسالة واردة للمجموعة"}}}},
+    "Add group member": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إضافة عضو إلى المجموعة"}}}},
+    "Read team directory": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"قراءة دليل الفريق"}}}},
+    "Create bot": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إنشاء روبوت"}}}},
+    "Plan · read only": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"التخطيط · قراءة فقط"}}}},
+    "Team permissions": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أذونات الفريق"}}}},
     "Choose a transcription model only if your provider supports audio/transcriptions. The catalog may include chat models. Audio leaves this device only when you tap Upload. Provider charges may apply.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"اختر نموذج نسخ صوتي فقط إذا كان المزوّد يدعم audio/transcriptions. قد تشمل القائمة نماذج محادثة. لا يغادر الصوت هذا الجهاز إلا عند الضغط على رفع. قد يفرض المزوّد رسومًا."}}}},
     "Upload audio to %@?": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"رفع الصوت إلى %@؟"}}}},
     "Transcribing…": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"جارٍ تحويل الصوت إلى نص…"}}}},

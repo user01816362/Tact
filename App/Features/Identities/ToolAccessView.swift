@@ -7,7 +7,7 @@ struct ToolAccessView: View {
     var body: some View {
         if let agent = owner.resolve(in: workspace.data) {
             Form {
-                AgentPermissionSection(agent: Binding(
+                AgentPermissionSection(isBot: owner.isBot, agent: Binding(
                     get: { owner.resolve(in: workspace.data) ?? agent },
                     set: { workspace.saveToolAccess($0) }
                 ))
@@ -19,11 +19,13 @@ struct ToolAccessView: View {
 }
 
 struct AgentPermissionSection: View {
+    var isBot = false
     @Binding var agent: Agent
 
     private var description: String {
         switch agent.access ?? .off {
         case .off: return "The agent can chat without using device tools."
+        case .plan: return "Review reads of files and memory. Changes, delegation and plugins are disabled."
         case .ask: return "The agent pauses so you can review each tool request."
         case .automatic: return "The agent can use tools and delegate model requests without pausing for approval."
         }
@@ -45,8 +47,26 @@ struct AgentPermissionSection: View {
                 .foregroundStyle(.secondary)
         }
         if (agent.access ?? .off) != .off {
+            if agent.access != .plan {
+                Section {
+                    ForEach(ToolSpec.team.filter { isBot || $0.id == "create_bot" }) { tool in
+                        Toggle(DisplayText.label(tool.title), isOn: Binding(
+                            get: { agent.teamGrants?.contains(tool.id) == true },
+                            set: { enabled in
+                                var grants = agent.teamGrants ?? []
+                                if enabled { grants.insert(tool.id) } else { grants.remove(tool.id) }
+                                agent.teamGrants = grants
+                            }
+                        ))
+                    }
+                } header: {
+                    Text("Team permissions")
+                } footer: {
+                    Text("Private chats only. Leaders can see directory and inbox previews when allowed. Inviting a bot shares earlier messages. YOLO skips review.")
+                }
+            }
             Section {
-                ForEach(ToolSpec.available) { tool in
+                ForEach(ToolSpec.available.filter { agent.access != .plan || ToolSpec.planning.contains($0.id) }) { tool in
                     Toggle(DisplayText.label(tool.title), isOn: Binding(
                         get: { agent.disabledTools?.contains(tool.id) != true },
                         set: { allowed in

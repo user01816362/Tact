@@ -22,7 +22,9 @@ extension Workspace {
             }
             let current = effectiveAgent(agent)
             guard state.canResume(with: current) else { throw Provider.Failure.changed }
-            let permitted = current.permittedTools
+            let permitted = current.permittedTools.filter { spec in
+                !chat.isChannel || !ToolSpec.team.contains(where: { $0.id == spec.id })
+            }
             let body = try provider.payload(history: history, images: images, recovery: state, tools: permitted,
                                             stream: provider.streamTools ?? true)
             try checkpoint(state, conversation: conversation)
@@ -33,7 +35,9 @@ extension Workspace {
             recordUsage(response.usage, in: conversation)
             if response.calls.isEmpty { return }
             try state.validate(response.calls)
-            guard response.calls.allSatisfy({ effectiveAgent(agent).permits($0) }) else {
+            guard response.calls.allSatisfy({ call in
+                permitted.contains(where: { $0.id == call.operation }) && effectiveAgent(agent).permits(call)
+            }) else {
                 throw Provider.Failure.changed
             }
 

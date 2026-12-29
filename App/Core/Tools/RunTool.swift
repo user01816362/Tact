@@ -36,7 +36,9 @@ extension Workspace {
             step.state = .running
             record(step, conversation: conversation)
             let output: ToolOutput
-            if step.operation.hasPrefix("mcp_") {
+            if ToolSpec.team.contains(where: { $0.id == step.operation }) {
+                output = teamTool(call, owner: request.owner, conversation: conversation)
+            } else if step.operation.hasPrefix("mcp_") {
                 output = try await runPlugin(call: call, agent: agent)
             } else if step.operation == "delegate" {
                 let tasks = (arguments["tasks"] ?? "").components(separatedBy: "\n---\n").filter { !$0.isEmpty }

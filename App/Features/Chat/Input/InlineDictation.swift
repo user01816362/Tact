@@ -33,7 +33,7 @@ final class InlineDictation {
         reviewing = false
         uploading = false
         finishRequested = false
-        capture = Task {
+        capture = Task { [self] in
             do {
                 let meter: @MainActor @Sendable (Double) -> Void = { [weak self] level in
                     guard let self, self.recording == token else { return }

@@ -2,6 +2,7 @@ import Foundation
 
 enum Access: String, Codable, CaseIterable {
     case off = "Chat only"
+    case plan = "Plan · read only"
     case ask = "Ask each time"
     case automatic = "YOLO · tools"
 }
@@ -10,6 +11,7 @@ struct Agent: Identifiable, Codable, Hashable {
     var id = UUID()
     var access: Access?
     var pluginServers: [PluginServer]?
+    var teamGrants: Set<String>?
     var disabledTools: Set<String>?
     var symbol: String?
     var accent: String?

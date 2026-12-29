@@ -15,6 +15,18 @@ enum AgentChecks {
         func call(_ name: String, _ args: [String: String]) -> ModelReply.Call {
             .init(id: UUID().uuidString, operation: name, input: "", arguments: args)
         }
+        var leader = automatic
+        leader.teamGrants = ["create_bot", "team_review"]
+        let create = call("create_bot", ["title": "Editor", "instructions": "Review drafts"])
+        precondition(leader.permits(create))
+        precondition(!automatic.restricted(by: leader).permits(create))
+        precondition(!leader.restricted(by: automatic).permits(create))
+        let plan = Agent(access: .plan)
+        for readOnly in [plan.restricted(by: leader), leader.restricted(by: plan)] {
+            precondition(readOnly.access == .plan)
+            precondition(Set(readOnly.permittedTools.map(\.id)) == ToolSpec.planning)
+            precondition(!readOnly.permits(create))
+        }
         let alias = call("write_file", ["name": "MEMORY.md", "text": "a"])
         precondition(!restricted.permits(alias))
         precondition(!restricted.permits(call("read_file", ["name": "Memory.md"])))

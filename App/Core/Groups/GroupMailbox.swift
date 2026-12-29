@@ -8,11 +8,12 @@ extension Workspace {
         return updateMailbox(target) { $0.receive(original, from: source) }
     }
 
-    func reviewDelivery(_ item: GroupDelivery, in target: UUID, accept: Bool) {
-        guard let source = data.rooms?.first(where: { $0.id == item.source }) else { return }
-        if updateMailbox(target, change: { $0.resolve(item.id, from: source, accept: accept) }), accept {
-            publishSnapshot()
-        }
+    @discardableResult
+    func reviewDelivery(_ item: GroupDelivery, in target: UUID, accept: Bool) -> Bool {
+        guard let source = data.rooms?.first(where: { $0.id == item.source }) else { return false }
+        guard updateMailbox(target, change: { $0.resolve(item.id, from: source, accept: accept) }) else { return false }
+        if accept { publishSnapshot() }
+        return true
     }
 
     private func updateMailbox(_ target: UUID, change: (inout BotRoom) -> Bool) -> Bool {

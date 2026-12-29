@@ -95,7 +95,6 @@ struct GroupMessageRow: View {
 struct GroupMessageDetailsView: View {
     @Environment(\.dismiss) private var dismiss
     let roomID: UUID
-    let roomID: UUID
     let message: RoomMessage
 
     var body: some View {

@@ -19,7 +19,7 @@ struct BotEditor: View {
                     Text("Copy a name, appearance and instructions. Files, permissions and memory stay separate.")
                 }
                 AgentIdentitySection(agent: $bot.identity, title: "Bot")
-                AgentPermissionSection(agent: $bot.identity)
+                AgentPermissionSection(isBot: true, agent: $bot.identity)
             }
             .navigationTitle("New bot")
             .navigationBarTitleDisplayMode(.inline)
