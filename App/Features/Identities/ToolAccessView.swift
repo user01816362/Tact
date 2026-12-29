@@ -49,6 +49,7 @@ struct AgentPermissionSection: View {
         if (agent.access ?? .off) != .off {
             if agent.access != .plan {
                 OptionalToolSections(isBot: isBot, agent: $agent)
+                if agent.access == .automatic { ReviewOverrides(agent: $agent) }
             }
             Section {
                 ForEach(ToolSpec.available.filter { agent.access != .plan || ToolSpec.planning.contains($0.id) }) { tool in

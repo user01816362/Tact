@@ -24,8 +24,12 @@ extension Workspace {
     }
 
     func loadImages(_ turn: Turn) -> [ImageAttachment]? {
+        loadPhotos(turn.imageIDs ?? [])
+    }
+
+    func loadPhotos(_ ids: [UUID]) -> [ImageAttachment]? {
         do {
-            return try (turn.imageIDs ?? []).map { id in
+            return try ids.map { id in
                 let url = attachments.appending(path: id.uuidString + ".jpg")
                 return ImageAttachment(id: id, jpeg: try Data(contentsOf: url))
             }
@@ -37,7 +41,10 @@ extension Workspace {
 
     // Copies in other branches share the original files. Only collect after the archive commits.
     func cleanImages() {
-        let kept = Set(data.chats.flatMap { $0.turns.flatMap { $0.imageIDs ?? [] } })
+        var kept = Set(data.chats.flatMap { $0.turns.flatMap { $0.imageIDs ?? [] } })
+        for chat in data.chats {
+            for item in chat.followUps ?? [] { kept.formUnion(item.photos) }
+        }
         let files = try? FileManager.default.contentsOfDirectory(at: attachments, includingPropertiesForKeys: nil)
         for file in files ?? [] where file.pathExtension == "jpg" {
             if let id = UUID(uuidString: file.deletingPathExtension().lastPathComponent), !kept.contains(id) {

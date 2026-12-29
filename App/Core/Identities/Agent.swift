@@ -13,6 +13,7 @@ struct Agent: Identifiable, Codable, Hashable {
     var pluginServers: [PluginServer]?
     var browserOrigin: String?
     var extraGrants: Set<String>?
+    var reviewTools: Set<String>?
     var disabledTools: Set<String>?
     var symbol: String?
     var accent: String?

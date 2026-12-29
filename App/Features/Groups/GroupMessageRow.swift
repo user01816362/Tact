@@ -42,6 +42,7 @@ struct GroupMessageRow: View {
                             .disabled(!canRetry || message.state == "Running")
                     }
                     if message.state == "Completed", message.delivery == nil {
+                        PrivateAssignment(roomID: roomID, message: message)
                         ForwardMenu(source: roomID, message: message)
                     }
                     Button("Open task", systemImage: "text.bubble", action: onOpenTask)

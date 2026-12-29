@@ -92,6 +92,7 @@ struct ComposerSuggestions: View {
                     }
                     ForEach(bots) { bot in
                         Button { actions.open(bot, text: text) } label: {
+                            Text("Message privately")
                             AgentMark(agent: bot.identity, size: 22)
                             let name = bot.identity.name
                             let duplicate = bots.contains { $0.id != bot.id && $0.identity.name.caseInsensitiveCompare(name) == .orderedSame }

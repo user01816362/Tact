@@ -9,6 +9,13 @@ struct Conversation: Identifiable, Codable {
     var turns: [Turn] = []
     var sshSession: UUID?
     var repositorySession: UUID?
+    struct FollowUp: Identifiable, Codable {
+        var id = UUID()
+        var text: String
+        let photos: [UUID]
+    }
+
+    var followUps: [FollowUp]?
     var summary: Summary?
     var autoCompact: Bool?
     var compactionUsage: [TokenUsage]?

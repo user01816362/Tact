@@ -1,7 +1,7 @@
 ---
 title: "Conversations and agents"
 date: 2026-12-26
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 version: 1.0.0
 status: development
 audience: [users]
@@ -22,6 +22,8 @@ audience: [users]
 
 ## Choose a model
 
+Filter the fetched list by tools, images or reasoning effort. Choose **All** to include models whose provider omitted capability details.
+
 Tact follows your iOS language preference. To switch between English and Arabic, open the Tact page under **Settings → Apps** and choose a language. Bot names, message content and model IDs stay as written.
 
 When a profile has no account, choose **Add provider** in New chat. You can also tap **Choose model** above the message field. For a new account, select a service or **Custom provider**, name the connection, enter an HTTPS base URL or chat endpoint and supply the API key. Tap **Find models** to fetch the live catalog. Select a model and save. Tap a saved connection to set the profile default. Its info button edits the connection. Changing the address clears the key in the editor.
@@ -31,6 +33,8 @@ For an individual agent or bot, tap the model above the field, choose a saved pr
 The presets use Chat Completions compatibility endpoints. Model availability and tool support vary by account. If **Find models** fails, enter a model ID from the provider. An HTTP 401 usually means the key needs attention. If a model rejects a tool request, try **Chat only** in a new conversation.
 
 ## Work in a direct chat
+
+While a private reply runs, type a follow-up or add photos and tap **Queue**. Up to 20 messages wait in this chat. After success, Tact sends the next message automatically. Opening the queue pauses delivery for review. Edit, reorder or remove items there. **Send first message** sends only that item. Stopping, failure, relaunch or a change of connection or permissions can leave items paused. Find them in **Activity**. A branch starts without a queue.
 
 - In **New chat**, tap the agent name to switch agents. The model name opens the picker for this identity. New chats use the latest saved agent settings. A draft stays in memory for the selected agent or conversation until it is sent, deleted or the app exits.
 - Choose **Add attachment** beside the message field to insert plain text, source, JSON or a PDF with selectable text. Review the draft before sending. The file limit is 4 MiB and extracted text must fit in 64,000 UTF-8 bytes.
@@ -50,6 +54,8 @@ The presets use Chat Completions compatibility endpoints. Model availability and
 - Ask for a fenced `chart` block containing a JSON object such as `{"Mon":3,"Tue":5}`. Tact displays up to 24 numeric entries as bars. Other fenced blocks display as copyable text.
 
 ## Set tool access
+
+In automatic mode, choose **Always ask** for tools requiring individual approval. Restrictions from the original conversation remain in effect. Requiring approval for memory access also covers the corresponding file tool. Use the browser button above the composer to inspect an active page.
 
 Create an agent under **Agents**. Tap its name to start a conversation. Tap the info button to open its profile. You can also tap the title in Chat to search agents by name or role and open a profile from the results. The role is a short label. Put behavior and constraints in **Instructions**.
 
@@ -80,6 +86,8 @@ In **Bots**, tap **+**. Choose a name and instructions or start from an existing
 - Swipe toward the trailing edge to pin a bot or the leading edge to pause it. Pausing stops a discussion if this bot is one of its selected speakers. Resume from its chat or settings.
 
 ## Run a discussion
+
+Choose **Draft private assignment** on a completed message and select a member. Tact copies the message into a private draft. Edit it and check the recipient and tool access before sending. Results stay private until you share them.
 
 1. In **Bots**, tap the people icon for **New group**. You can also open a bot’s menu and choose **New group with this bot**.
 2. Select two to six bots in the order you want them to reply. Use **New bot** to create a missing member. Enter a name or keep the suggestion, then tap **Create**.

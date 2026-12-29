@@ -28,7 +28,7 @@ struct BrowserActivity: View {
     }
 }
 
-private struct WatchedPage: View {
+struct WatchedPage: View {
     @Environment(Workspace.self) private var workspace
     @Environment(\.dismiss) private var dismiss
     let session: BrowserSession

@@ -11,6 +11,17 @@ struct ActivityView: View {
 
         NavigationStack {
             List {
+                let queues = workspace.data.chats.filter { $0.followUps?.isEmpty == false }
+                if !queues.isEmpty {
+                    Section("Queued messages") {
+                        ForEach(queues) { chat in
+                            NavigationLink { FollowUpQueue(id: chat.id) } label: {
+                                LabeledContent(chat.agent.name, value: chat.title)
+                                    .lineLimit(1)
+                            }
+                        }
+                    }
+                }
                 BrowserActivity()
                 if let current {
                     Section("In progress") {
@@ -28,7 +39,8 @@ struct ActivityView: View {
                 }
             }
             .overlay {
-                if workspace.pages.isEmpty && current == nil && recent.isEmpty {
+                if workspace.pages.isEmpty && current == nil && recent.isEmpty &&
+                    !workspace.data.chats.contains(where: { $0.followUps?.isEmpty == false }) {
                     if filter != nil {
                         ContentUnavailableView {
                             Label("No matching activity", systemImage: "line.3.horizontal.decrease.circle")

@@ -10,6 +10,7 @@ extension Workspace {
         latest.access = agent.access
         latest.browserOrigin = agent.browserOrigin
         latest.extraGrants = agent.extraGrants
+        latest.reviewTools = agent.reviewTools
         latest.disabledTools = agent.disabledTools
         do { try savePluginOwner(latest) }
         catch { issue = error.localizedDescription }

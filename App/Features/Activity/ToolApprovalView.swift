@@ -14,8 +14,11 @@ struct ToolApprovalView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     LabeledContent(review.owner.isBot ? String(localized: "Bot") : String(localized: "Agent"), value: review.agentName)
-                    LabeledContent("ID", value: review.owner.id.uuidString)
-                        .font(.caption.monospaced()).textSelection(.enabled)
+                    DisclosureGroup("Details") {
+                        LabeledContent("ID", value: review.owner.id.uuidString)
+                        LabeledContent("Action ID", value: review.id.uuidString)
+                    }
+                    .font(.caption.monospaced()).textSelection(.enabled)
 
                     LabeledContent("Action", value: DisplayText.label(review.step.title))
                         .font(.body.weight(.medium))

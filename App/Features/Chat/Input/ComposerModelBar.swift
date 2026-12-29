@@ -56,6 +56,14 @@ struct ComposerModelBar: View {
                     .disabled(workspace.running != nil)
                 }
                 Spacer(minLength: 0)
+                if let page = workspace.pages[agent.id] {
+                    NavigationLink {
+                        WatchedPage(session: page, name: agent.name)
+                    } label: {
+                        Image(systemName: "safari").frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("View active page")
+                }
                 Button { workspace.presentation = .plugins(agent.id) } label: {
                     Image(systemName: automatic ? "bolt.fill" : "puzzlepiece.extension")
                         .foregroundStyle(automatic ? Color.orange : Color.secondary)

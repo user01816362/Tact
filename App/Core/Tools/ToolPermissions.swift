@@ -11,6 +11,7 @@ extension Agent {
                 (original == .automatic && live == .automatic ? .automatic : .ask))
         if browserOrigin != current?.browserOrigin { result.browserOrigin = nil }
         result.extraGrants = extraGrants?.intersection(current?.extraGrants ?? [])
+        result.reviewTools = (reviewTools ?? []).union(current?.reviewTools ?? [])
         result.disabledTools = (disabledTools ?? []).union(current?.disabledTools ?? [])
         result.pluginServers = pluginServers?.compactMap { $0.restricted(by: current?.pluginServers ?? []) }
         return result
@@ -46,6 +47,13 @@ extension Agent {
         return (ToolSpec.available + remote + extra).filter {
             disabledTools?.contains($0.id) != true && (access != .plan || ToolSpec.planning.contains($0.id))
         }
+    }
+
+    func requiresReview(_ operation: String) -> Bool {
+        if access != .automatic || reviewTools?.contains(operation) == true { return true }
+        if operation == "write_file" { return reviewTools?.contains("remember") == true }
+        if operation == "read_file" { return reviewTools?.contains("recall") == true }
+        return false
     }
 
     func permits(_ call: ModelReply.Call) -> Bool {

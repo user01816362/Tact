@@ -46,6 +46,8 @@ enum WorkspacePresentation: Identifiable {
     var filesRevision = 0
     var issue: String?
     var activeSpeakers: Set<UUID> = []
+    var queueAccess: [UUID: QueueAuthorization] = [:]
+    var editingQueues: Set<UUID> = []
     var running: UUID?
     var retry: RetryNotice?
     var review: ToolReview?
@@ -132,9 +134,14 @@ enum WorkspacePresentation: Identifiable {
         if !awaitingDelivery { notify("Task " + status.lowercased()) }
         retry = nil
         activeSpeakers.removeAll()
+        let finishedID = running
         running = nil
         task = nil
-        save()
+        let saved = save()
+        if let id = finishedID {
+            if saved && status == "Completed" { sendNext(id) }
+            else { pauseQueue(id) }
+        }
     }
 
     func stop() {

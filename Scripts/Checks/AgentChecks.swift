@@ -5,6 +5,10 @@ enum AgentChecks {
     static func verify() async throws {
         let automatic = Agent(access: .automatic)
         var current = automatic
+        current.reviewTools = ["ssh_exec", "remember"]
+        precondition(automatic.restricted(by: current).requiresReview("ssh_exec"))
+        precondition(current.restricted(by: automatic).requiresReview("write_file"))
+        precondition(!current.requiresReview("list_files"))
         current.access = .ask
         current.disabledTools = ["recall", "remember"]
         let restricted = automatic.restricted(by: current)

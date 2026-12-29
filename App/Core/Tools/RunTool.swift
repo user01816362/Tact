@@ -7,7 +7,7 @@ extension Workspace {
         var step = request.step
         let answer: ToolDecision
         let arguments = call.arguments
-        if agent.access == .automatic {
+        if !agent.requiresReview(call.operation) {
             answer = .allowOnce
             step.permission = .automatic
         } else {

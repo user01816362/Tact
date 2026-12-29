@@ -5,6 +5,8 @@ struct LiveModelList: View {
     let token: String
     let select: (ModelInfo) -> Void
     @State private var models: [ModelInfo] = []
+    private enum Capability { case all, tools, images, effort }
+    @State private var capability = Capability.all
     @State private var search = ""
     @State private var loading = true
     @State private var issue: String?
@@ -22,8 +24,23 @@ struct LiveModelList: View {
                     Button("Try again", systemImage: "arrow.clockwise") { refresh = UUID() }
                 }
             }
-            let filtered = models.filter {
-                search.isEmpty || $0.id.localizedStandardContains(search) || $0.name?.localizedStandardContains(search) == true
+            if !models.isEmpty {
+                Picker("Capability", selection: $capability) {
+                    Text("All").tag(Capability.all)
+                    Text("Tools").tag(Capability.tools)
+                    Text("Images").tag(Capability.images)
+                    Text("Reasoning effort").tag(Capability.effort)
+                }
+            }
+            let filtered = models.filter { model in
+                guard search.isEmpty || model.id.localizedStandardContains(search)
+                    || model.name?.localizedStandardContains(search) == true else { return false }
+                switch capability {
+                case .all: return true
+                case .tools: return model.allowsTools == true
+                case .images: return model.allowsImages == true
+                case .effort: return model.allowsEffort == true || !model.efforts.isEmpty
+                }
             }
             Section {
                 ForEach(filtered) { model in

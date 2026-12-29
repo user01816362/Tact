@@ -32,6 +32,9 @@ struct ChatComposer: View {
             if !transferring && !voice.active {
                 ComposerSuggestions(actions: commands, text: $text)
             }
+            if let conversationID, !voice.active {
+                FollowUpBar(id: conversationID, text: $text, enabled: !transferring)
+            }
             AttachmentPreviews(key: key)
             if !voice.active {
                 ComposerModelBar(agent: agent, conversationID: conversationID) { metrics = true }
