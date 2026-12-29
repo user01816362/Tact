@@ -17,6 +17,13 @@ struct SystemImageSettingsView: View {
         List {
             Section("Source") {
                 LabeledContent("Registry", value: source.reference)
+                if workspace.data.registrySources?.contains(where: { $0.id == source.id }) != true {
+                    Button("Save registry source", systemImage: "bookmark") {
+                        let previous = workspace.data.registrySources
+                        workspace.data.registrySources = (previous ?? []) + [source]
+                        if !workspace.save() { workspace.data.registrySources = previous }
+                    }
+                }
                 if !source.detail.isEmpty {
                     Text(source.detail)
                         .font(.subheadline)

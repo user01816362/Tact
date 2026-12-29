@@ -10,7 +10,7 @@ struct MessageBar<Leading: View>: View {
     @Environment(Workspace.self) private var workspace
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var phase
-    @State private var voice = InlineDictation()
+    let voice: InlineDictation
     let send: () -> Void
     @ViewBuilder let leading: (@escaping () -> Void) -> Leading
 
@@ -34,6 +34,7 @@ struct MessageBar<Leading: View>: View {
                     .frame(width: 48, height: 48)
                 TextField(prompt, text: $text, axis: .vertical)
                     .disabled(voice.active)
+                    .foregroundStyle(.primary)
                     .lineLimit(1...6)
                     .textFieldStyle(.plain)
                     .padding(.horizontal, 16)

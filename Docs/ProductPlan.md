@@ -9,7 +9,7 @@ audience: [product, design, engineering]
 
 # Tact product plan
 
-> **BLUF:** Tact 1.0 is a native iOS control room for AI work. Long-running agents, bot deployments, shell and operating-system execution, and agent-controlled browsers require a paired or remote runtime. Those runtime capabilities are not implemented yet.
+> **BLUF:** Tact 1.0 is a native iOS control room for AI work. Long-running agents, bot deployments, shell and operating-system execution, and persistent unattended browsers require a paired or remote runtime. Those runtime capabilities are not implemented yet.
 
 **Contents**
 
@@ -131,7 +131,7 @@ Complete these gates before calling the requested full product 1.0. Current code
 
 ### Gate 5 — Workspaces, browser, and storage
 
-- Keep user-facing browsing distinct from an agent-controlled persistent browser. Connect the latter only through the host protocol.
+- Private chats can now open a page on one approved origin and return its title. Activity shows the live page. Keep this foreground flow distinct from an unattended persistent browser. Connect the latter only through the host protocol.
 - Add user-selected external folder access with revocable security-scoped URLs/bookmarks and clear permission state.
 - Add storage accounting for conversations, memory, browser data, artifacts, and downloaded images; support export, per-category cleanup, quotas, and recovery checkpoints.
 - Test profile switches during work so credentials, files, browser data, bot deployments, and history remain isolated.

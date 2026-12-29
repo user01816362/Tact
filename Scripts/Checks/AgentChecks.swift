@@ -3,6 +3,11 @@ import Foundation
 enum AgentChecks {
     @MainActor
     static func verify() async throws {
+        let root = URL(fileURLWithPath: "/workspace")
+        precondition(WorkspacePath.resolve("Docs/Plan.md", under: root)?.lastPathComponent == "Plan.md")
+        for path in ["", "/absolute", "a//b", "../memory.md", "a/../b", "./b", "a/b/c/d/e/f/g/h/i"] {
+            precondition(WorkspacePath.resolve(path, under: root) == nil)
+        }
         let automatic = Agent(access: .automatic)
         var current = automatic
         current.access = .ask

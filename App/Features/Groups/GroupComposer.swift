@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct GroupComposer: View {
+    @State private var voice = InlineDictation()
     @Environment(Workspace.self) private var workspace
     @Environment(\.dynamicTypeSize) private var typeSize
     let room: BotRoom
@@ -25,7 +26,7 @@ struct GroupComposer: View {
                 }
                 .padding(.horizontal)
             }
-            let suggestions = self.suggestions
+            let suggestions = voice.active ? [] : self.suggestions
             if !suggestions.isEmpty {
                 ScrollView(.horizontal) {
                     HStack {
@@ -40,7 +41,7 @@ struct GroupComposer: View {
             }
             switch result {
             case .success(let speakers):
-                if !text.isEmpty || !draft.targets.isEmpty || draft.rounds > 1 {
+                if !voice.active && (!text.isEmpty || !draft.targets.isEmpty || draft.rounds > 1) {
                     let count = speakers.count * GroupRecipients.rounds(draft.rounds, count: speakers.count)
                     let names = speakers.map(\.name).joined(separator: ", ")
                     Button { choosing = true } label: {
@@ -63,7 +64,7 @@ struct GroupComposer: View {
                 }
             }
             MessageBar(prompt: "Message or @mention", text: $draft.text, conversationID: room.id,
-                       valid: (try? result.get()) != nil, send: send) { _ in
+                       valid: (try? result.get()) != nil, voice: voice, send: send) { _ in
                 Button("Choose who replies", systemImage: draft.targets.isEmpty ? "person.2" : "person.2.fill") {
                     choosing = true
                 }

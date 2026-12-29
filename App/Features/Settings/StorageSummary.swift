@@ -2,7 +2,7 @@ import SwiftUI
 
 struct StorageSummary: View {
     @Environment(Workspace.self) private var workspace
-    @State private var sizes: [URL: Int64] = [:]
+    @State private var sizes: [URL: StorageInventory] = [:]
 
     var body: some View {
         let history = workspace.root.appending(path: "Workspace.json")
@@ -17,19 +17,8 @@ struct StorageSummary: View {
             LabeledContent("Chat photos", value: byteCount(workspace.attachments))
             LabeledContent("History and settings", value: byteCount(history))
         }
-        .task(id: paths) {
-            sizes = await Task.detached(priority: .utility) {
-                var totals: [URL: Int64] = [:]
-                for url in paths {
-                    let children = (try? FileManager.default.contentsOfDirectory(
-                        at: url, includingPropertiesForKeys: [.fileSizeKey]
-                    )) ?? [url]
-                    totals[url] = children.reduce(Int64(0)) { total, item in
-                        total + Int64((try? item.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
-                    }
-                }
-                return totals
-            }.value
+        .task(id: Scan(paths: paths, revision: workspace.filesRevision)) {
+            if let result = try? await StorageInventory.scan(paths), !Task.isCancelled { sizes = result }
         }
         Section {
             UsageRows(counts: usage.totals)
@@ -50,6 +39,10 @@ struct StorageSummary: View {
                     if let agent = owner.resolve(in: workspace.data) {
                         DisclosureGroup {
                             LabeledContent("Files and memory", value: byteCount(workspace.folder(for: owner)))
+                            if let usage = sizes[workspace.folder(for: owner)] {
+                                LabeledContent("Memory", value: usage.memory.formatted(.byteCount(style: .file)))
+                                LabeledContent("System images", value: usage.images.formatted(.byteCount(style: .file)))
+                            }
                             UsageRows(counts: usage.agents[owner.id] ?? Usage.Counts())
                             NavigationLink("Manage files and memory") { IdentityWorkspace(owner: owner) }
                         } label: {
@@ -64,7 +57,12 @@ struct StorageSummary: View {
         }
     }
 
+    private struct Scan: Equatable {
+        let paths: [URL]
+        let revision: Int
+    }
+
     private func byteCount(_ url: URL) -> String {
-        sizes[url]?.formatted(.byteCount(style: .file)) ?? String(localized: "Calculating…")
+        sizes[url]?.total.formatted(.byteCount(style: .file)) ?? String(localized: "Calculating…")
     }
 }

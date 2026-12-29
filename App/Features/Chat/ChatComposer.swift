@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ChatComposer: View {
+    @State private var voice = InlineDictation()
     @Environment(Workspace.self) private var workspace
     @Binding var text: String
     let conversationID: UUID?
@@ -27,14 +28,16 @@ struct ChatComposer: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if !transferring {
+            if !transferring && !voice.active {
                 ComposerSuggestions(actions: commands, text: $text)
             }
             AttachmentPreviews(key: key)
-            ComposerModelBar(agent: agent, conversationID: conversationID) { metrics = true }
+            if !voice.active {
+                ComposerModelBar(agent: agent, conversationID: conversationID) { metrics = true }
+            }
             MessageBar(prompt: "Message \(agent.name)", text: $text, conversationID: conversationID,
                        valid: !transferring, hasAttachments: hasImages, allowsAutomatic: canAutoSend,
-                       send: submit) { dictate in
+                       voice: voice, send: submit) { dictate in
                 ChatAttachmentMenu(text: $text, busy: $transferring, key: key, agent: agent, dictate: dictate)
             }
         }

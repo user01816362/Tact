@@ -38,7 +38,7 @@ extension Workspace {
             let output: ToolOutput
             if step.operation == "browser_open" {
                 output = try await openPage(arguments["url"] ?? "", for: request.owner, agent: agent)
-            } else if step.operation == "image_sources" || step.operation == "image_download" {
+            } else if step.operation.hasPrefix("image_") {
                 output = try await imageTool(call, owner: request.owner)
             } else if ToolSpec.team.contains(where: { $0.id == step.operation }) {
                 output = teamTool(call, owner: request.owner, conversation: conversation)
@@ -61,7 +61,7 @@ extension Workspace {
                 }
             } else {
                 output = try await tools.execute(step.operation, args: arguments)
-                if !output.failed && (step.isMemory || step.operation == "write_file") { filesRevision += 1 }
+                if !output.failed && (step.isMemory || step.operation == "write_file" || step.operation == "create_folder") { filesRevision += 1 }
             }
             step.finish(output.failed ? .failed : .completed)
             record(step, conversation: conversation)

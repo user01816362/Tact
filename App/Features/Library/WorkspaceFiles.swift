@@ -25,28 +25,33 @@ struct WorkspaceFiles: View {
                     .foregroundStyle(.secondary)
             }
             ForEach(files, id: \.self) { file in
-                FileRow(file: file, isMemory: isAgent && file.lastPathComponent == "memory.md") {
-                    if file.pathExtension.lowercased() == "swift" {
-                        do {
-                            editing = Source(id: file, text: try SwiftSource.read(file))
-                            errorText = ""
-                        } catch {
-                            errorText = error.localizedDescription
+                if file.hasDirectoryPath {
+                    WorkspaceFolderRow(file: file, isAgent: isAgent)
+                } else {
+                    FileRow(file: file, isMemory: isAgent && file.lastPathComponent == "memory.md") {
+                        if file.pathExtension.lowercased() == "swift" {
+                            do {
+                                editing = Source(id: file, text: try SwiftSource.read(file))
+                                errorText = ""
+                            } catch {
+                                errorText = error.localizedDescription
+                                preview = file
+                            }
+                        } else {
                             preview = file
                         }
-                    } else {
-                        preview = file
                     }
-                }
-                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    Button("Delete", systemImage: "trash", role: .destructive) {
-                        do {
-                            try FileManager.default.removeItem(at: file)
-                            workspace.filesRevision += 1
-                        } catch { errorText = error.localizedDescription }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button("Delete", systemImage: "trash", role: .destructive) {
+                            do {
+                                try FileManager.default.removeItem(at: file)
+                                workspace.filesRevision += 1
+                            } catch { errorText = error.localizedDescription }
+                        }
                     }
                 }
             }
+            FolderActions(directory: directory, isAgent: isAgent)
         } header: {
             Text(isAgent ? String(localized: "Files and memory") : String(localized: "On this device"))
         }
@@ -56,7 +61,8 @@ struct WorkspaceFiles: View {
         .quickLookPreview($preview)
         .task(id: workspace.filesRevision) {
             do {
-                files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+                files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isSymbolicLinkKey, .isDirectoryKey])
+                    .filter { (try? $0.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == false }
                     .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
                 errorText = ""
             } catch CocoaError.fileReadNoSuchFile where isAgent {

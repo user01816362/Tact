@@ -7,14 +7,19 @@ struct AgentTools: Sendable {
         let manager = FileManager.default
         try manager.createDirectory(at: root, withIntermediateDirectories: true)
         if operation == "list_files" {
-            return .success(try manager.contentsOfDirectory(atPath: root.path).sorted().joined(separator: "\n"))
+            return .success(try WorkspacePath.listing(root))
         }
         let name = ["remember", "recall"].contains(operation) ? "memory.md" : args["name"] ?? ""
-        guard name.wholeMatch(of: #/[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,95}/#) != nil else {
-            return .failure("Use a single filename, up to 96 ASCII letters, digits, dots, underscores or hyphens.")
+        guard let file = WorkspacePath.resolve(name, under: root) else {
+            return .failure("Use a relative path with up to eight simple names. Links and traversal are unavailable.")
         }
-        let file = root.appending(path: name)
         switch operation {
+        case "create_folder":
+            guard name.split(separator: "/").first?.lowercased() != "memory.md" else { return .failure("Reserved memory path.") }
+            try manager.createDirectory(at: file, withIntermediateDirectories: true)
+            return .success("Created folder \(name)")
+        case "list_folder":
+            return .success(try WorkspacePath.listing(file))
         case "check_swift_syntax" where StudioInstallation.current.isComplete:
             do {
                 let source = try SwiftSource.read(file)

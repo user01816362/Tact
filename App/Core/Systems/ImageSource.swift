@@ -43,12 +43,20 @@ struct SystemImage: Decodable, Identifiable, Sendable {
     var id: String { sha256.lowercased() }
 
     func download(to directory: URL, isolated: Bool = false) async throws {
-        let session = isolated ? URLSession(configuration: .ephemeral, delegate: DirectConnection(), delegateQueue: nil) : URLSession.shared
-        defer { if isolated { session.invalidateAndCancel() } }
-        let (file, response) = try await session.download(from: url)
+        let filename = isolated ? id + ".img" : url.lastPathComponent
+        guard filename.wholeMatch(of: #/[A-Za-z0-9][A-Za-z0-9_.-]{0,159}/#) != nil else { throw URLError(.badURL) }
+        let destination = directory.appending(path: filename)
+        guard !FileManager.default.fileExists(atPath: destination.path) else { throw CocoaError(.fileWriteFileExists) }
+        let transfer = try ImageTransfer(directory: directory, isolated: isolated)
+        let session = URLSession(configuration: .ephemeral, delegate: transfer, delegateQueue: nil)
+        defer { session.invalidateAndCancel() }
+        let (file, response) = try await session.download(from: url, delegate: transfer)
         defer { try? FileManager.default.removeItem(at: file) }
         guard (response as? HTTPURLResponse)?.statusCode == 200, response.url?.scheme == "https" else {
             throw URLError(.badServerResponse)
+        }
+        guard let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= transfer.limit else {
+            throw CocoaError(.fileWriteOutOfSpace)
         }
         let handle = try FileHandle(forReadingFrom: file)
         defer { try? handle.close() }
@@ -60,9 +68,8 @@ struct SystemImage: Decodable, Identifiable, Sendable {
         guard hash.finalize().map({ String(format: "%02x", $0) }).joined() == id else {
             throw URLError(.cannotDecodeContentData)
         }
-        let filename = isolated ? id + ".img" : url.lastPathComponent
-        guard filename.wholeMatch(of: #/[A-Za-z0-9][A-Za-z0-9_.-]{0,159}/#) != nil else { throw URLError(.badURL) }
         try Task.checkCancellation()
-        try FileManager.default.copyItem(at: file, to: directory.appending(path: filename))
+        try FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: file.path)
+        try FileManager.default.moveItem(at: file, to: destination)
     }
 }

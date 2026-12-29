@@ -15,6 +15,9 @@ struct ActivityView: View {
                 if let current {
                     Section("In progress") {
                         ActivityLink(item: current)
+                        if let progress = workspace.imageProgress {
+                            ProgressView(DisplayText.label(progress))
+                        }
                         if let retry = workspace.retry { RetryStatus(notice: retry) }
                     }
                 }

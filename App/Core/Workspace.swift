@@ -37,6 +37,7 @@ enum WorkspacePresentation: Identifiable {
     var groupDrafts: [UUID: GroupDraft] = [:]
     var images: [UUID: [ImageAttachment]] = [:]
     var compacting: UUID?
+    var imageProgress: String?
     var filesRevision = 0
     var issue: String?
     var activeSpeakers: Set<UUID> = []

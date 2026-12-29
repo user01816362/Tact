@@ -51,7 +51,7 @@ extension Workspace {
                 guard live.permits(call), data.provider(for: agent.id) == provider else {
                     throw Provider.Failure.changed
                 }
-                var step = ToolStep(operation: call.operation, filename: call.arguments["name"].map { String($0.prefix(96)) })
+                var step = ToolStep(operation: call.operation, filename: call.arguments["name"].map { String($0.prefix(384)) })
                 step.remoteTool = live.pluginTitle(for: call.operation)
                 let request = ToolReview(owner: owner, step: step, agentName: agent.name, arguments: call.input)
                 let output = try await runTool(request, call: call, conversation: conversation,

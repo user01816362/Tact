@@ -19,9 +19,9 @@ struct OptionalToolSections: View {
                 }
             }
         } header: {
-            Text("Browser and downloads")
+            Text("Workspace tools")
         } footer: {
-            Text("Navigation uses this identity’s cookies and returns the page title. Watch or close pages in Activity. Downloads use direct sources you saved.")
+            Text("Navigation uses this identity’s cookies and returns the page title. Watch or close pages in Activity. Downloads use saved sources and registries.")
         }
         Section {
             ForEach(ToolSpec.team.filter { isBot || $0.id == "create_bot" }) { tool in
