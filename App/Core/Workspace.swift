@@ -49,6 +49,7 @@ enum WorkspacePresentation: Identifiable {
     var queueAccess: [UUID: QueueAuthorization] = [:]
     var editingQueues: Set<UUID> = []
     var running: UUID?
+    var preparingTools = 0
     var retry: RetryNotice?
     var review: ToolReview?
     var decision: CheckedContinuation<ToolDecision, Never>?
@@ -132,6 +133,7 @@ enum WorkspacePresentation: Identifiable {
             if status != "Failed" || data.chats[i].isChannel { data.chats[i].turns[j].recovery = nil }
         }
         if !awaitingDelivery { notify("Task " + status.lowercased()) }
+        preparingTools = 0
         retry = nil
         activeSpeakers.removeAll()
         let finishedID = running

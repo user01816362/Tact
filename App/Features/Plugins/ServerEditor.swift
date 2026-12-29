@@ -40,7 +40,12 @@ struct ServerEditor: View {
             } footer: {
                 Text("Use an HTTPS MCP endpoint. Tokens stay in Keychain for this identity.")
             }
-            if draft.discovered { tools }
+            if draft.discovered {
+                if draft.sameAccount, let previous = draft.original {
+                    PluginChanges(saved: previous.tools, available: draft.available)
+                }
+                tools
+            }
             if let server = draft.original {
                 Button("Remove server", role: .destructive) { removing = true }
                     .confirmationDialog("Remove server?", isPresented: $removing) {

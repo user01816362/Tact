@@ -42,7 +42,12 @@ extension Agent {
             }
         }
         let extra = ToolSpec.optional.filter {
-            extraGrants?.contains($0.id) == true && ($0.id != "browser_open" || allowedSite != nil)
+            guard extraGrants?.contains($0.id) == true else { return false }
+            if $0.id == "browser_read" {
+                return allowedSite != nil && extraGrants?.contains("browser_open") == true
+                    && disabledTools?.contains("browser_open") != true
+            }
+            return $0.id != "browser_open" || allowedSite != nil
         }
         return (ToolSpec.available + remote + extra).filter {
             disabledTools?.contains($0.id) != true && (access != .plan || ToolSpec.planning.contains($0.id))
@@ -50,7 +55,7 @@ extension Agent {
     }
 
     func requiresReview(_ operation: String) -> Bool {
-        if access != .automatic || reviewTools?.contains(operation) == true { return true }
+        if ToolSpec.mandatoryReview.contains(operation) || access != .automatic || reviewTools?.contains(operation) == true { return true }
         if operation == "write_file" { return reviewTools?.contains("remember") == true }
         if operation == "read_file" { return reviewTools?.contains("recall") == true }
         return false
@@ -59,7 +64,7 @@ extension Agent {
     func permits(_ call: ModelReply.Call) -> Bool {
         guard let spec = permittedTools.first(where: { $0.id == call.operation }),
               Set(spec.fields) == Set(call.arguments.keys) else { return false }
-        if call.operation == "browser_open" {
+        if call.operation == "browser_open" || call.operation == "browser_read" {
             guard let site = allowedSite, let address = call.arguments["url"],
                   let url = URL(string: address) else { return false }
             return site.allowsNavigation(to: url)

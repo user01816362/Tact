@@ -6,6 +6,13 @@ enum PluginChecks {
         precondition(repo.request(.runs).url?.path == "/repos/example/project/actions/runs")
         precondition(repo.request(.issues).url?.absoluteString.contains("fixture") == false)
         precondition(GitHubRepository(name: "example/..", token: "") == nil)
+        let writer = GitHubRepository(name: "example/project", token: "fixture", publishing: true)!
+        let fields = ["title": "Review", "body": "Changes", "base": "main", "head": "topic"]
+        precondition((try? repo.publication("github_issue", fields: fields)) == nil)
+        let draft = try writer.publication("github_draft", fields: fields)
+        precondition(draft.url?.absoluteString == "https://api.github.com/repos/example/project/pulls")
+        let payload = try JSONSerialization.jsonObject(with: draft.httpBody!) as? [String: Any]
+        precondition(payload?["draft"] as? Bool == true && draft.httpMethod == "POST")
         let runs = try GitHubRepository.decode(Data(#"{"workflow_runs":[{"name":"Test","conclusion":"success"}]}"#.utf8), .runs)
         precondition(runs == ["Test · success"])
         let registry = Data("""

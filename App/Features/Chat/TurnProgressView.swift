@@ -24,6 +24,11 @@ struct TurnProgressView: View {
         if turn.status == "Running" {
             if let retry = workspace.retry {
                 RetryStatus(notice: retry)
+            } else if workspace.preparingTools > 0 {
+                ProgressView {
+                    LabeledContent("Preparing tools", value: workspace.preparingTools.formatted())
+                }
+                .controlSize(.small)
             } else if turn.reply.isEmpty {
                 ProgressView("Working").controlSize(.small)
             }

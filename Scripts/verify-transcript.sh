@@ -2,7 +2,7 @@
 set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true ]] || exit 1
 xcrun swiftc -swift-version 6 -parse-as-library \
-  App/Core/Network/*.swift App/Core/Providers/*.swift App/Core/Plugins/{GitHubRepository,PluginServer,MCPProtocol,MCPEventReader,PluginDirectory}.swift \
+  App/Core/Network/*.swift App/Core/Providers/*.swift App/Core/Plugins/{GitHubRepository,GitHubPublishing,PluginServer,MCPProtocol,MCPEventReader,PluginDirectory}.swift \
   App/Core/Identities/{Agent,BrowserAccess}.swift App/Core/Bots/{BotInbox,ChatBot}.swift App/Core/Connections/BotRoute.swift \
   App/Core/Groups/{BotRoom,GroupDelivery,GroupRecipients,GroupSetup}.swift App/Core/Conversations/{Conversation,RunRecovery}.swift \
   App/Core/Connections/{ChannelActions,ChannelRouting,TelegramAPI}.swift App/Core/Compiler/StudioInstallation.swift \

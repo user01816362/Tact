@@ -47,6 +47,23 @@ enum NetworkClient {
         }
     }
 
+    // Never retry a creation request. A lost response can mean the write succeeded.
+    static func createdNumber(_ request: URLRequest) async throws -> Int {
+        let (stream, response) = try await session.bytes(for: request)
+        defer { stream.task.cancel() }
+        guard let http = response as? HTTPURLResponse, http.statusCode == 201 else {
+            throw URLError(.badServerResponse)
+        }
+        var bytes = Data()
+        for try await byte in stream {
+            guard bytes.count < 1048576 else { throw URLError(.dataLengthExceedsMaximum) }
+            bytes.append(byte)
+        }
+        guard let object = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
+              let number = object["number"] as? Int, number > 0 else { throw URLError(.cannotParseResponse) }
+        return number
+    }
+
     private static func validate(_ response: URLResponse) throws {
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         guard http.statusCode == 200 else { throw HTTPFailure(http) }

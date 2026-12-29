@@ -6,7 +6,7 @@ struct ReviewOverrides: View {
     var body: some View {
         Section {
             NavigationLink {
-                List(agent.permittedTools) { tool in
+                List(agent.permittedTools.filter { !ToolSpec.mandatoryReview.contains($0.id) }) { tool in
                     Toggle(isOn: Binding(
                         get: { agent.reviewTools?.contains(tool.id) == true },
                         set: { review in

@@ -4,6 +4,7 @@ struct RepositoryView: View {
     @Environment(Workspace.self) private var workspace
     let owner: UUID
     @State private var name = ""
+    @State private var publishing = false
     @State private var token = ""
     @State private var feed = GitHubRepository.Feed.runs
     @State private var rows: [String] = []
@@ -15,8 +16,10 @@ struct RepositoryView: View {
             if let repository = workspace.repositories[owner] {
                 Section {
                     Text(verbatim: repository.name)
+                    if repository.publishing { Text("Publishing requires approval") }
                     Button("Disconnect", role: .destructive) {
                         workspace.repositories[owner] = nil
+                        publishing = false
                         rows = []
                         error = nil
                     }
@@ -40,12 +43,13 @@ struct RepositoryView: View {
             } else {
                 Section {
                     TextField("owner/repository", text: $name)
-                    SecureField("Read-only token (optional)", text: $token)
+                    Toggle("Allow issues and draft pull requests", isOn: $publishing)
+                    SecureField(publishing ? String(localized: "Repository token") : String(localized: "Read-only token (optional)"), text: $token)
                     Button("Connect") {
-                        workspace.repositories[owner] = GitHubRepository(name: name, token: token)
+                        workspace.repositories[owner] = GitHubRepository(name: name, token: token, publishing: publishing)
                         token = ""
                     }
-                    .disabled(GitHubRepository(name: name, token: token) == nil || workspace.running != nil)
+                    .disabled(GitHubRepository(name: name, token: token, publishing: publishing) == nil || workspace.running != nil)
                 } footer: {
                     Text("Use a token scoped to one repository for private access. It stays in memory. Grant Read GitHub repository separately to share results with the model.")
                 }

@@ -48,6 +48,7 @@ struct CompletionBuffer {
     private var bytes = 0
     private var usage: TokenUsage?
     private var pending: [Int: Pending] = [:]
+    var preparingCount: Int { pending.count }
     private var reason: String?
     private(set) var receivedMessage = false
 

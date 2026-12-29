@@ -49,6 +49,11 @@ struct RunRecovery: Codable, Sendable {
         let text: String
 
         init?(_ operation: String, _ arguments: [String: String]) {
+            if ToolSpec.publishes.contains(operation), let data = try? JSONSerialization.data(withJSONObject: arguments, options: [.sortedKeys]) {
+                name = operation
+                text = data.base64EncodedString()
+                return
+            }
             if operation.hasPrefix("mcp_"), let payload = arguments["arguments"],
                let normalized = PluginServer.canonicalArguments(payload) {
                 name = operation
@@ -69,7 +74,7 @@ struct RunRecovery: Codable, Sendable {
         let previous = exchanges.flatMap(\.actions)
         var ids = Set(previous.map(\.id))
         var writes = Set<Write>()
-        for entry in previous where entry.operation == "write_file" || entry.operation == "remember" || entry.operation.hasPrefix("mcp_") {
+        for entry in previous where ToolSpec.publishes.contains(entry.operation) || entry.operation == "write_file" || entry.operation == "remember" || entry.operation.hasPrefix("mcp_") {
             let args = try JSONDecoder().decode([String: String].self, from: Data(entry.input.utf8))
             if let write = Write(entry.operation, args) { writes.insert(write) }
         }

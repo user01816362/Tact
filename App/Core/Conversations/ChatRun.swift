@@ -102,6 +102,7 @@ extension Workspace {
     }
 
     static func failureMessage(_ error: Error) -> String {
+        if error is RepositoryPublicationError { return error.localizedDescription }
         if let provider = error as? Provider.Failure { return provider.localizedDescription }
         if let failure = error as? MCPProtocol.Failure { return failure.localizedDescription }
         return RunError.message(error)

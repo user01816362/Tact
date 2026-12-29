@@ -27,6 +27,9 @@ extension Workspace {
             if chat.repositorySession == nil || chat.repositorySession != repositories[owner.id]?.id {
                 current.extraGrants?.remove("github_read")
             }
+            if chat.repositorySession != repositories[owner.id]?.id || repositories[owner.id]?.publishing != true {
+                current.extraGrants?.subtract(ToolSpec.publishes)
+            }
             guard state.canResume(with: current) else { throw Provider.Failure.changed }
             let permitted = current.permittedTools.filter { spec in
                 return !chat.isChannel || !ToolSpec.optional.contains(where: { $0.id == spec.id })
@@ -34,10 +37,13 @@ extension Workspace {
             let body = try provider.payload(history: history, images: images, recovery: state, tools: permitted,
                                             stream: provider.streamTools ?? true)
             try checkpoint(state, conversation: conversation)
-            let response = try await provider.completion(body, observe: observe) { fragment in
+            let response = try await provider.completion(body, observe: observe, preparing: { count in
+                await self.updatePreparation(count, in: conversation)
+            }) { fragment in
                 await self.append(fragment, to: conversation)
             }
             try Task.checkCancellation()
+            preparingTools = 0
             recordUsage(response.usage, in: conversation)
             if response.calls.isEmpty { return }
             try state.validate(response.calls)
@@ -62,7 +68,7 @@ extension Workspace {
                 if call.operation == "ssh_exec", let login = ssh[owner.id] {
                     step.remoteTool = "SSH · " + login.label
                 }
-                if call.operation == "github_read", let repository = repositories[owner.id] {
+                if call.operation.hasPrefix("github_"), let repository = repositories[owner.id] {
                     step.remoteTool = "GitHub · " + repository.name
                 }
                 let request = ToolReview(owner: owner, step: step, agentName: agent.name, arguments: call.input)
@@ -75,6 +81,10 @@ extension Workspace {
             state.exchanges.append(.init(content: response.content, actions: actions))
         }
         throw Provider.Failure.limit
+    }
+
+    private func updatePreparation(_ count: Int, in conversation: UUID) {
+        if running == conversation { preparingTools = count }
     }
 
     private func checkpoint(_ recovery: RunRecovery?, conversation: UUID) throws {

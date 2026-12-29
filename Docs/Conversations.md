@@ -55,6 +55,10 @@ While a private reply runs, type a follow-up or add photos and tap **Queue**. Up
 
 ## Set tool access
 
+**Read visible page text** requires browser access, an exact HTTPS page opened in this chat and separate approval on each read. Up to 12,000 characters may reach the model, including private account data. Only approve a page you have checked. A site may update its content between approval and capture.
+
+During streamed tool calls, **Preparing tools** shows the number of requests taking shape. Execution waits for the complete validated batch. Rediscovering a plugin compares current definitions with previously granted tools. Inspect changed schemas and select the tools again before saving.
+
 In automatic mode, choose **Always ask** for tools requiring individual approval. Restrictions from the original conversation remain in effect. Requiring approval for memory access also covers the corresponding file tool. Use the browser button above the composer to inspect an active page.
 
 Create an agent under **Agents**. Tap its name to start a conversation. Tap the info button to open its profile. You can also tap the title in Chat to search agents by name or role and open a profile from the results. The role is a short label. Put behavior and constraints in **Instructions**.
@@ -97,7 +101,7 @@ Choose **Draft private assignment** on a completed message and select a member. 
 
 Choose **Send to group** from a completed message’s menu. The destination’s **Group inbox** lets you accept or decline it. Accepting copies just that message into a separate discussion branch. Reply to the accepted message to ask the optional group leader, or change recipients. Send a completed answer back using the same menu. No model runs automatically on arrival. In a private chat, a leader with explicit team permissions can list group and bot IDs, preview incoming messages, accept or decline deliveries, forward its own completed group replies and invite existing bots. Invitations share prior group history. Each permission starts off. Start a fresh chat after granting access.
 
-Choose **Plugins → GitHub** and enter the repository as owner/name. Public reads need no token. For private access, provide a fine-grained token limited to that repository. The connection lasts for the app session. Enable **Read GitHub repository** for the identity and open a new private chat to share branch, commit, issue, pull request, release or workflow summaries with the model. Each lookup returns up to 20 entries. Git operations that change the repository require a separate tool or host.
+Choose **Plugins → GitHub** and enter the repository as owner/name. Public reads need no token. For private access, provide a fine-grained token limited to that repository. The connection lasts for the app session. Enable **Read GitHub repository** for the identity and open a new private chat to share branch, commit, issue, pull request, release or workflow summaries with the model. Each lookup returns up to 20 entries. To create an issue or a draft pull request, enable publishing when connecting, supply a repository-scoped token with the corresponding write permission, then grant the specific tool. Pull requests require two existing branches in the same repository. Each publication needs approval. If confirmation is lost, inspect GitHub before retrying. Commits and pushes still require a separate tool or host.
 
 Open **SSH console** from an agent or bot profile. Enter the host, port, account password and OpenSSH host public key obtained independently from your administrator. For a private server, enable **Use SSH jump host** and enter the gateway account and its own public key. Tact carries the destination SSH session over a direct TCP channel and verifies both keys. Each command opens a new SSH session and checks the server key. Use **Forget login** to remove the in-memory credentials. Remote processes may survive disconnection.
 

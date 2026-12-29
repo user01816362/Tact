@@ -51,7 +51,7 @@ There is no static operating-system distribution list. Source names, description
 | Accounts | Local profiles, named HTTPS providers, Keychain, live discovery and per-identity choices | Supported provider sign-in flows |
 | Storage | Per-agent usage, preview, export, cache cleanup and history deletion | External folders, quotas and recovery |
 | Systems | Live repository search, tags, file URLs, catalogs, verified imports and OCI archive export | Compatible execution runtime |
-| Developer tools | GitHub repository feeds, SSH commands, jump hosts, Swift file editor and Studio syntax checks | Device validation, source diagnostics, project build and export |
+| Developer tools | GitHub feeds, issues and draft pull requests, SSH commands, jump hosts, Swift file editor and Studio syntax checks | Device validation, source diagnostics, project build and export |
 
 ## Navigation and user flow
 

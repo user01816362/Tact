@@ -34,6 +34,11 @@ enum AgentChecks {
         for target in ["http://demo.invalid", "https://demo.invalid:444", "https://demo.invalid.other", "https://user@demo.invalid"] {
             precondition(!browser.permits(call("browser_open", ["url": target])))
         }
+        let readPage = call("browser_read", ["url": "https://demo.invalid/path"])
+        precondition(!browser.permits(readPage))
+        browser.extraGrants?.insert("browser_read")
+        precondition(browser.permits(readPage) && browser.requiresReview("browser_read"))
+        precondition(!browser.permits(call("browser_read", ["url": "https://other.invalid"])))
         var moved = browser
         moved.browserOrigin = "https://changed.invalid"
         precondition(!browser.restricted(by: moved).permits(open))

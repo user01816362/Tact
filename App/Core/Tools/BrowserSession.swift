@@ -5,11 +5,13 @@ import WebKit
 final class BrowserSession: Identifiable {
     let id = UUID()
     let page: WebPage
+    let conversation: UUID
     let owner: Identity
     let site: URL
     private(set) var closed = false
 
-    init(owner: Identity, site: URL) {
+    init(owner: Identity, site: URL, conversation: UUID) {
+        self.conversation = conversation
         self.owner = owner
         self.site = site
         var configuration = WebPage.Configuration()
@@ -51,14 +53,14 @@ extension Workspace {
         if pages[session.owner.id]?.id == session.id { pages[session.owner.id] = nil }
     }
 
-    func openPage(_ address: String, for owner: Identity, agent: Agent) async throws -> ToolOutput {
+    func openPage(_ address: String, for owner: Identity, agent: Agent, conversation: UUID) async throws -> ToolOutput {
         guard let site = agent.allowedSite, let url = URL(string: address),
               address.utf8.count <= 4096, site.allowsNavigation(to: url) else {
             return .failure("Use the exact HTTPS origin allowed in Tool access.")
         }
         if let old = pages[owner.id] { closePage(old) }
         guard pages.count < 4 else { return .failure("Close a browser page in Activity first.") }
-        let session = BrowserSession(owner: owner, site: site)
+        let session = BrowserSession(owner: owner, site: site, conversation: conversation)
         pages[owner.id] = session
         do {
             for try await _ in session.page.load(URLRequest(url: url, timeoutInterval: 45)) {

@@ -7,7 +7,9 @@ struct OptionalToolSections: View {
     var body: some View {
         Section {
             ForEach(ToolSpec.workspaceTools) { tool in
-                grant(tool)
+                if tool.id != "browser_read" || agent.extraGrants?.contains("browser_open") == true {
+                    grant(tool)
+                }
                 if tool.id == "browser_open", agent.extraGrants?.contains(tool.id) == true {
                     TextField("Allowed HTTPS site", text: Binding(
                         get: { agent.browserOrigin ?? "" }, set: { agent.browserOrigin = $0 }
@@ -40,6 +42,7 @@ struct OptionalToolSections: View {
             set: { enabled in
                 var grants = agent.extraGrants ?? []
                 if enabled { grants.insert(tool.id) } else { grants.remove(tool.id) }
+                if tool.id == "browser_open" && !enabled { grants.remove("browser_read") }
                 agent.extraGrants = grants
             }
         ))

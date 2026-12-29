@@ -36,7 +36,13 @@ extension Workspace {
             step.state = .running
             record(step, conversation: conversation)
             let output: ToolOutput
-            if step.operation == "github_read" {
+            if ToolSpec.publishes.contains(step.operation) {
+                guard let repository = repositories[agent.id], repository.publishing,
+                      data.chats.contains(where: { $0.id == conversation && $0.repositorySession == repository.id && request.owner.owns($0) })
+                else { throw Provider.Failure.changed }
+                do { output = .success(try await repository.publish(step.operation, fields: arguments)) }
+                catch { throw RepositoryPublicationError() }
+            } else if step.operation == "github_read" {
                 guard let repository = repositories[agent.id], step.remoteTool == "GitHub · " + repository.name,
                       data.chats.contains(where: { $0.id == conversation && $0.repositorySession == repository.id && request.owner.owns($0) }),
                       let feed = GitHubRepository.Feed(rawValue: arguments["feed"] ?? "") else {
@@ -52,7 +58,9 @@ extension Workspace {
                 let response = try await SSHCommand.run(arguments["command"] ?? "", login: login)
                 output = ToolOutput(text: "Exit status \(response.status)\n" + response.output, failed: response.status != 0)
             } else if step.operation == "browser_open" {
-                output = try await openPage(arguments["url"] ?? "", for: request.owner, agent: agent)
+                output = try await openPage(arguments["url"] ?? "", for: request.owner, agent: agent, conversation: conversation)
+            } else if step.operation == "browser_read" {
+                output = try await readPage(arguments["url"] ?? "", owner: request.owner, in: conversation, agent: agent)
             } else if step.operation.hasPrefix("image_") {
                 output = try await imageTool(call, owner: request.owner)
             } else if ToolSpec.team.contains(where: { $0.id == step.operation }) {

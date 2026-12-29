@@ -26,6 +26,14 @@ struct ToolApprovalView: View {
                     if let name = review.step.filename {
                         LabeledContent("File", value: name).textSelection(.enabled)
                     }
+                    if ToolSpec.publishes.contains(review.step.operation) {
+                        Label(DisplayText.label(ToolSpec.optional.first { $0.id == review.step.operation }?.title ?? ""),
+                              systemImage: "arrow.up.right.square")
+                        Text("This publishes to GitHub and may notify other people.")
+                    }
+                    if review.step.operation == "browser_read" {
+                        Text("The model will receive up to 12,000 characters of page text. It may include private information.")
+                    }
                     if review.step.isMemory {
                         Label("This replaces the agent’s saved memory.", systemImage: "exclamationmark.triangle")
                     }

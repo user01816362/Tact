@@ -22,14 +22,16 @@ extension Provider {
     }
 
     func completion(_ body: Data, observe: RetryObserver?,
+                    preparing: (@Sendable (Int) async -> Void)? = nil,
                     receive: @Sendable (String) async -> Void) async throws -> ModelReply {
         let request = try request(body: body)
         let (bytes, response) = try await NetworkClient.open(request, observe: observe)
         defer { bytes.task.cancel() }
-        return try await Self.readReply(bytes.lines, mimeType: response.mimeType, receive: receive)
+        return try await Self.readReply(bytes.lines, mimeType: response.mimeType, preparing: preparing, receive: receive)
     }
 
     static func readReply<Lines: AsyncSequence>(_ lines: Lines, mimeType: String?,
+                                                  preparing: (@Sendable (Int) async -> Void)? = nil,
                                                   receive: @Sendable (String) async -> Void) async throws -> ModelReply
     where Lines.Element == String {
         var buffer = CompletionBuffer()
@@ -53,7 +55,9 @@ extension Provider {
                 let value = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
                 if value == "[DONE]" { done = true; break }
                 if value.isEmpty { continue }
+                let count = buffer.preparingCount
                 batch += try buffer.consume(Data(value.utf8))
+                if buffer.preparingCount != count { await preparing?(buffer.preparingCount) }
                 if !batch.isEmpty && (batch.utf8.count >= 1024 || ContinuousClock.now - lastFlush >= .milliseconds(50)) {
                     await receive(batch)
                     batch = ""

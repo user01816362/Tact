@@ -20,7 +20,11 @@ struct GitHubRepository: Sendable {
     let name: String
     private let token: String
 
-    init?(name: String, token: String) {
+    let publishing: Bool
+
+    init?(name: String, token: String, publishing: Bool = false) {
+        guard !publishing || !token.isEmpty else { return nil }
+        self.publishing = publishing
         let value = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard value.wholeMatch(of: #/[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}/#) != nil,
               !value.hasSuffix("/."), !value.hasSuffix("/.."), !token.contains(where: { $0.isNewline }) else { return nil }
@@ -28,10 +32,10 @@ struct GitHubRepository: Sendable {
         self.token = token
     }
 
-    func request(_ feed: Feed) -> URLRequest {
+    func request(_ feed: Feed, listing: Bool = true) -> URLRequest {
         let path = feed == .runs ? "actions/runs" : feed.rawValue
         let url = URL(string: "https://api.github.com/repos/")!.appending(path: name + "/" + path)
-        var request = URLRequest(url: url.appending(queryItems: [URLQueryItem(name: "per_page", value: "20")]))
+        var request = URLRequest(url: listing ? url.appending(queryItems: [URLQueryItem(name: "per_page", value: "20")]) : url)
         request.setValue("Tact-iOS", forHTTPHeaderField: "User-Agent")
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("2026-03-10", forHTTPHeaderField: "X-GitHub-Api-Version")
