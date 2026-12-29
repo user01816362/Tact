@@ -33,6 +33,10 @@ enum AgentChecks {
         var moved = browser
         moved.browserOrigin = "https://changed.invalid"
         precondition(!browser.restricted(by: moved).permits(open))
+        let remote = call("ssh_exec", ["command": "pwd"])
+        precondition(!automatic.permits(remote))
+        leader.extraGrants?.insert("ssh_exec")
+        precondition(leader.permits(remote) && !leader.restricted(by: automatic).permits(remote))
         let plan = Agent(access: .plan)
         for readOnly in [plan.restricted(by: leader), leader.restricted(by: plan)] {
             precondition(readOnly.access == .plan)

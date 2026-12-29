@@ -36,7 +36,14 @@ extension Workspace {
             step.state = .running
             record(step, conversation: conversation)
             let output: ToolOutput
-            if step.operation == "browser_open" {
+            if step.operation == "ssh_exec" {
+                guard let login = ssh[agent.id], step.remoteTool == "SSH · " + login.label,
+                      data.chats.contains(where: { $0.id == conversation && request.owner.owns($0) }) else {
+                    throw Provider.Failure.changed
+                }
+                let response = try await SSHCommand.run(arguments["command"] ?? "", login: login)
+                output = ToolOutput(text: "Exit status \(response.status)\n" + response.output, failed: response.status != 0)
+            } else if step.operation == "browser_open" {
                 output = try await openPage(arguments["url"] ?? "", for: request.owner, agent: agent)
             } else if step.operation.hasPrefix("image_") {
                 output = try await imageTool(call, owner: request.owner)

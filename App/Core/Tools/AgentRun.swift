@@ -23,7 +23,8 @@ extension Workspace {
             let current = effectiveAgent(agent)
             guard state.canResume(with: current) else { throw Provider.Failure.changed }
             let permitted = current.permittedTools.filter { spec in
-                !chat.isChannel || !ToolSpec.optional.contains(where: { $0.id == spec.id })
+                if spec.id == "ssh_exec" && ssh[owner.id] == nil { return false }
+                return !chat.isChannel || !ToolSpec.optional.contains(where: { $0.id == spec.id })
             }
             let body = try provider.payload(history: history, images: images, recovery: state, tools: permitted,
                                             stream: provider.streamTools ?? true)
@@ -53,6 +54,9 @@ extension Workspace {
                 }
                 var step = ToolStep(operation: call.operation, filename: call.arguments["name"].map { String($0.prefix(384)) })
                 step.remoteTool = live.pluginTitle(for: call.operation)
+                if call.operation == "ssh_exec", let login = ssh[owner.id] {
+                    step.remoteTool = "SSH · " + login.label
+                }
                 let request = ToolReview(owner: owner, step: step, agentName: agent.name, arguments: call.input)
                 let output = try await runTool(request, call: call, conversation: conversation,
                                                tools: tools, provider: provider, agent: live,

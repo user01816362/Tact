@@ -21,7 +21,7 @@ struct OptionalToolSections: View {
         } header: {
             Text("Workspace tools")
         } footer: {
-            Text("Navigation uses this identity’s cookies and returns the page title. Watch or close pages in Activity. Downloads use saved sources and registries.")
+            Text("SSH commands have the server account’s privileges. Output goes to the model and may be saved in history. YOLO skips review. Browser navigation uses this identity’s cookies. Watch pages in Activity.")
         }
         Section {
             ForEach(ToolSpec.team.filter { isBot || $0.id == "create_bot" }) { tool in

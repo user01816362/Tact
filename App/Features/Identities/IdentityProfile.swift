@@ -53,6 +53,11 @@ struct IdentityProfile: View {
                         Label("Files, memory and browser", systemImage: "folder")
                     }
                     NavigationLink {
+                        SSHConsole(owner: owner)
+                    } label: {
+                        Label("SSH console", systemImage: "terminal")
+                    }
+                    NavigationLink {
                         PluginsView(id: owner.id)
                     } label: {
                         Label("Plugins", systemImage: "puzzlepiece.extension")

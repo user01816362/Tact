@@ -26,8 +26,8 @@ struct ToolStep: Codable, Identifiable, Sendable {
     var isMemory: Bool { operation == "remember" || (operation == "write_file" && filename?.lowercased() == "memory.md") }
 
     var title: String {
-        if let tool = ToolSpec.optional.first(where: { $0.id == operation }) { return tool.title }
         if let remoteTool { return remoteTool }
+        if let tool = ToolSpec.optional.first(where: { $0.id == operation }) { return tool.title }
         if isMemory { return state == .completed ? "Memory updated" : "Replace memory" }
         switch operation {
         case "delegate": return "Delegate work"

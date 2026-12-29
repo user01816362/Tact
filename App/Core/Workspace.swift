@@ -32,6 +32,7 @@ enum WorkspacePresentation: Identifiable {
     var data = Archive()
     var selected: UUID?
     var newAgentID: UUID?
+    var ssh: [UUID: SSHLogin] = [:]
     var pages: [UUID: BrowserSession] = [:]
     var channels: [UUID: ChannelSession] = [:]
     var botPath: [BotDestination] = []
