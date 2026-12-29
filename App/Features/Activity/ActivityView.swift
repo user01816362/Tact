@@ -11,6 +11,7 @@ struct ActivityView: View {
 
         NavigationStack {
             List {
+                BrowserActivity()
                 if let current {
                     Section("In progress") {
                         ActivityLink(item: current)
@@ -24,7 +25,7 @@ struct ActivityView: View {
                 }
             }
             .overlay {
-                if current == nil && recent.isEmpty {
+                if workspace.pages.isEmpty && current == nil && recent.isEmpty {
                     if filter != nil {
                         ContentUnavailableView {
                             Label("No matching activity", systemImage: "line.3.horizontal.decrease.circle")

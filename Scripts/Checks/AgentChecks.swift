@@ -16,11 +16,23 @@ enum AgentChecks {
             .init(id: UUID().uuidString, operation: name, input: "", arguments: args)
         }
         var leader = automatic
-        leader.teamGrants = ["create_bot", "team_review"]
+        leader.extraGrants = ["create_bot", "team_review"]
         let create = call("create_bot", ["title": "Editor", "instructions": "Review drafts"])
         precondition(leader.permits(create))
         precondition(!automatic.restricted(by: leader).permits(create))
         precondition(!leader.restricted(by: automatic).permits(create))
+        var browser = automatic
+        browser.extraGrants = ["browser_open"]
+        let open = call("browser_open", ["url": "https://demo.invalid/path"])
+        precondition(!browser.permits(open))
+        browser.browserOrigin = "https://demo.invalid"
+        precondition(browser.permits(open))
+        for target in ["http://demo.invalid", "https://demo.invalid:444", "https://demo.invalid.other", "https://user@demo.invalid"] {
+            precondition(!browser.permits(call("browser_open", ["url": target])))
+        }
+        var moved = browser
+        moved.browserOrigin = "https://changed.invalid"
+        precondition(!browser.restricted(by: moved).permits(open))
         let plan = Agent(access: .plan)
         for readOnly in [plan.restricted(by: leader), leader.restricted(by: plan)] {
             precondition(readOnly.access == .plan)

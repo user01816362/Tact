@@ -1,6 +1,14 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Url": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الرابط"}}}},
+    "Download system image": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تنزيل صورة نظام"}}}},
+    "List saved images": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"عرض صور الأنظمة المحفوظة"}}}},
+    "Navigation uses this identity’s cookies and returns the page title. Watch or close pages in Activity. Downloads use direct sources you saved.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يستخدم التصفح ملفات تعريف الارتباط لهذه الهوية ويعيد عنوان الصفحة. يمكنك مشاهدة الصفحات أو إغلاقها من النشاط. تستخدم التنزيلات المصادر المباشرة المحفوظة."}}}},
+    "Browser and downloads": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"المتصفح والتنزيلات"}}}},
+    "Enter an HTTPS origin without a path.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أدخل عنوان HTTPS دون مسار."}}}},
+    "Allowed HTTPS site": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"موقع HTTPS المسموح به"}}}},
+    "Close page": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إغلاق الصفحة"}}}},
     "Title": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"العنوان"}}}},
     "Decision": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"القرار"}}}},
     "Delivery": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"التسليم"}}}},

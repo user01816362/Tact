@@ -11,7 +11,8 @@ struct Agent: Identifiable, Codable, Hashable {
     var id = UUID()
     var access: Access?
     var pluginServers: [PluginServer]?
-    var teamGrants: Set<String>?
+    var browserOrigin: String?
+    var extraGrants: Set<String>?
     var disabledTools: Set<String>?
     var symbol: String?
     var accent: String?

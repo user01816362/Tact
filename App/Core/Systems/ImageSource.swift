@@ -42,8 +42,10 @@ struct SystemImage: Decodable, Identifiable, Sendable {
     let sha256: String
     var id: String { sha256.lowercased() }
 
-    func download(to directory: URL) async throws {
-        let (file, response) = try await URLSession.shared.download(from: url)
+    func download(to directory: URL, isolated: Bool = false) async throws {
+        let session = isolated ? URLSession(configuration: .ephemeral, delegate: DirectConnection(), delegateQueue: nil) : URLSession.shared
+        defer { if isolated { session.invalidateAndCancel() } }
+        let (file, response) = try await session.download(from: url)
         defer { try? FileManager.default.removeItem(at: file) }
         guard (response as? HTTPURLResponse)?.statusCode == 200, response.url?.scheme == "https" else {
             throw URLError(.badServerResponse)
@@ -58,7 +60,7 @@ struct SystemImage: Decodable, Identifiable, Sendable {
         guard hash.finalize().map({ String(format: "%02x", $0) }).joined() == id else {
             throw URLError(.cannotDecodeContentData)
         }
-        let filename = url.lastPathComponent
+        let filename = isolated ? id + ".img" : url.lastPathComponent
         guard filename.wholeMatch(of: #/[A-Za-z0-9][A-Za-z0-9_.-]{0,159}/#) != nil else { throw URLError(.badURL) }
         try Task.checkCancellation()
         try FileManager.default.copyItem(at: file, to: directory.appending(path: filename))

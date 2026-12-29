@@ -23,7 +23,7 @@ extension Workspace {
             let current = effectiveAgent(agent)
             guard state.canResume(with: current) else { throw Provider.Failure.changed }
             let permitted = current.permittedTools.filter { spec in
-                !chat.isChannel || !ToolSpec.team.contains(where: { $0.id == spec.id })
+                !chat.isChannel || !ToolSpec.optional.contains(where: { $0.id == spec.id })
             }
             let body = try provider.payload(history: history, images: images, recovery: state, tools: permitted,
                                             stream: provider.streamTools ?? true)

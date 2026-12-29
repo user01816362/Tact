@@ -8,7 +8,8 @@ extension Workspace {
     func saveToolAccess(_ agent: Agent) {
         guard var latest = pluginOwner(agent.id) else { return }
         latest.access = agent.access
-        latest.teamGrants = agent.teamGrants
+        latest.browserOrigin = agent.browserOrigin
+        latest.extraGrants = agent.extraGrants
         latest.disabledTools = agent.disabledTools
         do { try savePluginOwner(latest) }
         catch { issue = error.localizedDescription }

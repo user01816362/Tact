@@ -89,6 +89,10 @@ In **Bots**, tap **+**. Choose a name and instructions or start from an existing
 
 Choose **Send to group** from a completed message’s menu. The destination’s **Group inbox** lets you accept or decline it. Accepting copies just that message into a separate discussion branch. Reply to the accepted message to ask the optional group leader, or change recipients. Send a completed answer back using the same menu. No model runs automatically on arrival. In a private chat, a leader with explicit team permissions can list group and bot IDs, preview incoming messages, accept or decline deliveries, forward its own completed group replies and invite existing bots. Invitations share prior group history. Each permission starts off. Start a fresh chat after granting access.
 
+**Browser and downloads** starts disabled. Allow a single HTTPS origin in Tool access, then start a new private chat. The browser tool opens a page in the identity’s store and reports its title. Open **Activity → Browser** to watch. Back leaves the page open while Tact runs. Close the page to stop loading. The origin check applies to navigation. Embedded resources may contact other hosts.
+
+To download an image, add a direct HTTPS source with its SHA-256 checksum in Operating systems. Grant listing and download separately. Each verified file appears in the identity’s folder under its digest with an .img extension. This step stores the file only. Catalog and registry downloads remain available in Settings.
+
 **Plan · read only** limits tools to approved reads of files and memory. In **Ask each time** or **YOLO**, enabling **Create bot** allows the identity to create a separate chat-only bot. The new bot inherits no tool grants. YOLO skips review for enabled actions. Clearing history clears deliveries.
 
 **Group privacy.** Selecting speakers controls who replies. All group members share the discussion. Use a private bot chat for confidential messages. Group responses are text only and have no access to private tool results, files or memory unless you include them in a message.

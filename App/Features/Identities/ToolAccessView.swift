@@ -48,22 +48,7 @@ struct AgentPermissionSection: View {
         }
         if (agent.access ?? .off) != .off {
             if agent.access != .plan {
-                Section {
-                    ForEach(ToolSpec.team.filter { isBot || $0.id == "create_bot" }) { tool in
-                        Toggle(DisplayText.label(tool.title), isOn: Binding(
-                            get: { agent.teamGrants?.contains(tool.id) == true },
-                            set: { enabled in
-                                var grants = agent.teamGrants ?? []
-                                if enabled { grants.insert(tool.id) } else { grants.remove(tool.id) }
-                                agent.teamGrants = grants
-                            }
-                        ))
-                    }
-                } header: {
-                    Text("Team permissions")
-                } footer: {
-                    Text("Private chats only. Leaders can see directory and inbox previews when allowed. Inviting a bot shares earlier messages. YOLO skips review.")
-                }
+                OptionalToolSections(isBot: isBot, agent: $agent)
             }
             Section {
                 ForEach(ToolSpec.available.filter { agent.access != .plan || ToolSpec.planning.contains($0.id) }) { tool in

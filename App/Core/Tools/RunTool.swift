@@ -36,7 +36,11 @@ extension Workspace {
             step.state = .running
             record(step, conversation: conversation)
             let output: ToolOutput
-            if ToolSpec.team.contains(where: { $0.id == step.operation }) {
+            if step.operation == "browser_open" {
+                output = try await openPage(arguments["url"] ?? "", for: request.owner, agent: agent)
+            } else if step.operation == "image_sources" || step.operation == "image_download" {
+                output = try await imageTool(call, owner: request.owner)
+            } else if ToolSpec.team.contains(where: { $0.id == step.operation }) {
                 output = teamTool(call, owner: request.owner, conversation: conversation)
             } else if step.operation.hasPrefix("mcp_") {
                 output = try await runPlugin(call: call, agent: agent)

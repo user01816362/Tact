@@ -25,6 +25,9 @@ struct AgentTools: Sendable {
             } catch { return .failure(error.localizedDescription) }
         case "read_file", "recall":
             guard manager.fileExists(atPath: file.path) else { return .failure("File does not exist.") }
+            guard let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 1_048_576 else {
+                return .failure("Text files must be at most 1 MiB.")
+            }
             return .success(try String(contentsOf: file, encoding: .utf8))
         case "write_file", "remember":
             guard let text = args["text"], text.utf8.count <= 65536 else { return .failure("Expected text up to 64 KiB.") }

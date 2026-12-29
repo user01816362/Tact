@@ -30,6 +30,7 @@ enum WorkspacePresentation: Identifiable {
     var data = Archive()
     var selected: UUID?
     var newAgentID: UUID?
+    var pages: [UUID: BrowserSession] = [:]
     var channels: [UUID: ChannelSession] = [:]
     var botPath: [BotDestination] = []
     var drafts: [UUID: String] = [:]
@@ -105,6 +106,7 @@ enum WorkspacePresentation: Identifiable {
         do {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(data).write(to: file, options: [.atomic, .completeFileProtection])
+            if !pages.isEmpty { closeRevokedPages() }
             return true
         } catch {
             issue = error.localizedDescription
