@@ -59,6 +59,22 @@ enum GroupChecks {
         let room = BotRoom(name: "Group", members: order, messages: [ask, first, retry], pinned: true)
         let branch = RoomMessage.branch(endingAt: retry.id, in: room.messages)
         precondition(branch.map(\.id) == [retry.id, ask.id])
+        var target = BotRoom(name: "Review", members: order, leader: other.id)
+        precondition(!target.receive(first, from: target.id))
+        precondition(target.receive(first, from: room.id))
+        precondition(!target.receive(first, from: room.id) && target.messages.isEmpty)
+        let delivery = target.deliveries![0].id
+        precondition(target.resolve(delivery, from: room, accept: true))
+        precondition(!target.resolve(delivery, from: room, accept: true))
+        precondition(target.messages.count == 1 && target.messages[0].delivery == delivery)
+        precondition(target.receive(retry, from: room.id))
+        let declined = target.deliveries![1].id
+        precondition(target.resolve(declined, from: room, accept: false))
+        precondition(!target.resolve(declined, from: room, accept: true))
+        precondition(target.messages.count == 1)
+        var edited = GroupSetup(room: target)
+        edited.toggle(other.id)
+        precondition(edited.leader == nil)
         var legacy = room
         legacy.pinned = nil
         let decoded = try JSONDecoder().decode(BotRoom.self, from: JSONEncoder().encode(legacy))

@@ -54,6 +54,7 @@ extension Workspace {
         data.chats.removeAll()
         for index in (data.rooms ?? []).indices {
             data.rooms?[index].messages.removeAll()
+            data.rooms?[index].deliveries = nil
         }
         guard save() else { data = previous; return }
         selected = nil

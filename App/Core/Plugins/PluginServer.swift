@@ -23,6 +23,7 @@ struct PluginServer: Codable, Hashable, Identifiable, Sendable {
     var name: String
     var enabled = true
     var tools: [Tool]
+    var icon: URL?
 
     var url: URL? { Self.url(endpoint) }
 

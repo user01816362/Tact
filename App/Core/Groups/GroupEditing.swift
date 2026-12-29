@@ -17,6 +17,7 @@ extension Workspace {
         var room = index.map { rooms[$0] } ?? BotRoom(name: name, members: setup.members)
         room.name = name
         room.members = setup.members
+        room.leader = setup.leader
         if let index { rooms[index] = room } else { rooms.append(room) }
         data.rooms = rooms
         guard save() else { data.rooms = old; return nil }

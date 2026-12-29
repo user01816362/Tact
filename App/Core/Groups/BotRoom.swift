@@ -6,6 +6,8 @@ struct BotRoom: Identifiable, Codable {
     var members: [UUID]
     var messages: [RoomMessage] = []
     var pinned: Bool?
+    var leader: UUID?
+    var deliveries: [GroupDelivery]?
 }
 
 struct RoomMessage: Identifiable, Codable {
@@ -25,11 +27,12 @@ struct RoomMessage: Identifiable, Codable {
     var recipientNames: [String]?
     var quoted: Bool?
     var usage: TokenUsage?
+    var delivery: UUID?
 }
 
 extension RoomMessage {
     var displaySpeaker: String {
-        author == nil ? NSLocalizedString("You", comment: "Author of an outgoing group message") : speaker
+        author == nil && delivery == nil ? NSLocalizedString("You", comment: "Author of an outgoing group message") : speaker
     }
 
     static func branch(endingAt id: UUID?, in transcript: [RoomMessage]) -> [RoomMessage] {

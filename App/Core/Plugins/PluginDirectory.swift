@@ -7,6 +7,7 @@ struct PluginDirectory {
         let publisher: String
         let name: String
         let summary: String
+        let icon: URL?
     }
 
     struct Page: Sendable {
@@ -24,6 +25,13 @@ struct PluginDirectory {
         let data = try await NetworkClient.data(request, kind: .read)
         try Task.checkCancellation()
         return try decode(data)
+    }
+
+    // A registry publisher must not be able to probe arbitrary hosts through search results.
+    static func iconURL(_ value: String) -> URL? {
+        guard let url = PluginServer.url(value), url.port == nil,
+              ["raw.githubusercontent.com", "avatars.githubusercontent.com"].contains(url.host ?? "") else { return nil }
+        return url
     }
 
     static func decode(_ data: Data) throws -> Page {
@@ -45,8 +53,10 @@ struct PluginDirectory {
                 }), let address = remote["url"] as? String, PluginServer.url(address) != nil,
                    seen.insert(address).inserted else { continue }
                 let title = server["title"] as? String ?? publisher
+                let icons = server["icons"] as? [Fields] ?? []
+                let icon = icons.compactMap { $0["src"] as? String }.compactMap(iconURL).first
                 entries.append(Entry(id: address, publisher: publisher, name: String(title.prefix(80)),
-                                     summary: String((server["description"] as? String ?? "").prefix(320))))
+                                     summary: String((server["description"] as? String ?? "").prefix(320)), icon: icon))
             }
         }
         let cursor = (root["metadata"] as? Fields)?["nextCursor"] as? String

@@ -3,6 +3,7 @@ import SwiftUI
 struct GroupMessageRow: View {
     @Environment(Workspace.self) private var workspace
     let agent: Agent?
+    let roomID: UUID
     let message: RoomMessage
     let parent: RoomMessage?
     let onReply: () -> Void
@@ -15,7 +16,11 @@ struct GroupMessageRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 8) {
-                if message.author == nil {
+                if message.delivery != nil {
+                    Label(message.displaySpeaker, systemImage: "tray.and.arrow.down")
+                        .font(.subheadline)
+                    Spacer()
+                } else if message.author == nil {
                     Spacer(minLength: 0)
                     if let names = message.recipientNames {
                         Text("To \(names.joined(separator: ", "))")
@@ -34,6 +39,9 @@ struct GroupMessageRow: View {
                     if message.author != nil {
                         Button("Regenerate", systemImage: "arrow.clockwise", action: onRetry)
                             .disabled(!canRetry || message.state == "Running")
+                    }
+                    if message.state == "Completed", message.delivery == nil {
+                        ForwardMenu(source: roomID, message: message)
                     }
                     Button("Open task", systemImage: "text.bubble", action: onOpenTask)
                     Button("Copy message", systemImage: "doc.on.doc") {
@@ -86,6 +94,7 @@ struct GroupMessageRow: View {
 
 struct GroupMessageDetailsView: View {
     @Environment(\.dismiss) private var dismiss
+    let roomID: UUID
     let roomID: UUID
     let message: RoomMessage
 

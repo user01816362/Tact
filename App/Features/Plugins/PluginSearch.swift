@@ -21,6 +21,7 @@ struct PluginSearch: View {
                     NavigationLink {
                         ServerEditor(owner: owner, draft: ServerDraft(entry: entry))
                     } label: {
+                        PluginIcon(address: entry.icon)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(verbatim: entry.name).font(.headline)
                             Text(verbatim: entry.publisher).font(.caption).foregroundStyle(.secondary)
@@ -84,5 +85,6 @@ private extension ServerDraft {
         self.init()
         name = entry.name
         endpoint = entry.id
+        icon = entry.icon
     }
 }

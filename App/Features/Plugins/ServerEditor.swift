@@ -17,6 +17,7 @@ struct ServerEditor: View {
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .onChange(of: draft.endpoint) {
+                        draft.icon = nil
                         draft.keepLogin = false
                         draft.token = ""
                         draft.invalidate()

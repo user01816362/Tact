@@ -2,6 +2,7 @@ import Foundation
 
 struct ServerDraft {
     let original: PluginServer?
+    var icon: URL?
     var name: String
     var endpoint: String
     var token = ""
@@ -14,6 +15,7 @@ struct ServerDraft {
 
     init(_ server: PluginServer? = nil) {
         original = server
+        icon = server?.icon
         name = server?.name ?? ""
         endpoint = server?.endpoint ?? ""
         keepLogin = server?.authenticated == true
@@ -55,6 +57,6 @@ struct ServerDraft {
         guard canSave else { throw MCPProtocol.Failure.invalid }
         let id = sameAccount ? original?.id ?? UUID() : UUID()
         return PluginServer(id: id, endpoint: address, authenticated: keepLogin || !token.isEmpty,
-                            name: cleanName, enabled: enabled, tools: available.filter { selected.contains($0.id) })
+                            name: cleanName, enabled: enabled, tools: available.filter { selected.contains($0.id) }, icon: icon)
     }
 }

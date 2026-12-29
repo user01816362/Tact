@@ -4,6 +4,7 @@ struct GroupChat: View {
     @Environment(Workspace.self) private var workspace
     let id: UUID
     var focus: UUID? = nil
+    @State private var inbox = false
     @State private var editing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var taskID: UUID?
@@ -30,7 +31,7 @@ struct GroupChat: View {
                         ForEach(room.messages) { message in
                             GroupMessageRow(
                                 agent: message.author.flatMap { author in workspace.data.bot(author)?.identity },
-                                message: message,
+                                roomID: id, message: message,
                                 parent: message.quoted == true || message.retryOf != nil
                                     ? message.parent.flatMap { lookup[$0] } : nil,
                                 onReply: { reply(to: message) },
@@ -89,6 +90,10 @@ struct GroupChat: View {
                     .buttonStyle(.plain)
                     .accessibilityHint("Edit group and members")
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    let pending = room.deliveries?.contains(where: \.pending) == true
+                    Button("Group inbox", systemImage: pending ? "tray.full.fill" : "tray") { inbox = true }
+                }
                 ToolbarOverflowMenu {
                     Button("Edit group", systemImage: "person.2") { editing = true }
                     Button(room.pinned == true ? String(localized: "Unpin") : String(localized: "Pin"), systemImage: room.pinned == true ? "pin.slash" : "pin") {
@@ -102,6 +107,7 @@ struct GroupChat: View {
             .navigationDestination(item: $taskID) { task in
                 GroupTaskView(roomID: id, taskID: task, showsGroupLink: false)
             }
+            .navigationDestination(isPresented: $inbox) { GroupInbox(id: id) }
             .sheet(isPresented: $editing) {
                 GroupPicker(setup: GroupSetup(room: room)) { _ in }
             }
@@ -114,6 +120,12 @@ struct GroupChat: View {
     }
 
     private func reply(to message: RoomMessage) {
-        workspace.groupDrafts[id, default: GroupDraft()].replyingTo = message.id
+        var draft = workspace.groupDrafts[id] ?? GroupDraft()
+        if message.delivery != nil, draft.targets.isEmpty, draft.text.isEmpty,
+           let leader = workspace.data.rooms?.first(where: { $0.id == id })?.leader {
+            draft.targets = [leader]
+        }
+        draft.replyingTo = message.id
+        workspace.groupDrafts[id] = draft
     }
 }

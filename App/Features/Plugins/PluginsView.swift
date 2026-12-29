@@ -27,6 +27,7 @@ struct PluginsView: View {
                         NavigationLink {
                             ServerEditor(owner: id, draft: ServerDraft(server))
                         } label: {
+                            PluginIcon(address: server.icon)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(verbatim: server.name)
                                 Text(verbatim: server.endpoint).lineLimit(1).font(.caption).foregroundStyle(.secondary)

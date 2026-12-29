@@ -4,7 +4,8 @@ enum PluginChecks {
     static func verify() throws {
         let registry = Data("""
         {"servers":[{"_meta":{"io.modelcontextprotocol.registry/official":{"status":"active","isLatest":true}},
-        "server":{"name":"example/demo","remotes":[{"type":"streamable-http","url":"https://fixture.invalid/mcp"},
+        "server":{"name":"example/demo","icons":[{"src":"https://localhost/image.png"},
+        {"src":"https://raw.githubusercontent.com/example/demo/main/icon.png"}],"remotes":[{"type":"streamable-http","url":"https://fixture.invalid/mcp"},
         {"type":"streamable-http","url":"http://invalid.invalid/mcp"},{"type":"sse","url":"https://invalid.invalid/"},
         {"type":"streamable-http","url":"https://invalid.invalid/key","headers":[{"name":"X-Key","isRequired":true}]}]}},
         {"_meta":{"io.modelcontextprotocol.registry/official":{"status":"deprecated","isLatest":true}},
@@ -12,6 +13,8 @@ enum PluginChecks {
         "metadata":{"nextCursor":"abc"}}
         """.utf8)
         let listing = try PluginDirectory.decode(registry)
+        precondition(listing.entries.first?.icon?.host == "raw.githubusercontent.com")
+        precondition(PluginDirectory.iconURL("https://raw.githubusercontent.com.invalid/icon.png") == nil)
         let endpoint = "https://fixture.invalid/mcp"
         precondition(listing.entries.map(\.id) == [endpoint] && listing.next == "abc")
         for invalid in ["http://server.invalid", "https://server.invalid?token=x", "https://user@server.invalid"] {

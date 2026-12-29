@@ -43,6 +43,18 @@ struct GroupPicker: View {
                 } footer: {
                     Text("Select 2 to 6 bots in reply order. Leave the name blank to use their names.")
                 }
+                if setup.members.count >= 2 {
+                    Section {
+                        Picker("Group leader", selection: $setup.leader) {
+                            Text("None").tag(nil as UUID?)
+                            ForEach(roster.filter { setup.members.contains($0.id) }) { member in
+                                Text(verbatim: member.name).tag(Optional(member.id))
+                            }
+                        }
+                    } footer: {
+                        Text("The leader is selected first when you reply to an accepted message. You can change recipients before sending.")
+                    }
+                }
                 if let error { Text(DisplayText.label(error)).foregroundStyle(.red) }
             }
             .onAppear {

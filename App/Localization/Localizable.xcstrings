@@ -1,6 +1,15 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Send to group": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إرسال إلى مجموعة"}}}},
+    "No incoming messages": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"لا توجد رسائل واردة"}}}},
+    "Accepting shares this message with the group. Reply in chat to start a discussion.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"عند القبول تُشارك هذه الرسالة مع المجموعة. رُدّ في المحادثة لبدء النقاش."}}}},
+    "Accepted": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مقبولة"}}}},
+    "Decline": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"رفض"}}}},
+    "Accept into group": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"قبول في المجموعة"}}}},
+    "Group inbox": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"وارد المجموعة"}}}},
+    "The leader is selected first when you reply to an accepted message. You can change recipients before sending.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يُحدّد القائد أولًا عند الرد على رسالة مقبولة. يمكنك تغيير المستلمين قبل الإرسال."}}}},
+    "Group leader": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"قائد المجموعة"}}}},
     "%@ (HTTP %lld). Wait at least %lld seconds.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"%@ (HTTP %lld). انتظر %lld ثانية على الأقل."}}}},
     "%@ · %lld incomplete": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"%@ · عدد الإجراءات غير المكتملة %lld"}}}},
     "%lld actions": {"extractionState":"manual","localizations":{"en":{"variations":{"plural":{"one":{"stringUnit":{"state":"translated","value":"%lld action"}},"other":{"stringUnit":{"state":"translated","value":"%lld actions"}}}}},"ar":{"variations":{"plural":{"zero":{"stringUnit":{"state":"translated","value":"لا إجراءات"}},"one":{"stringUnit":{"state":"translated","value":"إجراء واحد"}},"two":{"stringUnit":{"state":"translated","value":"إجراءان"}},"few":{"stringUnit":{"state":"translated","value":"%lld إجراءات"}},"many":{"stringUnit":{"state":"translated","value":"%lld إجراءً"}},"other":{"stringUnit":{"state":"translated","value":"%lld إجراء"}}}}}}},
