@@ -39,6 +39,7 @@ extension Workspace {
 
     func removeChat(_ id: UUID) {
         guard running != id else { return }
+        pauseQueue(id)
         let old = data.chats
         data.chats.removeAll { $0.id == id }
         guard save() else { data.chats = old; return }
@@ -61,6 +62,7 @@ extension Workspace {
         images.removeAll()
         drafts.removeAll()
         groupDrafts.removeAll()
+        queueAccess.removeAll()
         cleanImages()
         publishSnapshot()
     }

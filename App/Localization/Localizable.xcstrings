@@ -1,6 +1,7 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Queue for %@": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إضافة إلى طابور %@"}}}},
     "Artifacts": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"المخرجات"}}}},
     "Annotations": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الملاحظات"}}}},
     "Jobs": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"المهام"}}}},

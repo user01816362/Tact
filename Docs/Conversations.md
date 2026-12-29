@@ -34,7 +34,7 @@ The presets use Chat Completions compatibility endpoints. Model availability and
 
 ## Work in a direct chat
 
-While a private reply runs, type a follow-up or add photos and tap **Queue**. Up to 20 messages wait in this chat. After success, Tact sends the next message automatically. Opening the queue pauses delivery for review. Edit, reorder or remove items there. **Send first message** sends only that item. Stopping, failure, relaunch or a change of connection or permissions can leave items paused. Find them in **Activity**. A branch starts without a queue.
+While a private reply runs, type a follow-up or add photos and tap **Queue**. You can also open another completed private conversation and queue a message there. The oldest eligible message across conversations goes next. Each conversation holds up to 20 messages. Stopping or failing a task pauses automatic delivery across the profile. After success, Tact sends the next message automatically. Opening the queue pauses delivery for review. Edit, reorder or remove items there. **Send first message** sends only that item. Stopping, failure, relaunch or a change of connection or permissions can leave items paused. Find them in **Activity**. A branch starts without a queue.
 
 - In **New chat**, tap the agent name to switch agents. The model name opens the picker for this identity. New chats use the latest saved agent settings. A draft stays in memory for the selected agent or conversation until it is sent, deleted or the app exits.
 - Choose **Add attachment** beside the message field to insert plain text, source, JSON or a PDF with selectable text. Review the draft before sending. The file limit is 4 MiB and extracted text must fit in 64,000 UTF-8 bytes.

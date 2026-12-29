@@ -142,14 +142,10 @@ enum WorkspacePresentation: Identifiable {
         preparingTools = 0
         retry = nil
         activeSpeakers.removeAll()
-        let finishedID = running
         running = nil
         task = nil
         let saved = save()
-        if let id = finishedID {
-            if saved && status == "Completed" { sendNext(id) }
-            else { pauseQueue(id) }
-        }
+        advanceQueues(after: status, saved: saved)
     }
 
     func stop() {

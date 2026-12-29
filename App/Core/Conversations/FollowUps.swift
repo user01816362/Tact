@@ -1,6 +1,7 @@
 import Foundation
 
 struct QueueAuthorization {
+    let order: UInt64
     let agent: Agent
     let provider: Provider
     let ssh: UUID?
@@ -8,12 +9,36 @@ struct QueueAuthorization {
 }
 
 extension Workspace {
+    func canQueue(in id: UUID) -> Bool {
+        guard let running, compacting == nil,
+              let chat = data.chats.first(where: { $0.id == id && !$0.isChannel }),
+              let owner = data.identity(for: chat.agent.id), owner.owns(chat),
+              data.bot(owner.id)?.paused != true, let turn = chat.turns.last else { return false }
+        return running == id ? turn.status == "Running" : turn.status == "Completed"
+    }
+
+    func advanceQueues(after status: String, saved: Bool) {
+        guard saved, status == "Completed" else {
+            queueAccess.removeAll()
+            return
+        }
+        let candidates = data.chats.compactMap { chat -> (UUID, UInt64)? in
+            guard let first = chat.followUps?.first, let access = queueAccess[first.id] else { return nil }
+            return (chat.id, access.order)
+        }
+        for (id, _) in candidates.sorted(by: { $0.1 < $1.1 }) {
+            guard data.chats.first(where: { $0.id == id })?.turns.last?.status == "Completed"
+            else { pauseQueue(id); continue }
+            if sendNext(id) { break }
+            pauseQueue(id)
+        }
+    }
+
     func enqueue(_ text: String, in id: UUID) -> Bool {
         let prompt = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let photos = images[id] ?? []
-        guard running == id, compacting == nil,
+        guard canQueue(in: id),
               let index = data.chats.firstIndex(where: { $0.id == id && !$0.isChannel }),
-              let turn = data.chats[index].turns.last, turn.status == "Running",
               !prompt.isEmpty || !photos.isEmpty, !prompt.hasPrefix("/"), !prompt.hasPrefix("@") else { return false }
         let chat = data.chats[index]
         let provider = data.provider(for: chat.agent.id)
@@ -32,7 +57,7 @@ extension Workspace {
         }
         let canContinue = (chat.followUps ?? []).allSatisfy { queueAccess[$0.id] != nil }
         if canContinue && !editingQueues.contains(id) {
-            queueAccess[item.id] = QueueAuthorization(agent: agent, provider: provider,
+            queueAccess[item.id] = QueueAuthorization(order: DispatchTime.now().uptimeNanoseconds, agent: agent, provider: provider,
                 ssh: ssh[agent.id]?.id, repository: repositories[agent.id]?.id)
         }
         images[id] = nil

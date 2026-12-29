@@ -11,7 +11,7 @@ struct FollowUpBar: View {
         let items = workspace.data.chats.first { $0.id == id }?.followUps ?? []
         let draft = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let content = !draft.isEmpty || workspace.images[id]?.isEmpty == false
-        let eligible = enabled && content && workspace.running == id && workspace.compacting == nil
+        let eligible = enabled && content && workspace.canQueue(in: id)
             && !draft.hasPrefix("/") && !draft.hasPrefix("@")
         if !items.isEmpty || eligible {
             HStack {
@@ -30,7 +30,10 @@ struct FollowUpBar: View {
                 }
                 Spacer()
                 if eligible {
-                    Button("Queue", systemImage: "text.append") {
+                    let chat = workspace.data.chats.first { $0.id == id }
+                    let title = workspace.running == id ? String(localized: "Queue")
+                        : String(localized: "Queue for \(chat?.agent.name ?? "")")
+                    Button(title, systemImage: "text.append") {
                         if workspace.enqueue(text, in: id) { text = "" }
                     }
                     .buttonStyle(.glass)
