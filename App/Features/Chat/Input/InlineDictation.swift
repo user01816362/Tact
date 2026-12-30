@@ -30,7 +30,7 @@ final class InlineDictation {
         automatic = false
         levels = Array(repeating: 0, count: levels.count)
         let service = workspace.data.transcription
-        host = service?.destination?.host
+        host = service?.destination.map { url in url.absoluteString }
         reviewing = false
         uploading = false
         finishRequested = false
@@ -53,11 +53,13 @@ final class InlineDictation {
                     let allowed = await withCheckedContinuation { approval = $0 }
                     guard allowed else { return }
                     try Task.checkCancellation()
-                    guard recording == token, workspace.data.transcription == service,
-                          let provider = workspace.data.connections.first(where: { $0.endpoint == service.endpoint })
-                    else { throw Provider.Failure.changed }
+                    guard recording == token, workspace.data.transcription == service else { throw Provider.Failure.changed }
+                    let key = try workspace.speechKey(for: service)
                     uploading = true
-                    update(try await service.transcript(audio: data, provider: provider))
+                    let words = try await service.transcript(audio: data, token: key)
+                    try Task.checkCancellation()
+                    guard workspace.data.transcription == service else { throw Provider.Failure.changed }
+                    update(words)
                 } else {
                     let selected = workspace.data.dictationLocale.map { Locale(identifier: $0) } ?? locale
                     try await LiveDictation.listen(locale: selected, meter: meter, update: update)

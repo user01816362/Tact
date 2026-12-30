@@ -1,6 +1,14 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Edit": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تعديل"}}}},
+    "Enter the full upload URL. The service must accept multipart model and file fields with M4A audio and return JSON with a text field. Re-enter the key when editing.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أدخل رابط الرفع الكامل. يجب أن تقبل الخدمة الحقلين model وfile بصيغة multipart مع صوت M4A وتعيد JSON يتضمن الحقل text. أعد إدخال المفتاح عند التعديل."}}}},
+    "Use a compatible HTTPS service on your network or online. Each recording requires approval before upload.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"استخدم خدمة HTTPS متوافقة على شبكتك أو عبر الإنترنت. يتطلب رفع كل تسجيل موافقتك."}}}},
+    "Custom transcription": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"خدمات الإملاء المخصصة"}}}},
+    "Add transcription service": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إضافة خدمة تحويل الصوت إلى نص"}}}},
+    "API key (optional)": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مفتاح API (اختياري)"}}}},
+    "Transcription URL": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"رابط تحويل الصوت إلى نص"}}}},
+    "Selected": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"محدّد"}}}},
     "Use 1–32 letters A–Z, digits, underscores or hyphens. Start with a letter or digit. Server sessions need dtach. Type exit to end the remote shell. Input is visible.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"استخدم من حرف واحد إلى ٣٢ حرفًا لاتينيًا أو رقمًا أو شرطة أو شرطة سفلية. ابدأ بحرف أو رقم. تتطلب جلسات الخادم dtach. اكتب exit لإنهاء الجلسة البعيدة. الإدخال مرئي."}}}},
     "Detach": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"فصل الجلسة"}}}},
     "Check the SSH connection and dtach installation.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تحقق من اتصال SSH وتثبيت dtach."}}}},

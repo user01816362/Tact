@@ -5,7 +5,6 @@ struct DictationSettings: View {
 
     var body: some View {
         List {
-            SpeechPreferences()
             Button {
                 apply(nil)
             } label: {
@@ -15,13 +14,14 @@ struct DictationSettings: View {
                     if workspace.data.transcription == nil { Image(systemName: "checkmark") }
                 }
             }
+            SpeechServicesSection { apply($0) }
             Section {
                 ForEach(workspace.data.connections, id: \.endpoint) { account in
                     let active = workspace.data.transcription
                     NavigationLink(value: account.endpoint) {
                         VStack(alignment: .leading) {
                             Text(verbatim: account.displayName)
-                            if active?.endpoint == account.endpoint, let active {
+                            if active?.serviceID == nil, active?.endpoint == account.endpoint, let active {
                                 Label(active.model, systemImage: "checkmark").font(.caption)
                             }
                         }
@@ -32,6 +32,7 @@ struct DictationSettings: View {
             } footer: {
                 Text("Choose a transcription model only if your provider supports audio/transcriptions. The catalog may include chat models. Audio leaves this device only when you tap Upload. Provider charges may apply.")
             }
+            SpeechPreferences()
         }
         .navigationDestination(for: String.self) { endpoint in
             if let provider = workspace.data.connections.first(where: { $0.endpoint == endpoint }) {

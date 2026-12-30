@@ -3,6 +3,7 @@ import json
 import os
 import pty
 import select
+import signal
 import subprocess
 import sys
 import tempfile
@@ -25,6 +26,7 @@ def connect(command):
     pid, fd = pty.fork()
     if pid == 0:
         os.execl("/bin/sh", "sh", "-c", command)
+    os.set_inheritable(fd, False)
     return pid, fd
 
 
@@ -43,14 +45,18 @@ with tempfile.TemporaryDirectory() as home:
     check(a, b"one", True)
     second, b = connect(commands["second"])
     check(b, b"two", True)
+    print("Simulating loss of the first client", flush=True)
+    os.kill(first, signal.SIGKILL)
     os.close(a)
     os.waitpid(first, 0)
     names = subprocess.check_output(["/bin/sh", "-c", commands["list"]]).splitlines()
     assert sorted(names) == [b"first", b"second"]
+    print("Reattaching to the first session", flush=True)
     resumed, a = connect(commands["resume"])
     check(a, b"one")
     check(b, b"two")
     for pid, fd in [(resumed, a), (second, b)]:
+        print("Ending remote shell", pid, flush=True)
         os.write(fd, b"exit\r")
         os.waitpid(pid, 0)
         os.close(fd)
