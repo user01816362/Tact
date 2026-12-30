@@ -5,6 +5,8 @@ struct ProviderEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State var provider: Provider
     let original: String?
+    @State private var verifyLogin = false
+    @State private var signingIn = false
     @State private var key = ""
     @State private var errorMessage = ""
     @State private var loaded = false
@@ -53,8 +55,16 @@ struct ProviderEditor: View {
                 ), axis: .vertical)
                 .keyboardType(.URL)
                 .environment(\.layoutDirection, .leftToRight)
+                if normalized?.endpoint == ProviderService.openRouter.endpoint {
+                    Button("Sign in with OpenRouter") { signingIn = true }
+                        .disabled(request != nil)
+                }
                 SecureField("API key", text: $key).textContentType(.password)
-                    .onChange(of: key) { resetDiscovery() }
+                    .onChange(of: key) {
+                        resetDiscovery()
+                        if verifyLogin && normalized?.endpoint == ProviderService.openRouter.endpoint { request = UUID() }
+                        verifyLogin = false
+                    }
                 Button("Verify") {
                     resetDiscovery()
                     request = UUID()
@@ -122,6 +132,14 @@ struct ProviderEditor: View {
                     } catch { errorMessage = error.localizedDescription }
                 }
                 .disabled(workspace.running != nil || token.isEmpty || request != nil || incompatible || normalized?.model.isEmpty != false)
+            }
+        }
+        .sheet(isPresented: $signingIn) {
+            OpenRouterSignIn { value in
+                guard normalized?.endpoint == ProviderService.openRouter.endpoint else { return }
+                verifyLogin = value != key
+                key = value
+                if !verifyLogin { request = UUID() }
             }
         }
         .task(id: request) {

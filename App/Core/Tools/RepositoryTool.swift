@@ -9,6 +9,15 @@ extension Workspace {
               }) else { throw Provider.Failure.changed }
         let arguments = call.arguments
         switch step.operation {
+        case "github_compare":
+            let result = try await repository.compare(base: arguments["base"] ?? "", head: arguments["head"] ?? "")
+            try Task.checkCancellation()
+            guard repositories[agent.id]?.id == repository.id, effectiveAgent(agent).permits(call),
+                  data.provider(for: agent.id) == provider else { throw Provider.Failure.changed }
+            return .success(result.summary)
+        case "github_merge":
+            let sha = try await repository.merge(number: arguments["number"] ?? "", head: arguments["head"] ?? "")
+            return .success("Merged " + sha)
         case "github_file":
             let text = try await repository.readFile(arguments)
             try Task.checkCancellation()

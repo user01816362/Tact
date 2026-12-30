@@ -3,7 +3,7 @@ set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true ]] || exit 1
 xcrun swiftc -swift-version 6 -parse-as-library \
   App/Core/Systems/{RegistryHTTP,RegistryPages,RegistryImageSource,OperatingSystemCatalog,RegistryVersion,RegistryVersionCatalog}.swift \
-  App/Core/Schedules/ScheduledPrompt.swift Shared/RunSummary.swift App/Core/Network/*.swift App/Core/Providers/*.swift App/Core/Plugins/{GitHubRepository,GitHubPublishing,RepositoryFiles,WorkflowReport,PluginServer,MCPProtocol,MCPEventReader,PluginDirectory,PluginAuthorization,PluginLogin,PluginSession}.swift \
+  App/Core/Speech/CTCDecoder.swift App/Core/Schedules/ScheduledPrompt.swift Shared/RunSummary.swift App/Core/Network/*.swift App/Core/Providers/*.swift App/Core/Plugins/{GitHubRepository,GitHubPublishing,RepositoryFiles,RepositoryChanges,WorkflowReport,PluginServer,MCPProtocol,MCPEventReader,PluginDirectory,PluginAuthorization,PluginLogin,PluginSession}.swift \
   App/Core/Identities/{Agent,BrowserAccess}.swift App/Core/Bots/{BotInbox,ChatBot}.swift App/Core/Connections/BotRoute.swift \
   App/Core/Groups/{BotRoom,SharedSpace,GroupDelivery,GroupRecipients,GroupSetup}.swift App/Core/Conversations/{Conversation,RunRecovery}.swift \
   App/Core/Connections/{ChannelActions,ChannelRouting,TelegramAPI}.swift App/Core/Compiler/{StudioInstallation,StudioRelease}.swift \

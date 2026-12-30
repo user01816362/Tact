@@ -2,6 +2,19 @@ import Foundation
 
 enum ProviderChecks {
     static func verify() throws {
+        var ctc = CTCDecoder(vocabulary: ["", "a", "ب"])
+        for index in [0, 1, 1, 0, 1, 2, 2, 0] { try ctc.append(index) }
+        precondition(ctc.text == "aaب")
+        do {
+            try ctc.append(-1)
+            fatalError("Accepted invalid token")
+        } catch Provider.Failure.incomplete {}
+        let auth = OpenRouterLogin()
+        let exchange = try auth.request(code: "example")
+        precondition(exchange.url?.absoluteString == "https://openrouter.ai/api/v1/auth/keys")
+        precondition(auth.start.host == "openrouter.ai" && auth.start.query?.contains("code_challenge_method=S256") == true)
+        precondition(auth.start != OpenRouterLogin().start && !auth.start.absoluteString.contains("code_verifier"))
+        precondition((try? auth.request(code: "x\ny")) == nil)
         let first = Provider(endpoint: "https://one.invalid/v1/chat/completions", name: "B")
         let second = Provider(endpoint: "https://two.invalid/v1/chat/completions", name: "A")
         let earlier = Date(timeIntervalSince1970: 1)

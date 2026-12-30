@@ -30,6 +30,7 @@ import WebKit
         UNUserNotificationCenter.current().delegate = notifications
     }
 
+    var workspaces: [Workspace] { entries.compactMap { sessions[$0.id] } }
     var active: Workspace { sessions[current]! }
     var name: String { entries.first { $0.id == current }?.name ?? String(localized: "Personal") }
 

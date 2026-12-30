@@ -17,6 +17,8 @@ import plistlib
 from pathlib import Path
 
 app = plistlib.loads(Path("Payload/Tact.app/Info.plist").read_bytes())
+if "fetch" not in app.get("UIBackgroundModes", []) or "com.user01816362.Tact.prompts" not in app.get("BGTaskSchedulerPermittedIdentifiers", []):
+    raise SystemExit("Missing scheduled message background registration")
 orientations = app.get("UISupportedInterfaceOrientations~ipad", app.get("UISupportedInterfaceOrientations", []))
 for suffix in ("Portrait", "PortraitUpsideDown", "LandscapeLeft", "LandscapeRight"):
     if "UIInterfaceOrientation" + suffix not in orientations:

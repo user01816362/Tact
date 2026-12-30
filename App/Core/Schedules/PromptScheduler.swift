@@ -2,13 +2,13 @@ import Foundation
 
 extension Workspace {
     func schedule(_ prompt: String, for owner: Identity, at date: Date, frequency: ScheduledPrompt.Frequency = .once,
-                  replacing id: UUID? = nil) -> Bool {
+                  background: Bool = false, replacing id: UUID? = nil) -> Bool {
         let provider = data.provider(for: owner.id)
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let agent = owner.resolve(in: data), !provider.model.isEmpty, date > Date(),
               (1...8192).contains(text.utf8.count), data.bot(owner.id)?.paused != true else { return false }
         let item = ScheduledPrompt(owner: owner.id, bot: owner.isBot, instructions: agent.instructions,
-                                   endpoint: provider.endpoint, model: provider.model, prompt: text, date: date, frequency: frequency)
+                                   endpoint: provider.endpoint, model: provider.model, prompt: text, date: date, frequency: frequency, background: background)
         let previous = data.schedules
         let old = previous?.first { $0.id == id && $0.owner == owner.id }
         guard id == nil || old != nil else { return false }
@@ -16,6 +16,7 @@ extension Workspace {
         if save() {
             if let old { updateReminder(old) }
             updateReminder(item)
+            BackgroundPrompts.refresh()
             return true
         }
         data.schedules = previous
@@ -26,14 +27,15 @@ extension Workspace {
         let previous = data.schedules
         data.schedules?.removeAll { $0.id == id }
         guard save() else { data.schedules = previous; return }
+        BackgroundPrompts.refresh()
         if let old = previous?.first(where: { $0.id == id }) { updateReminder(old) }
     }
 
-    func runDuePrompt() {
+    func runDuePrompt(background: Bool = false) {
         // Advance missed repeats without replaying them or sending a burst on launch.
         let now = Date()
         if let index = data.schedules?.firstIndex(where: {
-            !$0.blocked && $0.frequency != nil && $0.frequency != .once && now.timeIntervalSince($0.date) >= 300
+            (!background || $0.background == true) && !$0.blocked && $0.frequency != nil && $0.frequency != .once && now.timeIntervalSince($0.date) >= $0.window
         }), let expired = data.schedules?[index], let next = expired.next(after: now) {
             data.schedules?[index] = next
             guard save() else { data.schedules?[index] = expired; return }
@@ -41,7 +43,7 @@ extension Workspace {
             updateReminder(next)
         }
         guard running == nil, presentation == nil, speech.playing == nil,
-              let item = data.schedules?.filter({ $0.eligible(at: Date()) }).min(by: { $0.date < $1.date }),
+              let item = data.schedules?.filter({ (!background || $0.background == true) && $0.eligible(at: now) }).min(by: { $0.date < $1.date }),
               let index = data.schedules?.firstIndex(where: { $0.id == item.id }) else { return }
         let provider = data.provider(for: item.owner)
         guard let owner = data.identity(for: item.owner), owner.isBot == item.bot,
@@ -61,6 +63,7 @@ extension Workspace {
         let next = item.next(after: Date())
         if let next { data.schedules?.append(next) }
         guard run(item.prompt, in: chat, provider: provider) else { data.schedules = previous; return }
+        BackgroundPrompts.refresh()
         updateReminder(item)
         if let next { updateReminder(next) }
     }

@@ -14,6 +14,7 @@ struct DictationSettings: View {
                     if workspace.data.transcription == nil { Image(systemName: "checkmark") }
                 }
             }
+            LocalSpeechSection { apply($0) }
             SpeechServicesSection { apply($0) }
             Section {
                 ForEach(workspace.data.orderedProviders(active: workspace.data.transcription?.endpoint), id: \.endpoint) { account in

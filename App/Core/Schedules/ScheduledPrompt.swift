@@ -24,8 +24,10 @@ struct ScheduledPrompt: Identifiable, Codable {
         return copy
     }
     var blocked = false
+    var background: Bool?
+    var window: TimeInterval { background == true ? 3600 : 300 }
 
     func eligible(at now: Date) -> Bool {
-        !blocked && date <= now && now.timeIntervalSince(date) < 300
+        !blocked && date <= now && now.timeIntervalSince(date) < window
     }
 }

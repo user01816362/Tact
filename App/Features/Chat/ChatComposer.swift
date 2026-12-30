@@ -40,7 +40,7 @@ struct ChatComposer: View {
                 FollowUpBar(id: conversationID, text: $text, enabled: !transferring)
             }
             AttachmentPreviews(key: key)
-            if let service = workspace.data.transcription, canAutoSend, conversationID != nil,
+            if let service = workspace.data.transcription, service.destination != nil, canAutoSend, conversationID != nil,
                (voice.active && voice.startedEmpty || remoteVoice != nil) {
                 Toggle("Voice conversation", isOn: Binding(
                     get: { remoteVoice == service }, set: { remoteVoice = $0 ? service : nil }

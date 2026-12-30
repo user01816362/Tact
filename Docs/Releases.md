@@ -50,6 +50,13 @@ Confirm the group, archive and publish jobs succeeded. Compare the source commit
 
 ## Test a signed build
 
+Record the commit, device, iOS version and signing method. Compare cold launch, peak memory and transcription time on the same phone with the previous nightly. Use a fixed recording duration and repeat three times. Record failures separately from timings.
+
+- Check default Apple dictation before and after switching models. Deny microphone access, restore it, then cancel recording and switch profiles. Confirm no transcript reaches the other profile.
+- Import a compatible Core ML file and an incompatible one. In Airplane Mode, confirm the compatible model transcribes and leaves an editable draft. Delete the selected model and confirm Apple dictation returns.
+- Verify OpenRouter cancellation, expired codes, account verification and provider changes. Check VoiceOver labels and Arabic layout at accessibility text sizes.
+- Schedule one foreground and one background request. Check locked-device deferral, expiration, duplicate prevention, and the Activity receipt after reopening.
+
 Record the commit, IPA checksum, signing method, device model, iOS build and test date. Mark each scenario passed, failed or blocked. Use disposable accounts and redact credentials and private chat content from failure reports.
 
 **Table 2. Physical device acceptance checks.**

@@ -23,7 +23,8 @@ extension Workspace {
         }
         let repository = repositories[agent.id]
         let connected = repository != nil && chat.repositorySession == repository?.id
-        if !connected { current.extraGrants?.subtract(["github_read", "github_diagnostics", "github_file"]) }
+        if !connected { current.extraGrants?.subtract(["github_read", "github_diagnostics", "github_file", "github_compare"]) }
+        if !connected || repository?.merging != true { current.extraGrants?.remove("github_merge") }
         if !connected || repository?.fileUpdates != true {
             current.extraGrants?.remove("github_update_file")
         }

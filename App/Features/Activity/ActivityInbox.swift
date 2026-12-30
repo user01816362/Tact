@@ -28,7 +28,7 @@ struct ActivityInbox: View {
                             VStack(alignment: .leading) {
                                 LabeledContent(agent.name, value: item.date.formatted())
                                 if item.blocked { Text("Needs attention").foregroundStyle(.secondary) }
-                                else if item.date.timeIntervalSinceNow <= -300 { Text("Expired").foregroundStyle(.secondary) }
+                                else if item.date.timeIntervalSinceNow <= -item.window { Text("Expired").foregroundStyle(.secondary) }
                             }
                         }
                     }

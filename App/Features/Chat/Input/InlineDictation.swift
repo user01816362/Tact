@@ -34,7 +34,7 @@ final class InlineDictation {
         automatic = false
         levels = Array(repeating: 0, count: levels.count)
         let service = workspace.data.transcription
-        host = service?.destination.map { url in url.absoluteString }
+        host = service?.endpoint == "local:coreml" ? "local:coreml" : service?.destination?.absoluteString
         reviewing = false
         uploading = false
         finishRequested = false
@@ -53,6 +53,17 @@ final class InlineDictation {
                     guard host != nil else { throw Provider.Failure.configuration }
                     let data = try await RemoteRecording.record(ready: { self.finishRequested }, meter: meter)
                     try Task.checkCancellation()
+                    if service.endpoint == "local:coreml" {
+                        guard let id = service.serviceID, workspace.data.localModels?.contains(service) == true
+                        else { throw Provider.Failure.changed }
+                        uploading = true
+                        let words = try await LocalSpeechModel.recognize(data, modelURL: LocalSpeechModel.location(workspace.root, id))
+                        try Task.checkCancellation()
+                        guard workspace.data.transcription == service else { throw Provider.Failure.changed }
+                        update(words)
+                        if recording == token { stop() }
+                        return
+                    }
                     reviewing = true
                     let allowed = await withCheckedContinuation { approval = $0 }
                     guard allowed else { return }

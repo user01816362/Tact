@@ -17,6 +17,11 @@ targets:
     type: application
     platform: iOS
     deploymentTarget: "27.0"
+    info:
+      path: Generated/Tact-Info.plist
+      properties:
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.user01816362.Tact.prompts]
     sources: [App, Shared/RunSummary.swift, Shared/OpenActivityIntent.swift, Shared/OpenReviewIntent.swift]
     dependencies:
       - target: TactWidget

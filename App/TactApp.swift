@@ -1,3 +1,4 @@
+import BackgroundTasks
 import SwiftUI
 
 @main
@@ -6,6 +7,7 @@ struct TactApp: App {
 
     init() {
         let profiles = Profiles()
+        BackgroundPrompts.profiles = profiles
         _profiles = State(initialValue: profiles)
         OpenReviewIntent.open = { [weak profiles] in
             guard let workspace = profiles?.active, workspace.presentation == nil else { return }
@@ -33,6 +35,10 @@ struct TactApp: App {
         WindowGroup {
             WorkspaceView(profiles: profiles)
                 .tint(Color.primary)
+                .onAppear { BackgroundPrompts.refresh() }
+        }
+        .backgroundTask(.appRefresh(BackgroundPrompts.identifier)) {
+            await BackgroundPrompts.perform()
         }
     }
 }

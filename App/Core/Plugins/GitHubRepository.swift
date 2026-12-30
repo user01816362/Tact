@@ -22,16 +22,18 @@ struct GitHubRepository: Sendable {
 
     func containsCredential(_ text: String) -> Bool { !token.isEmpty && text.contains(token) }
 
+    let merging: Bool
     let fileUpdates: Bool
     let publishing: Bool
     let dispatchEnabled: Bool
     let branchCreation: Bool
 
-    init?(name: String, token: String, publishing: Bool = false, dispatchEnabled: Bool = false, branchCreation: Bool = false, fileUpdates: Bool = false) {
+    init?(name: String, token: String, publishing: Bool = false, dispatchEnabled: Bool = false, branchCreation: Bool = false, fileUpdates: Bool = false, merging: Bool = false) {
+        self.merging = merging
         self.fileUpdates = fileUpdates
         self.branchCreation = branchCreation
         self.dispatchEnabled = dispatchEnabled
-        guard !(publishing || dispatchEnabled || branchCreation || fileUpdates) || !token.isEmpty else { return nil }
+        guard !(publishing || dispatchEnabled || branchCreation || fileUpdates || merging) || !token.isEmpty else { return nil }
         self.publishing = publishing
         let value = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard value.wholeMatch(of: #/[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}/#) != nil,

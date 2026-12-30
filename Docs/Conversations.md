@@ -34,6 +34,8 @@ When a profile has no account, choose **Add provider** in New chat. You can also
 
 For an individual agent or bot, tap the model above the field, choose a saved provider, select a model and tap **Use model**. This selection also follows the speaker into groups. **Use profile default** clears the override. Switching endpoints can send existing conversation text to another service.
 
+On the OpenRouter preset, choose **Sign in with OpenRouter**. Open the link in your browser, authorize Tact and paste the one-time code into the same sheet. Tact uses the [OpenRouter manual PKCE flow](https://openrouter.ai/docs/guides/overview/auth/oauth) and verifies the returned key. Save the provider to retain the key. Canceling setup does not revoke a key issued by OpenRouter. Manage issued keys in your provider account.
+
 The presets use Chat Completions compatibility endpoints. Model availability and tool support vary by account. If **Verify** fails, enter a model ID from the provider. An HTTP 401 usually means the key needs attention. If a model rejects a tool request, try **Chat only** in a new conversation.
 
 ## Work in a direct chat
@@ -168,15 +170,23 @@ Open a bot and choose **Bot settings → Plugins → Connections → Channels**.
 See [group routing](../App/Core/Groups/GroupRun.swift) and [tool execution](../App/Core/Tools/AgentRun.swift) for the implementation.
 
 
+### Import an offline speech model
+
+Apple dictation remains the default. Under **Voice and dictation → Local models**, import a trusted standalone Core ML `.mlmodel` file up to 512 MiB. Select the imported model, record, stop, review the text and send manually. Swipe to delete. Selecting **On this device** restores Apple dictation.
+
+The model must accept one Float32 `audio` tensor shaped [1, N] with 16,000–480,000 mono samples at 16 kHz. It must output Int32 `tokens` shaped [1, T] with at most 8,192 CTC indices. Supply the JSON string array `ctc_vocabulary` in creator-defined metadata with an empty blank at index zero. Include literal spaces in tokens where needed. Tact pads the final window with zeros. Models that need a separate tokenizer, decoder or feature extractor require another adapter.
+
 ## Schedule a private message
 
-Open an agent or bot profile and choose **Scheduled messages**. Confirm the provider and model before scheduling. Choose once, daily or weekly. Each delivery starts a fresh chat with tools off. Keep that profile active in the foreground with Settings closed. A busy profile can delay delivery by up to five minutes. Missed messages expire. A changed model, address or instruction set blocks delivery. Review the saved configuration before rescheduling. Tact stores the prompt in the profile until delivery or removal.
+Open an agent or bot profile and choose **Scheduled messages**. Confirm the provider and model before scheduling. Choose once, daily or weekly. Each delivery starts a fresh chat with tools off. By default, keep that profile active in the foreground with Settings closed. Messages expire after five minutes. Enable **Allow background refresh** on individual schedules to allow delivery within one hour, including from inactive profiles. iOS chooses the wake time. Protected files and credentials require an unlocked device. A missed window expires without replay. An interrupted request can appear in Activity. Check its status before retrying. A changed model, address or instruction set blocks delivery. Review the saved configuration before rescheduling. Tact stores the prompt in the profile until delivery or removal.
 
 ## Review tools and activity
 
 Activity separates recoverable private replies from recent history. Open the reply and review the checkpoint before retrying. Actions with an uncertain outcome require checking the destination first.
 
 Use **Open activity** in Shortcuts or tap the widget heading. Neither action grants permissions. In plugin discovery, search names and descriptions, filter selected tools and inspect input schemas before saving. Enable **Scroll webpage** alongside **Open website** for a private identity to request one approved scroll at the exact open URL. Reading text still requires separate approval.
+
+Use **Compare commits** in the repository connection for a file list and available patches between two full commit IDs. The corresponding assistant tool returns at most 50 file names and counts. To merge a pull request, enable **Allow reviewed pull request merges**, grant **Merge pull request** and start a new chat. Review the destination on GitHub before approval. GitHub verifies the head SHA. The base branch can still change. If the result is uncertain, inspect the pull request before another attempt.
 
 GitHub file tools can read UTF-8 files up to 24,000 bytes. To replace a file, enable updates on the connection and grant the identity the update tool. Review the branch, path, replacement and original blob SHA before approving. A conflicting edit requires a new read.
 

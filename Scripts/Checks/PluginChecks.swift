@@ -34,6 +34,14 @@ enum PluginChecks {
         for name in ["-force", "a//b", "a.lock", "a..b", "a b", "/tmp", "refs/heads/test"] {
             precondition((try? branches.createBranchRequest(name, sha: sha)) == nil)
         }
+        let merger = GitHubRepository(name: repo.name, token: "fixture", merging: true)!
+        let merge = try merger.mergeRequest(number: "42", head: sha)
+        precondition(merge.httpMethod == "PUT" && merge.url?.path == "/repos/example/project/pulls/42/merge")
+        precondition((try? repo.mergeRequest(number: "42", head: sha)) == nil)
+        precondition((try? merger.mergeRequest(number: "0", head: sha)) == nil)
+        precondition((try? merger.mergeRequest(number: "42", head: "main")) == nil)
+        precondition((try? repo.comparisonRequest(base: "../bad", head: sha)) == nil)
+        precondition(ToolSpec.mandatoryReview.isSuperset(of: ["github_compare", "github_merge"]))
         let editor = GitHubRepository(name: repo.name, token: "fixture", fileUpdates: true)!
         var change = ["branch": "topic", "path": "src/a.swift", "message": "Update", "text": "let a = 1", "sha": sha]
         let update = try editor.updateFileRequest(change)

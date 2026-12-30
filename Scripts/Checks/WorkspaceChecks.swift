@@ -9,6 +9,8 @@ enum WorkspaceChecks {
                                    model: "fixture", prompt: "test", date: now)
         precondition(!item.eligible(at: now.addingTimeInterval(-1)) && item.eligible(at: now))
         precondition(!item.eligible(at: now.addingTimeInterval(300)))
+        item.background = true
+        precondition(item.eligible(at: now.addingTimeInterval(3599)) && !item.eligible(at: now.addingTimeInterval(3600)))
         item.blocked = true
         precondition(!item.eligible(at: now))
         let remote = DetachedShell(profile: profile, owner: owner)

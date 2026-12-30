@@ -35,6 +35,9 @@ struct ToolApprovalView: View {
                     if review.step.operation == "github_update_file" {
                         Text("This replaces the entire file on the selected branch and may trigger workflows. Review the full replacement below.")
                     }
+                    if review.step.operation == "github_merge" {
+                        Text("Check the pull request, destination branch and head commit on GitHub before approving. Merging may trigger deployments.")
+                    }
                     if review.step.operation == "github_file" {
                         Text("This sends file contents to the selected model. Check the path for sensitive data.")
                     }

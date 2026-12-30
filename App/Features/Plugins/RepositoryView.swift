@@ -6,6 +6,7 @@ struct RepositoryView: View {
     @State private var name = ""
     @State private var dispatchEnabled = false
     @State private var branchCreation = false
+    @State private var merging = false
     @State private var fileUpdates = false
     @State private var publishing = false
     @State private var token = ""
@@ -23,6 +24,7 @@ struct RepositoryView: View {
                     Button("Disconnect", role: .destructive) {
                         workspace.repositories[owner] = nil
                         branchCreation = false
+                        merging = false
                         fileUpdates = false
                         publishing = false
                         dispatchEnabled = false
@@ -31,6 +33,7 @@ struct RepositoryView: View {
                     }
                     .disabled(workspace.running != nil)
                 }
+                NavigationLink("Compare commits") { CompareCommitsView(repository: repository) }
                 if repository.dispatchEnabled {
                     NavigationLink("Run workflow") { WorkflowLauncher(repository: repository) }
                 }
@@ -71,14 +74,15 @@ struct RepositoryView: View {
             TextField("owner/repository", text: $name)
             Toggle("Allow issues and draft pull requests", isOn: $publishing)
             Toggle("Allow reviewed file updates", isOn: $fileUpdates)
+            Toggle("Allow reviewed pull request merges", isOn: $merging)
             Toggle("Allow branch creation", isOn: $branchCreation)
             Toggle("Allow manual workflow runs", isOn: $dispatchEnabled)
-            SecureField((publishing || dispatchEnabled || branchCreation || fileUpdates) ? String(localized: "Repository token") : String(localized: "Read-only token (optional)"), text: $token)
+            SecureField((publishing || dispatchEnabled || branchCreation || fileUpdates || merging) ? String(localized: "Repository token") : String(localized: "Read-only token (optional)"), text: $token)
             Button("Connect") {
-                workspace.repositories[owner] = GitHubRepository(name: name, token: token, publishing: publishing, dispatchEnabled: dispatchEnabled, branchCreation: branchCreation, fileUpdates: fileUpdates)
+                workspace.repositories[owner] = GitHubRepository(name: name, token: token, publishing: publishing, dispatchEnabled: dispatchEnabled, branchCreation: branchCreation, fileUpdates: fileUpdates, merging: merging)
                 token = ""
             }
-            .disabled(GitHubRepository(name: name, token: token, publishing: publishing, dispatchEnabled: dispatchEnabled, branchCreation: branchCreation, fileUpdates: fileUpdates) == nil || workspace.running != nil)
+            .disabled(GitHubRepository(name: name, token: token, publishing: publishing, dispatchEnabled: dispatchEnabled, branchCreation: branchCreation, fileUpdates: fileUpdates, merging: merging) == nil || workspace.running != nil)
         } footer: {
             Text("Use a token scoped to one repository for private access. It stays in memory. Grant Read GitHub repository separately to share results with the model.")
         }
