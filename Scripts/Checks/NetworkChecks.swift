@@ -2,10 +2,33 @@ import Foundation
 
 enum NetworkChecks {
     static func verify() async throws {
+        try await registryPages()
         try await retries()
         try streams()
         try recovery()
         print("Retry, cancellation, stream assembly and recovery checks passed")
+    }
+
+    private static func registryPages() async throws {
+        let base = URL(string: "https://hub.docker.com/v2/search/repositories/?query=linux")!
+        for end in [nil, "", "  "] as [String?] {
+            let result: RegistryResults<Int> = try await RegistryHTTP.collect(from: base) { url in
+                url == base ? ([1], "?page=2") : ([2], end)
+            }
+            precondition(result.items == [1, 2] && !result.partial)
+        }
+        for link in [base.absoluteString, "https://other.invalid/", "/wrong", "https://hub.docker.com:8080/v2/search/repositories/"] {
+            let result: RegistryResults<Int> = try await RegistryHTTP.collect(from: base) { url in
+                precondition(url == base)
+                return ([1], link)
+            }
+            precondition(result.items == [1] && result.partial)
+        }
+        let interrupted: RegistryResults<Int> = try await RegistryHTTP.collect(from: base) { url in
+            guard url == base else { throw URLError(.timedOut) }
+            return ([1], "?page=2")
+        }
+        precondition(interrupted.items == [1] && interrupted.partial)
     }
 
     private static func retries() async throws {

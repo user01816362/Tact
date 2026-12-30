@@ -1,6 +1,7 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Some results couldn’t load. Pull to refresh.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تعذّر تحميل بعض النتائج. اسحب للتحديث."}}}},
     "This model ID is missing from the list. Choose another or keep the manual ID.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"معرّف النموذج غير موجود في القائمة. اختر نموذجًا آخر أو احتفظ بالمعرّف اليدوي."}}}},
     "Verify loads the model list without sending a chat. To save offline, enter the model ID yourself.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يجلب التحقق قائمة النماذج دون إرسال رسالة. للحفظ دون اتصال، أدخل معرّف النموذج يدويًا."}}}},
     "Verify": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تحقق"}}}},

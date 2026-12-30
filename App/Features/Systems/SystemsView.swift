@@ -5,6 +5,7 @@ struct SystemsView: View {
     @State private var search = "linux"
     @State private var official: [RegistryImageSource] = []
     @State private var loading = true
+    @State private var partial = false
     @State private var failure = ""
     @State private var searchID = UUID()
 
@@ -28,6 +29,7 @@ struct SystemsView: View {
                 } else if official.isEmpty {
                     Text("No matching repositories").foregroundStyle(.secondary)
                 } else {
+                    if partial { Text("Some results couldn’t load. Pull to refresh.") }
                     ForEach(official) { source in
                         NavigationLink {
                             SystemImageSettingsView(source: source)
@@ -113,7 +115,8 @@ struct SystemsView: View {
             let matches = try await OperatingSystemRepositorySearch.search(query: query)
             guard searchID == id else { return }
             try Task.checkCancellation()
-            official = matches
+            official = matches.items
+            partial = matches.partial
         } catch {
             guard searchID == id else { return }
             official = []

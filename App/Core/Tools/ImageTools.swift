@@ -27,7 +27,8 @@ extension Workspace {
         if call.operation == "image_versions" {
             let filter = String((call.arguments["filter"] ?? "").prefix(128))
             let versions = try await RegistryVersionCatalog.fetch(for: source, search: filter)
-            let labels = versions.prefix(100).map { "\($0.name) \($0.subtitle)" }
+            var labels = versions.items.prefix(100).map { "\($0.name) \($0.subtitle)" }
+            if versions.partial { labels.append("Partial results. Retry to load more versions.") }
             return .success(labels.isEmpty ? "No versions found." : labels.joined(separator: "\n"))
         }
         guard call.operation == "image_archive", let tag = call.arguments["version"],

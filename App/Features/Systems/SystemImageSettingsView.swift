@@ -8,6 +8,7 @@ struct SystemImageSettingsView: View {
     @State private var selectedVersion = ""
     @State private var versionSearch = ""
     @State private var loading = false
+    @State private var partial = false
     @State private var failure = ""
     @State private var status = ""
     @State private var downloadedFile: URL?
@@ -36,6 +37,7 @@ struct SystemImageSettingsView: View {
                 Task { await loadVersions() }
             }
 
+            if partial { Text("Some results couldn’t load. Pull to refresh.") }
             if !loading && versions.contains(where: { $0.name == selectedVersion }) {
                 NavigationLink {
                     RemoteLaunchView(source: source, tag: selectedVersion, installOnly: true)
@@ -103,8 +105,11 @@ struct SystemImageSettingsView: View {
         failure = ""
         defer { loading = false }
         do {
-            let found = try await RegistryVersionCatalog.fetch(for: source, search: versionSearch)
+            partial = false
+            let result = try await RegistryVersionCatalog.fetch(for: source, search: versionSearch)
             guard !Task.isCancelled else { return }
+            let found = result.items
+            partial = result.partial
             versions = found
             if !found.contains(where: { $0.name == selectedVersion }) {
                 selectedVersion = found.first(where: { $0.name == "latest" })?.name ?? found.first?.name ?? ""

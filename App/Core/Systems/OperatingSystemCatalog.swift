@@ -1,7 +1,6 @@
 import Foundation
 
 enum OperatingSystemRepositorySearch {
-    private static let pageLimit = 20
 
     private struct Page: Decodable {
         let results: [Repository]
@@ -20,9 +19,9 @@ enum OperatingSystemRepositorySearch {
         }
     }
 
-    static func search(query: String) async throws -> [RegistryImageSource] {
+    static func search(query: String) async throws -> RegistryResults<RegistryImageSource> {
         let value = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !value.isEmpty else { return [] }
+        guard !value.isEmpty else { return RegistryResults(items: [], partial: false) }
         var components = URLComponents(string: "https://hub.docker.com/v2/search/repositories/")!
         components.queryItems = [
             URLQueryItem(name: "query", value: value),
@@ -30,28 +29,21 @@ enum OperatingSystemRepositorySearch {
             URLQueryItem(name: "page_size", value: "100")
         ]
         guard let url = components.url else { throw URLError(.badURL) }
-        var pageURL = url
-        var discovered: [RegistryImageSource] = []
-        for _ in 0..<pageLimit {
+        let pages: RegistryResults<RegistryImageSource> = try await RegistryHTTP.collect(from: url) { pageURL in
             var request = URLRequest(url: pageURL)
             request.timeoutInterval = 20
             request.setValue("Tact/1.0 (iOS; official image discovery)", forHTTPHeaderField: "User-Agent")
             let page: Page = try await RegistryHTTP.decode(request, as: Page.self)
-            discovered.append(contentsOf: page.results.compactMap { item -> RegistryImageSource? in
+            return (page.results.compactMap { item -> RegistryImageSource? in
                 guard item.isOfficial else { return nil }
                 return RegistryImageSource.create(
                     registry: .dockerHub,
                     repository: item.repoName,
                     detail: item.shortDescription ?? "Official image repository"
                 )
-            })
-            guard let next = page.next else { break }
-            guard let nextURL = RegistryHTTP.validatedPageURL(next, relativeTo: pageURL, host: "hub.docker.com", path: pageURL.path) else {
-                throw URLError(.badURL)
-            }
-            pageURL = nextURL
+            }, page.next)
         }
         var seen = Set<String>()
-        return discovered.filter { seen.insert($0.id).inserted }
+        return RegistryResults(items: pages.items.filter { seen.insert($0.id).inserted }, partial: pages.partial)
     }
 }

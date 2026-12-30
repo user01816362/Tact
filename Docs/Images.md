@@ -33,6 +33,8 @@ Choose a fetched tag, then **Run on server**. Check the SSH destination, image a
 
 Open **Profile menu → Settings → Operating systems**. Tact searches Docker Hub’s official-image index and displays the repository names and descriptions returned by the provider. The initial query is `linux`; replace it with another search term to find more results. Open a repository to fetch its current tags, then choose a version from the menu. Search results can cover different image types; Tact confirms Linux ARM64 support in the selected image manifest before download.
 
+If a later page fails, Tact keeps the results already received and marks the list as incomplete. Pull to refresh or narrow the search.
+
 There is no global authoritative index for every operating system image across all registries. Add a public Docker Hub or GitHub Container Registry repository under **Saved registry sources** when it is not discoverable through Docker Hub search. When Docker Hub publishes platform metadata for a tag, Tact omits it if Linux ARM64 is absent; tags without platform metadata remain visible and are checked against the actual manifest when downloaded. Tags are publisher-controlled and may change over time.
 
 ## Understand what downloads

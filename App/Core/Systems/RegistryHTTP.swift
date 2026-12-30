@@ -43,7 +43,7 @@ enum RegistryHTTP {
 
     static func validatedPageURL(_ value: String, relativeTo base: URL, host: String, path: String) -> URL? {
         guard let candidate = URL(string: value, relativeTo: base)?.absoluteURL,
-              candidate.scheme == "https", candidate.host == host,
+              candidate.scheme == "https", candidate.host == host, candidate.port == base.port, candidate.fragment == nil,
               candidate.user == nil, candidate.password == nil, candidate.path == path else {
             return nil
         }
