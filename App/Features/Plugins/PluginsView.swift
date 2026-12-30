@@ -26,6 +26,7 @@ struct PluginsView: View {
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 if page == .installed {
+                    if !servers.isEmpty { PluginAudit(owner: id, servers: servers) }
                     Section("Installed") {
                         if servers.isEmpty { Text("No plugins installed").foregroundStyle(.secondary) }
                         ForEach(servers) { server in

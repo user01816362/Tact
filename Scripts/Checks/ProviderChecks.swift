@@ -9,6 +9,11 @@ enum ProviderChecks {
             try ctc.append(-1)
             fatalError("Accepted invalid token")
         } catch Provider.Failure.incomplete {}
+        try ctc.appendScores { [0.0, 0.1, 0.9][$0] }
+        precondition(ctc.text == "aaبب")
+        let unsafeCode = HubLogin.Code(device_code: "token", user_code: "code",
+            verification_uri: URL(string: "https://huggingface.co.invalid/verify")!, expires_in: 300, interval: nil)
+        precondition(!unsafeCode.valid)
         let auth = OpenRouterLogin()
         let exchange = try auth.request(code: "example")
         precondition(exchange.url?.absoluteString == "https://openrouter.ai/api/v1/auth/keys")

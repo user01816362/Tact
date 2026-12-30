@@ -5,6 +5,10 @@ enum ContextDisplay: String, Codable {
 }
 
 struct Archive: Codable {
+    var savedPages: [SavedPage]?
+    var watches: [WorkflowWatch]?
+    var budgets: [UUID: RunBudget]?
+    var liveActivities: Bool?
     var favoriteModels: [String: Set<String>]?
     var recentModels: [String: [String]]?
     var skippedSetup: Bool?

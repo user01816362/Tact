@@ -40,9 +40,11 @@ extension Workspace {
     func removeChat(_ id: UUID) {
         guard running != id, parallelReplies[id] == nil else { return }
         pauseQueue(id)
-        let old = data.chats
+        let old = data
+        data.savedPages?.removeAll { $0.chat == id }
         data.chats.removeAll { $0.id == id }
-        guard save() else { data.chats = old; return }
+        guard save() else { data = old; return }
+        for page in Array(pages.values) where page.conversation == id { closePage(page) }
         images[id] = nil
         drafts[id] = nil
         if selected == id { selected = nil }
@@ -52,6 +54,7 @@ extension Workspace {
     func clearHistory() {
         guard running == nil, parallelReplies.isEmpty else { return }
         let previous = data
+        data.savedPages = nil
         data.chats.removeAll()
         for index in (data.rooms ?? []).indices {
             data.rooms?[index].space = nil
@@ -59,6 +62,7 @@ extension Workspace {
             data.rooms?[index].deliveries = nil
         }
         guard save() else { data = previous; return }
+        for page in Array(pages.values) { closePage(page) }
         selected = nil
         images.removeAll()
         drafts.removeAll()

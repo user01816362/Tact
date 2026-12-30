@@ -50,3 +50,7 @@ Enable task notifications per profile. A notification can reveal the profile nam
 ## References
 
 [^widget]: [Apple, keeping a widget up to date](https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date), accessed 2026-12-26.
+
+## Import workspace files
+
+From an agent or bot profile choose **Import folder or Tact ZIP**. Review the selected source before granting access. Tact copies up to 512 files and 32 MiB into a new folder. The import accepts Tact’s original stored ZIP format and checks the archive before writing. Files named memory.md inside the new folder are ordinary files readable by file tools. They do not replace active memory. No chats, keys, browser state or settings are restored. An imported folder is a copy with no ongoing access to its source.

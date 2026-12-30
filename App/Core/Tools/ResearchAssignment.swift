@@ -2,7 +2,7 @@ import Foundation
 
 extension Workspace {
     // A separate model history can request a small number of reads through the parent's normal review path.
-    func researchAssignment(_ assignment: String, owner: Identity, chat: UUID, agent: Agent,
+    func researchAssignment(_ assignment: String, assignmentID: UUID?, owner: Identity, chat: UUID, agent: Agent,
                             provider: Provider, tools: AgentTools) async throws -> ToolOutput {
         guard !assignment.isEmpty, assignment.utf8.count <= 8192 else { return .failure("Invalid assignment.") }
         let history = [
@@ -26,7 +26,7 @@ extension Workspace {
                   available.contains(where: { $0.id == call.operation }), initial.permits(call),
                   call.arguments["name"]?.lowercased() != "memory.md" else { throw Provider.Failure.changed }
             try state.validate(reply.calls)
-            let step = ToolStep(operation: call.operation, filename: call.arguments["name"])
+            let step = ToolStep(operation: call.operation, filename: call.arguments["name"], assignmentID: assignmentID)
             let request = ToolReview(owner: owner, step: step, agentName: agent.name, arguments: call.input)
             let result = try await runTool(request, call: call, conversation: chat, tools: tools,
                                            provider: provider, agent: initial, permitDelegation: false)

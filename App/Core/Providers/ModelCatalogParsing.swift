@@ -15,6 +15,11 @@ extension ModelCatalog {
         let models = rows.compactMap { row -> ModelInfo? in
             if isGemini { return gemini(row) }
             guard let id = clean(row["id"]), row["lifecycle"] as? String != "retired" else { return nil }
+            if service == .huggingFace {
+                var result = compatible(id: id, row: row)
+                if result?.chatCompatible == nil, row["task"] as? String == "conversational" { result?.chatCompatible = true }
+                return result
+            }
             if service == .anthropic {
                 let capabilities = row["capabilities"] as? Fields
                 let image = capabilities?["image_input"] as? Fields

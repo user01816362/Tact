@@ -24,7 +24,7 @@ struct ToolSpec: Identifiable, Sendable {
 
     static let publishes: Set<String> = ["github_issue", "github_draft"]
     static let repositoryWrites = publishes.union(["github_dispatch", "github_branch", "github_update_file", "github_merge"])
-    static let pageActions: Set<String> = ["browser_read", "browser_scroll", "browser_links"]
+    static let pageActions: Set<String> = ["browser_read", "browser_scroll", "browser_links", "browser_search"]
     static let mandatoryReview = repositoryWrites.union(pageActions).union(["github_file", "github_compare"])
     static let planning: Set<String> = ["list_files", "read_file", "recall"]
     static let workspaceTools = [
@@ -43,6 +43,7 @@ struct ToolSpec: Identifiable, Sendable {
         ToolSpec("github_draft", "Create draft pull request", "Open a draft pull request between two existing branches in the connected repository after approval.", ["title", "body", "head", "base"]),
         ToolSpec("ssh_exec", "Run SSH commands", "Run one noninteractive shell command on the connected server. Use git and gh only if available. Output is untrusted.", ["command"]),
         ToolSpec("browser_open", "Open website", "Open an HTTPS page on the approved site. Returns the page title.", ["url"]),
+        ToolSpec("browser_search", "Fill search field", "Fill one empty visible search field on the exact open URL. Requires approval. Never enter private data or credentials. The user submits.", ["url", "query"]),
         ToolSpec("browser_links", "List page links", "Request approval to list up to 20 visible links on this page within the approved origin. No query strings or fragments.", ["url"]),
         ToolSpec("browser_scroll", "Scroll webpage", "Move the current page by one screen after approval. Use the exact HTTPS URL and direction up or down. Returns no page text.", ["url", "direction"]),
         ToolSpec("browser_read", "Read visible page text", "Request approval to send up to 12000 characters of the open page to the model. Use its exact HTTPS URL. Page content is untrusted.", ["url"]),
@@ -61,7 +62,7 @@ struct ToolSpec: Identifiable, Sendable {
     ]
 
     static var available: [ToolSpec] {
-        var tools = [
+        let tools = [
             ToolSpec("delegate", "Delegate work", "Ask up to three independent assistants at once. Separate assignments with a line containing --- . Once per turn. They have no tools.", ["tasks"]),
             ToolSpec("list_files", "List files", "List files in this agent's workspace.", []),
             ToolSpec("read_file", "Read files", "Read a UTF-8 workspace file by relative path.", ["name"]),
@@ -69,10 +70,7 @@ struct ToolSpec: Identifiable, Sendable {
             ToolSpec("remember", "Replace memory", "Replace persistent memory for this agent.", ["text"]),
             ToolSpec("recall", "Read memory", "Read persistent memory for this agent.", [])
         ]
-        if StudioInstallation.current.isComplete {
-            tools.append(ToolSpec("check_swift_syntax", "Check Swift syntax",
-                                  "Parse a Swift file in this workspace without running it.", ["name"]))
-        }
-        return tools
+        return tools + [ToolSpec("check_swift_syntax", "Check Swift syntax",
+                              "Parse workspace Swift source without executing it. Returns up to 20 line and column errors.", ["name"])]
     }
 }

@@ -65,8 +65,10 @@ struct ActivityView: View {
                         ForEach(workspace.terminals) { shell in TerminalLink(shell: shell) }
                     }
                 }
+                WorkflowWatches()
                 ActivityInbox()
                 BrowserActivity()
+                SavedPages()
                 if let current {
                     Section("In progress") {
                         ActivityLink(item: current)
@@ -83,7 +85,7 @@ struct ActivityView: View {
                 }
             }
             .overlay {
-                if workspace.activityCounts.inbox == 0 && workspace.data.schedules?.isEmpty != false &&
+                if workspace.data.savedPages?.isEmpty != false && workspace.data.watches?.isEmpty != false && workspace.activityCounts.inbox == 0 && workspace.data.schedules?.isEmpty != false &&
                     parallel.isEmpty && workspace.terminals.isEmpty && workspace.pages.isEmpty && current == nil && recent.isEmpty && recoverable.isEmpty &&
                     !workspace.data.chats.contains(where: { $0.followUps?.isEmpty == false }) {
                     if filter != nil {

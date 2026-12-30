@@ -9,7 +9,7 @@ audience: [users, engineering]
 
 # Swift files and Tact Studio
 
-> **BLUF:** Both packages edit Swift files. Studio adds syntax checks and experimental ARM64 object export. Test the signed installation before using it with agents.
+> **BLUF:** Both packages edit Swift files and report syntax errors. Studio adds a compiler check and experimental ARM64 object export. Test the signed installation before using it with agents.
 
 **Contents**
 
@@ -21,6 +21,8 @@ audience: [users, engineering]
 - [Compare developer workflows](#compare-developer-workflows)
 
 ## Edit a Swift file
+
+**Check syntax** uses [SwiftSyntax 604.0.0](https://github.com/swiftlang/swift-syntax/releases/tag/604.0.0) to report up to 20 errors as line and UTF-8 column pairs. The Studio frontend runs after the parser passes. These checks do not resolve types. An approved syntax tool can send diagnostic text containing source fragments to the model.
 
 1. In **Library**, tap **+** and choose **New Swift file** or **Import file**. Enter a name such as `Notes`. Tact supplies the Swift extension.
 2. Edit up to 64 KiB of UTF-8 text. Choose **Save** to write to the active profile. Tact refuses to overwrite an existing file when creating one.
@@ -36,7 +38,7 @@ Alternatively, download the [Studio IPA and checksum](https://github.com/user018
 2. Open a Swift file. Tap **Check syntax**. A successful parse says nothing about type errors or whether dependencies can link.
 3. To test an agent, select **Ask each time** and request a syntax check on a file in that agent’s workspace. Inspect the file name before approving. The provider receives the result. A separately approved file read can send source to that provider.
 
-[SwiftParser](../App/Core/Compiler/SwiftParser.swift) serializes checks across profiles. It loads only the bundled binary, supplies fixed arguments and removes the temporary file after the call. The frontend runs in the app process. Cancellation can discard the result after a call returns. A compiler fault can terminate the app. Test on a signed device before relying on it.
+[StudioFrontend](../App/Core/Compiler/StudioFrontend.swift) serializes checks across profiles. It loads only the bundled binary, supplies fixed arguments and removes the temporary file after the call. The frontend runs in the app process. Cancellation can discard the result after a call returns. A compiler fault can terminate the app. Test on a signed device before relying on it.
 
 ## Compile a Swift library
 

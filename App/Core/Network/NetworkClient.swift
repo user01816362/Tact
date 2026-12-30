@@ -69,6 +69,24 @@ enum NetworkClient {
         return bytes
     }
 
+    // Device authorization reports pending and slow_down as OAuth errors on HTTP 400.
+    static func deviceResponse(_ request: URLRequest) async throws -> Data {
+        guard request.url?.absoluteString == "https://huggingface.co/oauth/token" else { throw URLError(.badURL) }
+        let (body, response) = try await session.bytes(for: request)
+        defer { body.task.cancel() }
+        guard let http = response as? HTTPURLResponse, [200, 400].contains(http.statusCode) else { throw URLError(.badServerResponse) }
+        var bytes = Data()
+        for try await byte in body {
+            guard bytes.count < 65536 else { throw URLError(.dataLengthExceedsMaximum) }
+            bytes.append(byte)
+        }
+        if http.statusCode == 400 {
+            guard let object = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
+                  object["error"] is String else { throw URLError(.cannotParseResponse) }
+        }
+        return bytes
+    }
+
     private static func validate(_ response: URLResponse) throws {
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         guard http.statusCode == 200 else { throw HTTPFailure(http) }

@@ -8,6 +8,7 @@ struct SwiftEditor: View {
     @State private var name: String
     @State private var text: String
     @State private var issue: String?
+    @State private var errors: [String] = []
     @State private var checking = false
     @State private var result: String?
     @State private var confirmDiscard = false
@@ -37,10 +38,23 @@ struct SwiftEditor: View {
                     .environment(\.layoutDirection, .leftToRight)
                     .accessibilityLabel("Swift source")
                     .padding(.horizontal, 10)
-                    .onChange(of: text) { result = nil }
+                    .onChange(of: text) { result = nil; errors = [] }
                 if text.utf8.count > SwiftSource.limit {
                     Text("Reduce the file to 64 KiB to save or check it.").foregroundStyle(.red).padding()
-                } else if StudioInstallation.current.isComplete {
+                } else {
+                    if !errors.isEmpty {
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 8) {
+                                ForEach(errors.indices, id: \.self) { i in
+                                    Text(verbatim: errors[i]).textSelection(.enabled)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .font(.footnote.monospaced())
+                            .environment(\.layoutDirection, .leftToRight)
+                        }
+                        .frame(maxHeight: 140).padding(.horizontal)
+                    }
                     Divider()
                     ViewThatFits(in: .horizontal) {
                         HStack { checkControls }.fixedSize(horizontal: true, vertical: false)
@@ -90,8 +104,13 @@ struct SwiftEditor: View {
         Task {
             defer { checking = false }
             do {
-                let passed = try await SwiftParser.shared.check(snapshot)
+                let findings = try await SourceDiagnostics.errors(snapshot)
+                var passed = findings.isEmpty
+                if passed && StudioInstallation.current.isComplete {
+                    passed = try await StudioFrontend.shared.check(snapshot)
+                }
                 guard text.utf8.elementsEqual(snapshot.utf8) else { return }
+                errors = findings
                 result = passed ? "Syntax passed" : "Swift couldn’t parse this file."
             } catch { result = error.localizedDescription }
         }

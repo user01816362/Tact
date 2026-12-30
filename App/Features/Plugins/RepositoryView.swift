@@ -33,9 +33,12 @@ struct RepositoryView: View {
                     }
                     .disabled(workspace.running != nil)
                 }
+                if repository.fileUpdates {
+                    NavigationLink("Stage changes") { StageFilesView(repository: repository, owner: owner) }
+                }
                 NavigationLink("Compare commits") { CompareCommitsView(repository: repository) }
                 if repository.dispatchEnabled {
-                    NavigationLink("Run workflow") { WorkflowLauncher(repository: repository) }
+                    NavigationLink("Run workflow") { WorkflowLauncher(owner: owner, repository: repository) }
                 }
                 Picker("Show", selection: $feed) {
                     ForEach(GitHubRepository.Feed.allCases, id: \.self) { choice in

@@ -6,6 +6,7 @@ struct ProviderEditor: View {
     @State var provider: Provider
     let original: String?
     @State private var verifyLogin = false
+    @State private var hubLogin = false
     @State private var signingIn = false
     @State private var key = ""
     @State private var errorMessage = ""
@@ -59,10 +60,13 @@ struct ProviderEditor: View {
                     Button("Sign in with OpenRouter") { signingIn = true }
                         .disabled(request != nil)
                 }
+                if normalized?.endpoint == ProviderService.huggingFace.endpoint {
+                    Button("Sign in with Hugging Face") { hubLogin = true }.disabled(request != nil)
+                }
                 SecureField("API key", text: $key).textContentType(.password)
                     .onChange(of: key) {
                         resetDiscovery()
-                        if verifyLogin && normalized?.endpoint == ProviderService.openRouter.endpoint { request = UUID() }
+                        if verifyLogin && (normalized?.service == .openRouter || normalized?.service == .huggingFace) { request = UUID() }
                         verifyLogin = false
                     }
                 Button("Verify") {
@@ -105,6 +109,9 @@ struct ProviderEditor: View {
             } footer: {
                 Text("Verify loads the model list without sending a chat. To save offline, enter the model ID yourself.")
             }
+            if normalized?.endpoint == ProviderService.openRouter.endpoint && !token.isEmpty {
+                ProviderCredits(token: token)
+            }
             Section("Requests") {
                 Toggle("Stream agent responses", isOn: Binding(
                     get: { provider.streamTools ?? true }, set: { provider.streamTools = $0 }
@@ -132,6 +139,14 @@ struct ProviderEditor: View {
                     } catch { errorMessage = error.localizedDescription }
                 }
                 .disabled(workspace.running != nil || token.isEmpty || request != nil || incompatible || normalized?.model.isEmpty != false)
+            }
+        }
+        .sheet(isPresented: $hubLogin) {
+            HubSignIn { value in
+                guard normalized?.endpoint == ProviderService.huggingFace.endpoint else { return }
+                verifyLogin = value != key
+                key = value
+                if !verifyLogin { request = UUID() }
             }
         }
         .sheet(isPresented: $signingIn) {

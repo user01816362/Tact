@@ -53,6 +53,8 @@ extension Workspace {
                 output = try await openPage(arguments["url"] ?? "", for: request.owner, agent: agent, conversation: conversation)
             } else if step.operation == "browser_scroll" {
                 output = try await scrollPage(arguments, owner: request.owner, in: conversation, agent: agent)
+            } else if step.operation == "browser_search" {
+                output = try await fillSearch(arguments, owner: request.owner, chat: conversation, agent: agent)
             } else if step.operation == "browser_links" {
                 output = try await pageLinks(arguments["url"] ?? "", owner: request.owner, in: conversation, agent: agent)
             } else if step.operation == "browser_read" {
@@ -69,7 +71,7 @@ extension Workspace {
                     chat: conversation, agent: agent, provider: provider, tools: tools)
             } else if step.operation == "delegate" {
                 let tasks = (arguments["tasks"] ?? "").components(separatedBy: "\n---\n").filter { !$0.isEmpty }
-                if permitDelegation, (1...3).contains(tasks.count) {
+                if permitDelegation, !tasks.isEmpty, tasks.count <= tools.budget.childLimit {
                     step.children = tasks.map { .init(title: String($0.prefix(100))) }
                     record(step, conversation: conversation)
                     output = try await provider.delegate(tasks, usage: { [weak self] usage in
@@ -80,7 +82,7 @@ extension Workspace {
                         self.record(step, conversation: conversation)
                     }
                 } else {
-                    output = .failure("One delegation per turn, with one to three assignments.")
+                    output = .failure("One delegation per turn. Check the child assignment limit.")
                 }
             } else {
                 output = try await tools.execute(step.operation, args: arguments)

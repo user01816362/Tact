@@ -28,7 +28,7 @@ struct LocalSpeechSection: View {
         } header: {
             Text("Local models")
         } footer: {
-            Text("Import a trusted Core ML CTC model with 16 kHz audio input and token output. Stop recording to transcribe offline. No audio is uploaded.")
+            Text("Import a trusted Core ML CTC model with 16 kHz audio input and token or logit output. Stop recording to transcribe offline. No audio is uploaded.")
         }
         .disabled(source != nil)
         .fileImporter(isPresented: $importing, allowedContentTypes: [UTType(filenameExtension: "mlmodel") ?? .data]) { result in

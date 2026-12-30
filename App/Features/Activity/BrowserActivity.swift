@@ -43,6 +43,12 @@ struct WatchedPage: View {
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if let url = session.page.url, url.query == nil, url.fragment == nil,
+               !session.page.isLoading, workspace.savedPageOwner(SavedPage(id: session.owner.id, chat: session.conversation, url: url)) != nil {
+                let pinned = workspace.data.savedPages?.contains { $0.id == session.owner.id && $0.chat == session.conversation && $0.url == url } == true
+                Button("Save page", systemImage: pinned ? "bookmark.fill" : "bookmark") { workspace.rememberPage(session) }
+                    .disabled(pinned)
+            }
             Button("Close page", systemImage: "xmark") { workspace.closePage(session) }
         }
         .onChange(of: session.closed) { if session.closed { dismiss() } }

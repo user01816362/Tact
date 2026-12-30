@@ -10,6 +10,7 @@ struct ToolStep: Codable, Identifiable, Sendable {
     var id = UUID()
     let operation: String
     let filename: String?
+    var assignmentID: UUID?
     var remoteTool: String?
     var workflowRun: Int?
     var workflowRepository: String?
@@ -40,7 +41,7 @@ struct ToolStep: Codable, Identifiable, Sendable {
     var unconfirmed: Bool {
         guard receivedResult != true, permission == .allowed || permission == .automatic,
               state == .interrupted || state == .failed || state == .stopped else { return false }
-        return operation == "ssh_exec" || operation.hasPrefix("mcp_") || ToolSpec.repositoryWrites.contains(operation)
+        return operation == "browser_search" || operation == "ssh_exec" || operation.hasPrefix("mcp_") || ToolSpec.repositoryWrites.contains(operation)
     }
 
     var title: String {

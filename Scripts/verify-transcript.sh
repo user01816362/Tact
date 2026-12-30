@@ -3,7 +3,7 @@ set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true ]] || exit 1
 xcrun swiftc -swift-version 6 -parse-as-library \
   App/Core/Systems/{RegistryHTTP,RegistryPages,RegistryImageSource,OperatingSystemCatalog,RegistryVersion,RegistryVersionCatalog}.swift \
-  App/Core/Speech/CTCDecoder.swift App/Core/Schedules/ScheduledPrompt.swift Shared/RunSummary.swift App/Core/Network/*.swift App/Core/Providers/*.swift App/Core/Plugins/{GitHubRepository,GitHubPublishing,RepositoryFiles,RepositoryChanges,WorkflowReport,PluginServer,MCPProtocol,MCPEventReader,PluginDirectory,PluginAuthorization,PluginLogin,PluginSession}.swift \
+  App/Core/Speech/CTCDecoder.swift App/Core/Schedules/ScheduledPrompt.swift Shared/RunSummary.swift App/Core/Network/*.swift App/Core/Providers/*.swift App/Core/Plugins/{GitHubRepository,GitHubPublishing,RepositoryFiles,GitChangeset,RepositoryChanges,WorkflowReport,PluginServer,MCPProtocol,MCPEventReader,PluginDirectory,PluginAuthorization,PluginLogin,PluginSession}.swift \
   App/Core/Identities/{Agent,BrowserAccess}.swift App/Core/Bots/{BotInbox,ChatBot}.swift App/Core/Connections/BotRoute.swift \
   App/Core/Groups/{BotRoom,SharedSpace,GroupDelivery,GroupRecipients,GroupSetup}.swift App/Core/Conversations/{Conversation,RunRecovery}.swift \
   App/Core/Connections/{ChannelActions,ChannelRouting,TelegramAPI}.swift App/Core/Compiler/{StudioInstallation,StudioRelease}.swift \
@@ -14,7 +14,7 @@ xcrun swiftc -swift-version 6 -parse-as-library \
   Scripts/Checks/TranscriptChecks.swift -o "$RUNNER_TEMP/TranscriptChecks"
 "$RUNNER_TEMP/TranscriptChecks"
 
-xcrun swiftc -swift-version 6 -parse-as-library App/Core/Identities/WorkspaceExport.swift App/Core/Tools/WorkspacePath.swift App/Core/Compiler/{SwiftSource,StudioProject,StudioPackage,StudioArchive}.swift \
+xcrun swiftc -swift-version 6 -parse-as-library App/Core/Identities/{WorkspaceExport,WorkspaceRestore}.swift App/Core/Tools/RunBudget.swift App/Core/Tools/WorkspacePath.swift App/Core/Compiler/{SwiftSource,StudioProject,StudioPackage,StudioArchive}.swift \
   Scripts/Checks/StudioChecks.swift -o "$RUNNER_TEMP/StudioChecks"
 studio="$(mktemp -d)"
 "$RUNNER_TEMP/StudioChecks" "$studio" "$(xcrun --sdk iphoneos --show-sdk-path)"

@@ -6,6 +6,7 @@ enum WorkspaceTab: Hashable {
 
 enum WorkspacePresentation: Identifiable {
     case chooseAgent
+    case files(Identity)
     case identity(Identity)
     case access(Identity)
     case providerSettings
@@ -18,6 +19,7 @@ enum WorkspacePresentation: Identifiable {
         switch self {
         case .chooseAgent: return "choose-agent"
         case .access(let owner): return "permissions-\(owner.id)"
+        case .files(let owner): return "files-" + owner.id.uuidString
         case .identity(let owner): return "identity-\(owner.id)"
         case .providerSettings: return "provider-settings"
         case .modelPicker(let id): return "model-\(id)"
@@ -142,6 +144,7 @@ enum WorkspacePresentation: Identifiable {
         var awaitingDelivery = false
         if let i = data.chats.firstIndex(where: { $0.id == running }),
            let j = data.chats[i].turns.indices.last {
+            TaskIndicator.finish(data.chats[i].turns[j].id, status: status)
             data.chats[i].turns[j].status = status
             awaitingDelivery = status == "Completed" && data.chats[i].isChannel
             if awaitingDelivery { data.chats[i].turns[j].delivery = "Not sent" }

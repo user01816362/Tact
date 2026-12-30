@@ -49,6 +49,9 @@ struct ToolApprovalView: View {
                         Label("Run workflow", systemImage: "play.circle")
                         Text("Choose a trusted workflow that accepts manual runs with default inputs. It can use repository secrets, publish releases and incur charges.")
                     }
+                    if review.step.operation == "browser_search" {
+                        Text("This site may read the search text immediately. Tact leaves submission to you.")
+                    }
                     if review.step.operation == "browser_links" {
                         Text("The model will receive link labels and addresses on this site. They may contain private information.")
                     }

@@ -34,6 +34,12 @@ enum PluginChecks {
         for name in ["-force", "a//b", "a.lock", "a..b", "a b", "/tmp", "refs/heads/test"] {
             precondition((try? branches.createBranchRequest(name, sha: sha)) == nil)
         }
+        var staged = GitChangeset(branch: "main", parent: sha, tree: sha)
+        try staged.stage("Sources/example.swift", text: "let answer = 42")
+        precondition(staged.files.count == 1)
+        for path in ["../escape", ".git/config", "a//b", "Sources", "Sources/example.swift/a"] {
+            precondition((try? staged.stage(path, text: "bad")) == nil)
+        }
         let merger = GitHubRepository(name: repo.name, token: "fixture", merging: true)!
         let merge = try merger.mergeRequest(number: "42", head: sha)
         precondition(merge.httpMethod == "PUT" && merge.url?.path == "/repos/example/project/pulls/42/merge")

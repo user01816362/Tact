@@ -35,6 +35,10 @@ enum AgentChecks {
         precondition(!receipt.unconfirmed)
         precondition(ToolSpec.mandatoryReview.contains("browser_links"))
         let automatic = Agent(access: .automatic)
+        precondition(automatic.requiresReview("browser_search"))
+        var noFiles = automatic
+        noFiles.disabledTools = ["read_file"]
+        precondition(!noFiles.permittedTools.contains { $0.id == "check_swift_syntax" })
         var waiting = RunRecovery(endpoint: "https://test.invalid")
         waiting.proposal = .init(content: "Check", id: "call", operation: "list_files", input: "{}")
         let restored = try JSONDecoder().decode(RunRecovery.self, from: JSONEncoder().encode(waiting))

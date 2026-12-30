@@ -9,6 +9,11 @@ struct NotificationSettings: View {
     var body: some View {
         Form {
             preferences
+            Section {
+                Toggle("Live Activities", isOn: preference(\.liveActivities, default: false))
+            } footer: {
+                Text("Show the main private task status on the Lock Screen without prompts or replies.")
+            }
             if workspace.data.notifications == true {
                 Section("Notify me about") {
                     Toggle("Scheduled reminders", isOn: preference(\.scheduleAlerts, default: false))

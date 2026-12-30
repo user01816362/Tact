@@ -6,6 +6,9 @@ settings:
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 packages:
+  Syntax:
+    url: https://github.com/swiftlang/swift-syntax.git
+    exactVersion: 604.0.0
   NIO:
     url: https://github.com/apple/swift-nio.git
     exactVersion: 2.106.1
@@ -20,11 +23,20 @@ targets:
     info:
       path: Generated/Tact-Info.plist
       properties:
+        NSSupportsLiveActivities: true
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [com.user01816362.Tact.prompts]
-    sources: [App, Shared/RunSummary.swift, Shared/OpenActivityIntent.swift, Shared/OpenReviewIntent.swift]
+    sources: [App, Shared/RunSummary.swift, Shared/OpenActivityIntent.swift, Shared/OpenReviewIntent.swift, Shared/TaskAttributes.swift]
     dependencies:
       - target: TactWidget
+      - package: Syntax
+        product: SwiftSyntax
+      - package: Syntax
+        product: SwiftParser
+      - package: Syntax
+        product: SwiftParserDiagnostics
+      - package: Syntax
+        product: SwiftDiagnostics
       - package: NIO
         product: NIOCore
       - package: NIO
@@ -53,7 +65,7 @@ targets:
     type: app-extension
     platform: iOS
     deploymentTarget: "27.0"
-    sources: [Widget, Shared/RunSummary.swift, Shared/OpenActivityIntent.swift, Shared/OpenReviewIntent.swift]
+    sources: [Widget, Shared/RunSummary.swift, Shared/OpenActivityIntent.swift, Shared/OpenReviewIntent.swift, Shared/TaskAttributes.swift]
     info:
       path: Widget/Info.plist
       properties:

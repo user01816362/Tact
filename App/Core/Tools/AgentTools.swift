@@ -2,6 +2,7 @@ import Foundation
 
 struct AgentTools: Sendable {
     let root: URL
+    var budget = RunBudget()
 
     func execute(_ operation: String, args: [String: String]) async throws -> ToolOutput {
         let manager = FileManager.default
@@ -20,10 +21,13 @@ struct AgentTools: Sendable {
             return .success("Created folder \(name)")
         case "list_folder":
             return .success(try WorkspacePath.listing(file))
-        case "check_swift_syntax" where StudioInstallation.current.isComplete:
+        case "check_swift_syntax":
             do {
                 let source = try SwiftSource.read(file)
-                let valid = try await SwiftParser.shared.check(source)
+                let findings = try await SourceDiagnostics.errors(source)
+                if !findings.isEmpty { return .failure(findings.joined(separator: "\n")) }
+                var valid = true
+                if StudioInstallation.current.isComplete { valid = try await StudioFrontend.shared.check(source) }
                 return valid ? .success("Swift syntax passed. Types were not checked.") : .failure("Swift could not parse this file.")
             } catch is CancellationError {
                 throw CancellationError()
@@ -36,6 +40,9 @@ struct AgentTools: Sendable {
             return .success(try String(contentsOf: file, encoding: .utf8))
         case "write_file", "remember":
             guard let text = args["text"], text.utf8.count <= 65536 else { return .failure("Expected text up to 64 KiB.") }
+            guard try budget.permitsWrite(root: root, path: name, bytes: text.utf8.count) else {
+                return .failure("Workspace write limit reached. Ask the user to review storage.")
+            }
             try Data(text.utf8).write(to: file, options: [.atomic, .completeFileProtection])
             return .success("Saved \(name)")
         default: return .failure("Unsupported operation.")

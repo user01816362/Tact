@@ -7,6 +7,17 @@ struct CTCDecoder {
 
     init(vocabulary: [String]) { self.vocabulary = vocabulary }
 
+    mutating func appendScores(_ score: (Int) -> Float) throws {
+        var best = -Float.infinity
+        var token = 0
+        for index in vocabulary.indices {
+            let value = score(index)
+            guard value.isFinite else { throw Provider.Failure.incomplete }
+            if value > best { best = value; token = index }
+        }
+        try append(token)
+    }
+
     mutating func append(_ index: Int) throws {
         guard vocabulary.indices.contains(index) else { throw Provider.Failure.incomplete }
         // Blank separates repeated characters. Preserve the last token across windows.

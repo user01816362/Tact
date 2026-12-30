@@ -31,6 +31,8 @@ struct WorkspaceView: View {
                 NavigationStack { AgentChooser() }
             case .access(let owner):
                 settingsSheet { ToolAccessView(owner: owner) }
+            case .files(let owner):
+                settingsSheet { IdentityWorkspace(owner: owner) }
             case .identity(let owner):
                 settingsSheet { IdentityProfile(owner: owner) }
             case .providerSettings:
@@ -74,6 +76,14 @@ struct WorkspaceView: View {
             while !Task.isCancelled && profiles.current == workspace.profile && phase == .active {
                 workspace.runDuePrompt()
                 do { try await Task.sleep(for: .seconds(15)) } catch { return }
+            }
+        }
+        .task(id: phase == .active && workspace.data.watches?.contains(where: { !$0.completed }) == true ? workspace.profile : nil) {
+            guard phase == .active else { return }
+            while !Task.isCancelled && profiles.current == workspace.profile &&
+                  workspace.data.watches?.contains(where: { !$0.completed }) == true {
+                await workspace.checkWorkflows()
+                do { try await Task.sleep(for: .seconds(45)) } catch { return }
             }
         }
         .onDisappear { workspace.speech.stop() }

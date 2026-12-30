@@ -51,7 +51,7 @@ extension Provider {
         }
         // OpenRouter sends usage automatically. Unknown servers may reject the optional field.
         guard body["stream"] as? Bool == true, vendor != .openRouter,
-              streamUsage ?? (vendor != .custom) else { return }
+              streamUsage ?? (vendor != .custom && vendor != .huggingFace) else { return }
         var options = body["stream_options"] as? [String: Any] ?? [:]
         options["include_usage"] = true
         body["stream_options"] = options

@@ -52,6 +52,7 @@ struct IdentityProfile: View {
                     } label: {
                         Label("Reply usage", systemImage: "chart.bar")
                     }
+                    NavigationLink("Run limits") { RunBudgetView(owner: owner) }
                     NavigationLink {
                         ScheduledPromptsView(owner: owner)
                     } label: {

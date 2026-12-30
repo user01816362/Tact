@@ -19,6 +19,7 @@ struct TurnDetailView: View {
                         .textSelection(.enabled)
                         .font(.footnote)
                 }
+                AssignmentTree(steps: turn.steps ?? [])
                 ForEach(turn.steps ?? []) { step in
                     if let run = step.workflowRun, let name = step.workflowRepository,
                        let url = step.workflowURL {

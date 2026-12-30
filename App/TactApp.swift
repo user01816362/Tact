@@ -6,7 +6,9 @@ struct TactApp: App {
     @State private var profiles: Profiles
 
     init() {
+        TaskIndicator.finish(status: "Interrupted")
         let profiles = Profiles()
+        IdentityQuery.profiles = profiles
         BackgroundPrompts.profiles = profiles
         _profiles = State(initialValue: profiles)
         OpenReviewIntent.open = { [weak profiles] in

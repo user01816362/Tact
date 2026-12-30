@@ -94,7 +94,7 @@ struct StudioProjectView: View {
                 task = nil
             }
             do {
-                let file = try await SwiftParser.shared.compile(sources: sources, sdk: sdk,
+                let file = try await StudioFrontend.shared.compile(sources: sources, sdk: sdk,
                     package: app ? StudioPackage(identifier: identifier) : nil)
                 if Task.isCancelled { try? FileManager.default.removeItem(at: file) }
                 else { product = file }

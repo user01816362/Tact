@@ -1,6 +1,10 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Refresh needed": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يلزم التحديث"}}}},
+    "Stopped": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"متوقفة"}}}},
+    "Failed": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"فشلت"}}}},
+    "Completed": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مكتملة"}}}},
     "Review approvals": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مراجعة طلبات الموافقة"}}}},
     "Terminals": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الطرفيات"}}}},
     "Group inbox": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"وارد المجموعات"}}}},

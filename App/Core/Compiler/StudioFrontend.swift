@@ -2,8 +2,8 @@ import Darwin
 import Foundation
 
 // The compiler has global LLVM state. Keep a single loaded image and serialize all callers.
-actor SwiftParser {
-    static let shared = SwiftParser()
+actor StudioFrontend {
+    static let shared = StudioFrontend()
 
     enum Failure: LocalizedError {
         case missing, signing, incompatible, unavailable

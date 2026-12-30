@@ -57,6 +57,7 @@ extension Workspace {
                   data.provider(for: agent.id) == provider, data.bot(agent.id)?.paused != true
             else { throw Provider.Failure.changed }
             let run = try await repository.startWorkflow(workflow.id, ref: ref)
+            trackWorkflow(run, repository: repository.name, owner: owner.id)
             step.workflowRepository = repository.name
             step.workflowRun = run
             return .success("GitHub accepted workflow run \(run). Completion is pending.")

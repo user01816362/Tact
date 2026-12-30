@@ -10,12 +10,13 @@ extension Workspace {
         guard let owner = data.identity(for: agent.id),
               let chat = data.chats.first(where: { $0.id == conversation }),
               chat.agent.id == owner.id, chat.isChannel || owner.owns(chat) else { throw Provider.Failure.changed }
-        let tools = AgentTools(root: folder(for: owner))
+        let budget = data.budgets?[owner.id] ?? RunBudget()
+        let tools = AgentTools(root: folder(for: owner), budget: budget)
         var state = recovery
         var delegated = state.delegated
         let observe = retryObserver(for: conversation)
-        guard state.exchanges.count < 10 else { throw Provider.Failure.limit }
-        for _ in state.exchanges.count..<10 {
+        guard state.exchanges.count < budget.roundLimit else { throw Provider.Failure.limit }
+        for _ in state.exchanges.count..<budget.roundLimit {
             try Task.checkCancellation()
             guard provider == data.provider(for: agent.id), data.bot(agent.id)?.paused != true else {
                 throw Provider.Failure.changed
@@ -23,6 +24,7 @@ extension Workspace {
             let current = sessionAgent(agent, in: chat)
             guard state.canResume(with: current) else { throw Provider.Failure.changed }
             let permitted = current.permittedTools.filter { spec in
+                if budget.childLimit == 0 && ["delegate", "delegate_research"].contains(spec.id) { return false }
                 return !chat.isChannel || !ToolSpec.optional.contains(where: { $0.id == spec.id })
             }
             let allowCheckpoint = !state.exchanges.contains { $0.actions.contains { $0.operation == "delegate_research" } }

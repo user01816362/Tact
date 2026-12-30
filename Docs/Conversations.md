@@ -34,7 +34,9 @@ When a profile has no account, choose **Add provider** in New chat. You can also
 
 For an individual agent or bot, tap the model above the field, choose a saved provider, select a model and tap **Use model**. This selection also follows the speaker into groups. **Use profile default** clears the override. Switching endpoints can send existing conversation text to another service.
 
-On the OpenRouter preset, choose **Sign in with OpenRouter**. Open the link in your browser, authorize Tact and paste the one-time code into the same sheet. Tact uses the [OpenRouter manual PKCE flow](https://openrouter.ai/docs/guides/overview/auth/oauth) and verifies the returned key. Save the provider to retain the key. Canceling setup does not revoke a key issued by OpenRouter. Manage issued keys in your provider account.
+The Hugging Face preset uses the [inference router catalog](https://huggingface.co/docs/inference-providers/en/hub-api) and supports a token or [device authorization](https://huggingface.co/docs/hub/oauth). Register a public device-flow client with inference-api access. Enter only its client ID. Review permissions on huggingface.co, then return to Tact. Sign in again when the access token expires.
+
+On the OpenRouter preset,  choose **Sign in with OpenRouter**. Use **Check key usage** to request the current [key report](https://openrouter.ai/docs/api/api-reference/api-keys/get-current-api-key), including usage outside Tact. Open the link in your browser, authorize Tact and paste the one-time code into the same sheet. Tact uses the [OpenRouter manual PKCE flow](https://openrouter.ai/docs/guides/overview/auth/oauth) and verifies the returned key. Save the provider to retain the key. Canceling setup does not revoke a key issued by OpenRouter. Manage issued keys in your provider account.
 
 The presets use Chat Completions compatibility endpoints. Model availability and tool support vary by account. If **Verify** fails, enter a model ID from the provider. An HTTP 401 usually means the key needs attention. If a model rejects a tool request, try **Chat only** in a new conversation.
 
@@ -174,13 +176,22 @@ See [group routing](../App/Core/Groups/GroupRun.swift) and [tool execution](../A
 
 Apple dictation remains the default. Under **Voice and dictation → Local models**, import a trusted standalone Core ML `.mlmodel` file up to 512 MiB. Select the imported model, record, stop, review the text and send manually. Swipe to delete. Selecting **On this device** restores Apple dictation.
 
-The model must accept one Float32 `audio` tensor shaped [1, N] with 16,000–480,000 mono samples at 16 kHz. It must output Int32 `tokens` shaped [1, T] with at most 8,192 CTC indices. Supply the JSON string array `ctc_vocabulary` in creator-defined metadata with an empty blank at index zero. Include literal spaces in tokens where needed. Tact pads the final window with zeros. Models that need a separate tokenizer, decoder or feature extractor require another adapter.
+The model must accept one Float32 `audio` tensor shaped [1, N] with 16,000–480,000 mono samples at 16 kHz. It must output Int32 `tokens` shaped [1, T] or Float32 `logits` shaped [1, T, vocabulary size]. The decoder accepts up to 8,192 frames and two million scores per window. It chooses the highest score at each frame. Supply the JSON string array `ctc_vocabulary` in creator-defined metadata with an empty blank at index zero. Include literal spaces in tokens where needed. Tact pads the final window with zeros. Models that need a separate tokenizer, decoder or feature extractor require another adapter.
 
 ## Schedule a private message
 
 Open an agent or bot profile and choose **Scheduled messages**. Confirm the provider and model before scheduling. Choose once, daily or weekly. Each delivery starts a fresh chat with tools off. By default, keep that profile active in the foreground with Settings closed. Messages expire after five minutes. Enable **Allow background refresh** on individual schedules to allow delivery within one hour, including from inactive profiles. iOS chooses the wake time. Protected files and credentials require an unlocked device. A missed window expires without replay. An interrupted request can appear in Activity. Check its status before retrying. A changed model, address or instruction set blocks delivery. Review the saved configuration before rescheduling. Tact stores the prompt in the profile until delivery or removal.
 
 ## Review tools and activity
+
+- Open **Run limits** in each agent or bot profile to cap parent model rounds and child assignments. The optional write limit checks workspace size before a file or memory tool writes. Manual imports, remote writes and image downloads are outside this limit.
+- Use **Plugins → Installed → Check plugin compatibility** to contact enabled servers and compare saved definitions. Open a changed server, rediscover and review tools before saving.
+- Save one page per identity from its Activity toolbar. Only URLs without a query or fragment are eligible. Reopening loads the URL anew in its original conversation after rechecking permissions. Form contents are not saved.
+- **Fill search field** always requires approval. A page can observe text immediately. Tact only fills one empty visible search input and leaves submission to you.
+- Under **Notifications**, enable **Live Activities** for the main private chat. The Lock Screen shows status and elapsed time. In Shortcuts, choose **Open workspace files** or **Start private request**. Shortcuts resolve identities only in the active profile. Sending requires confirmation and starts a tool-free conversation.
+- Inspect child assignments from a turn in Activity. Research assignments link to their individual reads. Older receipts may lack these links.
+- **Remote runs** retains status changes observed while this profile is active and connected. Reconnect the same repository and identity after relaunch. A completion follow-up queues one tool-free message with the run number and outcome. The normal five-minute foreground delivery window applies. Removing a watch leaves the remote workflow running.
+- In **GitHub → Stage changes**, fetch the branch, add workspace files by relative path, inspect each copy and confirm the commit. Tact creates regular files through the [Git database API](https://docs.github.com/en/rest/git) and requests a non-forced update. Local staging is temporary. Confirm the branch state on GitHub if the response is lost.
 
 Activity separates recoverable private replies from recent history. Open the reply and review the checkpoint before retrying. Actions with an uncertain outcome require checking the destination first.
 

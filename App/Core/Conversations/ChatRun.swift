@@ -65,6 +65,7 @@ extension Workspace {
             finish("Interrupted")
             return
         }
+        if data.liveActivities == true && !current.isChannel { TaskIndicator.begin(turn.id) }
         let started = Date()
         task = Task { [self] in
             let window = BackgroundWindow { [weak self] in

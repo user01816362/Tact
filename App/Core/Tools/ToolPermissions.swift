@@ -51,7 +51,8 @@ extension Agent {
             return $0.id != "browser_open" || allowedSite != nil
         }
         return (ToolSpec.available + remote + extra).filter {
-            disabledTools?.contains($0.id) != true && (access != .plan || ToolSpec.planning.contains($0.id))
+            disabledTools?.contains($0.id) != true && (access != .plan || ToolSpec.planning.contains($0.id)) &&
+                ($0.id != "check_swift_syntax" || disabledTools?.contains("read_file") != true)
         }
     }
 
@@ -61,6 +62,7 @@ extension Agent {
 
     func requiresReview(_ operation: String) -> Bool {
         if ToolSpec.mandatoryReview.contains(operation) || access != .automatic || reviewTools?.contains(operation) == true { return true }
+        if operation == "check_swift_syntax" { return reviewTools?.contains("read_file") == true }
         if operation == "delegate_research" { return reviewTools?.contains("delegate") == true }
         if operation == "write_file" { return reviewTools?.contains("remember") == true }
         if operation == "read_file" { return reviewTools?.contains("recall") == true }

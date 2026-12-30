@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct WorkflowLauncher: View {
+    @Environment(Workspace.self) private var workspace
+    let owner: UUID
     let repository: GitHubRepository
     @State private var workflows: [WorkflowReport.Workflow] = []
     @State private var selection: Int?
@@ -60,7 +62,10 @@ struct WorkflowLauncher: View {
         Task {
             defer { working = false }
             do {
-                run = try await repository.startWorkflow(id, ref: reference)
+                guard workspace.repositories[owner]?.id == repository.id else { throw Provider.Failure.changed }
+                let number = try await repository.startWorkflow(id, ref: reference)
+                run = number
+                workspace.trackWorkflow(number, repository: repository.name, owner: owner)
             } catch {
                 self.error = String(localized: "Run unconfirmed. Check GitHub Actions before retrying.")
             }

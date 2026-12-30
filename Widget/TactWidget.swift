@@ -24,7 +24,7 @@ private struct TimelineSource: TimelineProvider {
     }
 }
 
-@main struct TactWidget: Widget {
+struct TactWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "TactActivity", provider: TimelineSource()) { entry in
             ActivityWidgetBody(summary: entry.summary)

@@ -28,6 +28,7 @@ extension Workspace {
                 let route = ActivityRoute(profile: profile, conversation: conversation, task: turn.id, approval: request.id)
                 pendingReviews.append(PendingReview(conversation: conversation, route: route, request: request,
                                                     continuation: continuation))
+                TaskIndicator.review(turn.id, waiting: true)
                 notify("Approval needed", route: route)
                 if presentation == nil { presentation = .toolReview(request) }
             }
@@ -43,6 +44,7 @@ extension Workspace {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [pending.route.identifier])
         center.removeDeliveredNotifications(withIdentifiers: [pending.route.identifier])
+        TaskIndicator.review(pending.route.task, waiting: false)
         pending.continuation.resume(returning: result)
     }
 

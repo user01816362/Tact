@@ -53,7 +53,7 @@ struct CompilerSettings: View {
         Task {
             defer { testing = false }
             do {
-                try await SwiftParser.shared.test()
+                try await StudioFrontend.shared.test()
                 result = "Both syntax checks passed."
             } catch { result = error.localizedDescription }
         }
