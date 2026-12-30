@@ -21,8 +21,12 @@ enum BackgroundPrompts {
         }
         let request = BGAppRefreshTaskRequest(identifier: identifier)
         request.earliestBeginDate = max(date, now.addingTimeInterval(60))
-        do { try scheduler.submit(request) }
-        catch { profiles.active.issue = String(localized: "Background refresh unavailable. Scheduled messages can still run while Tact is open.") }
+        scheduler.submitTaskRequest(request) { error in
+            guard error != nil else { return }
+            Task { @MainActor in
+                profiles.active.issue = String(localized: "Background refresh unavailable. Scheduled messages can still run while Tact is open.")
+            }
+        }
     }
 
     static func perform() async {
@@ -30,7 +34,7 @@ enum BackgroundPrompts {
         guard UIApplication.shared.isProtectedDataAvailable else {
             let retry = BGAppRefreshTaskRequest(identifier: identifier)
             retry.earliestBeginDate = Date().addingTimeInterval(900)
-            try? BGTaskScheduler.shared.submit(retry)
+            try? await BGTaskScheduler.shared.submitTaskRequest(retry)
             return
         }
         defer { refresh() }
