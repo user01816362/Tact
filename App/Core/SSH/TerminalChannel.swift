@@ -9,7 +9,7 @@ enum TerminalEvent: Sendable {
 typealias TerminalEvents = AsyncThrowingStream<TerminalEvent, Error>
 
 enum TerminalChannel {
-    static func open(on channel: Channel, output: TerminalEvents.Continuation) -> EventLoopFuture<Channel> {
+    static func open(on channel: Channel, command: String?, output: TerminalEvents.Continuation) -> EventLoopFuture<Channel> {
         channel.eventLoop.flatSubmit {
             do {
                 let handler = try channel.pipeline.syncOperations.handler(type: NIOSSHHandler.self)
@@ -17,7 +17,7 @@ enum TerminalChannel {
                 handler.createChannel(opened) { child, kind in
                     child.eventLoop.makeCompletedFuture {
                         guard kind == .session else { throw SSHFailure.invalid }
-                        try child.pipeline.syncOperations.addHandler(TerminalHandler(output))
+                        try child.pipeline.syncOperations.addHandler(TerminalHandler(output, command: command))
                     }
                 }
                 return opened.futureResult
@@ -35,7 +35,12 @@ private final class TerminalHandler: ChannelDuplexHandler {
     private let output: TerminalEvents.Continuation
     private var requestedShell = false
 
-    init(_ output: TerminalEvents.Continuation) { self.output = output }
+    private let command: String?
+
+    init(_ output: TerminalEvents.Continuation, command: String?) {
+        self.output = output
+        self.command = command
+    }
 
     func channelActive(context: ChannelHandlerContext) {
         let request = SSHChannelRequestEvent.PseudoTerminalRequest(
@@ -51,8 +56,15 @@ private final class TerminalHandler: ChannelDuplexHandler {
             if requestedShell { output.yield(.ready) }
             else {
                 requestedShell = true
-                context.triggerUserOutboundEvent(SSHChannelRequestEvent.ShellRequest(wantReply: true), promise: nil)
+                if let command {
+                    let request = SSHChannelRequestEvent.ExecRequest(command: command, wantReply: true)
+                    context.triggerUserOutboundEvent(request, promise: nil)
+                } else {
+                    context.triggerUserOutboundEvent(SSHChannelRequestEvent.ShellRequest(wantReply: true), promise: nil)
+                }
             }
+        } else if let exit = event as? SSHChannelRequestEvent.ExitStatus, exit.exitStatus != 0 {
+            output.finish(throwing: SSHFailure.disconnected)
         } else { context.fireUserInboundEventTriggered(event) }
     }
 

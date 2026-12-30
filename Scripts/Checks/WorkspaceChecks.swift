@@ -2,6 +2,16 @@ import Foundation
 
 enum WorkspaceChecks {
     static func verify() throws {
+        let owner = UUID()
+        let profile = UUID()
+        let remote = DetachedShell(profile: profile, owner: owner)
+        precondition(remote.listing.contains(owner.uuidString) && remote.listing.contains(profile.uuidString))
+        precondition(remote.command("build-2", create: true)?.contains("dtach -c ./build-2 ") == true)
+        precondition(remote.command("build-2", create: false)?.contains("dtach -a ./build-2 ") == true)
+        for name in ["", ".", "../bad", "-a", "a b", "a;id", "a\nb", String(repeating: "a", count: 33)] {
+            precondition(remote.command(name, create: true) == nil && remote.command(name, create: false) == nil)
+        }
+        precondition(DetachedShell.names("two\none\none\n../bad\n") == ["one", "two"])
         let route = ActivityRoute(profile: UUID(), conversation: UUID(), task: UUID(), approval: UUID())
         precondition(ActivityRoute(route.identifier) == route)
         precondition(ActivityRoute(route.identifier + "/") == nil)

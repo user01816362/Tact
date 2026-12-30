@@ -47,6 +47,11 @@ struct ActivityView: View {
                         }
                     }
                 }
+                if !workspace.terminals.isEmpty {
+                    Section("Terminals") {
+                        ForEach(workspace.terminals) { shell in TerminalLink(shell: shell) }
+                    }
+                }
                 BrowserActivity()
                 if let current {
                     Section("In progress") {
@@ -64,7 +69,7 @@ struct ActivityView: View {
                 }
             }
             .overlay {
-                if parallel.isEmpty && workspace.pages.isEmpty && current == nil && recent.isEmpty &&
+                if parallel.isEmpty && workspace.terminals.isEmpty && workspace.pages.isEmpty && current == nil && recent.isEmpty &&
                     !workspace.data.chats.contains(where: { $0.followUps?.isEmpty == false }) {
                     if filter != nil {
                         ContentUnavailableView {

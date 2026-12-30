@@ -21,6 +21,11 @@ jobs:
         with:
           persist-credentials: false
       - run: bash Scripts/verify-groups.sh
+      - name: Verify detached terminal sessions
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y dtach
+          timeout 45s python3 Scripts/Checks/terminal_sessions.py "$RUNNER_TEMP/GroupChecks"
   build:
     runs-on: xcode-27
     timeout-minutes: 25

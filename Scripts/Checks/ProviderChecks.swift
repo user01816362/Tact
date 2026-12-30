@@ -4,6 +4,13 @@ enum ProviderChecks {
     static func verify() throws {
         try routing()
         try capabilities()
+        let choices = [ModelInfo(id: "a", contextLimit: 8192), ModelInfo(id: "b", contextLimit: 128000),
+                       ModelInfo(id: "c", contextLimit: 8192), ModelInfo(id: "d"), ModelInfo(id: "e", contextLimit: 0)]
+        precondition(ModelContextFilter.limits(in: choices) == [8192, 128000])
+        precondition(choices.filter(ModelContextFilter.minimum(8192).matches).map(\.id) == ["a", "b", "c"])
+        precondition(choices.filter(ModelContextFilter.minimum(9000).matches).map(\.id) == ["b"])
+        precondition(choices.filter(ModelContextFilter.unknown.matches).map(\.id) == ["d", "e"])
+        precondition(choices.allSatisfy(ModelContextFilter.all.matches))
         try options()
         try imagePayload()
         print("Provider routing, discovery, capability and request option checks passed")

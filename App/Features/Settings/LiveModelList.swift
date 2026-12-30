@@ -7,6 +7,7 @@ struct LiveModelList: View {
     @State private var models: [ModelInfo] = []
     private enum Capability { case all, tools, images, effort }
     @State private var capability = Capability.all
+    @State private var context = ModelContextFilter.all
     @State private var search = ""
     @State private var loading = true
     @State private var issue: String?
@@ -31,8 +32,16 @@ struct LiveModelList: View {
                     Text("Images").tag(Capability.images)
                     Text("Reasoning effort").tag(Capability.effort)
                 }
+                Picker("Minimum context", selection: $context) {
+                    Text("All").tag(ModelContextFilter.all)
+                    ForEach(ModelContextFilter.limits(in: models), id: \.self) { limit in
+                        Text(verbatim: "≥ " + limit.formatted()).tag(ModelContextFilter.minimum(limit))
+                    }
+                    Text("Unknown").tag(ModelContextFilter.unknown)
+                }
             }
             let filtered = models.filter { model in
+                guard context.matches(model) else { return false }
                 guard search.isEmpty || model.id.localizedStandardContains(search)
                     || model.name?.localizedStandardContains(search) == true else { return false }
                 switch capability {
@@ -69,6 +78,9 @@ struct LiveModelList: View {
             do {
                 let result = try await provider.models(token: token)
                 try Task.checkCancellation()
+                if case .minimum(let limit) = context, !ModelContextFilter.limits(in: result).contains(limit) {
+                    context = .all
+                }
                 models = result
                 if result.isEmpty { issue = "No models returned. Enter a model ID." }
             } catch {
@@ -101,8 +113,10 @@ private struct LiveModelRow: View {
                     Text(verbatim: model.id).font(.caption).foregroundStyle(.secondary)
                 }
                 HStack(spacing: 10) {
-                    if let limit = model.contextLimit {
+                    if let limit = model.contextLimit, limit > 0 {
                         Label(limit.formatted(), systemImage: "chart.pie").accessibilityLabel("Context window \(limit)")
+                    } else {
+                        Label("Unknown context", systemImage: "questionmark.circle")
                     }
                     if model.allowsImages == true { Image(systemName: "photo").accessibilityLabel("Images") }
                     if !model.efforts.isEmpty { Image(systemName: "brain").accessibilityLabel("Reasoning effort") }

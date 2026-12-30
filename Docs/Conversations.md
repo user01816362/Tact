@@ -22,7 +22,7 @@ audience: [users]
 
 ## Choose a model
 
-Filter the fetched list by tools, images or reasoning effort. Choose **All** to include models whose provider omitted capability details.
+Filter the fetched list by tools, images or reasoning effort. Combine search and capability with **Minimum context**. Each number is an inclusive token threshold from the live catalog. **Unknown** shows models without a reported positive context size. **All** includes them alongside known sizes.
 
 Tact follows your iOS language preference. To switch between English and Arabic, open the Tact page under **Settings → Apps** and choose a language. Bot names, message content and model IDs stay as written.
 
@@ -121,7 +121,11 @@ Choose **Plugins → GitHub** and enter the repository as owner/name. Public rea
 
 Open **SSH console** from an agent or bot profile. Enter the host, port, account password and OpenSSH host public key obtained independently from your administrator. For a private server, enable **Use SSH jump host** and enter the gateway account and its own public key. Tact carries the destination SSH session over a direct TCP channel and verifies both keys. Each command opens a new SSH session and checks the server key. Use **Forget login** to remove the in-memory credentials. Remote processes may survive disconnection.
 
-For an interactive host session choose **Interactive shell**. Commands share the same working directory until the shell exits or you leave. Use **Interrupt** to send Control-C and **Shell options** to change the terminal width or disconnect. This line-oriented terminal keeps up to 64 KiB of recent output. Avoid full-screen programs and secret input. A chat’s SSH tool uses separate one-command sessions and cannot type into this shell.
+In **SSH console → Terminals**, enter a name and tap **New terminal**. Open several independent shells and switch between them in the console or **Activity**. Each keeps its working directory, draft, column width and up to 64 KiB of output while connected. Use **Interrupt** for Control-C. Input is visible. Avoid secrets and full-screen programs. Chat tools use separate one-command connections.
+
+For persistence across network loss or app relaunch, install [dtach](https://manpages.debian.org/unstable/dtach/dtach.1.en.html) on your Unix host and turn on **Keep running on server** before creating a terminal. **Detach** closes the SSH connection. Sign back into the same host account under the original profile and identity and tap **Find server sessions** to reattach. Press Return if the prompt is blank. Type `exit` in the remote shell to end it. The host must keep user processes alive after logout. Server restarts can end sessions. Detached output and local drafts are not replayed.
+
+Forgetting or replacing a login closes its local terminals. Ordinary shells cannot be restored after disconnection. Persistent sockets live under `~/.tact-shells/<profile>/<identity>` on the server. Anyone with the same remote account can access them. Use separate server accounts for security isolation.
 
 From a host session choose **Docker containers → Find running containers** to inspect names, images and network membership. Choose a target to replace the connection for this identity. Existing chats lose SSH access. The isolation check runs again before each command.
 

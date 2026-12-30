@@ -1,10 +1,7 @@
 import SwiftUI
 
 struct TerminalView: View {
-    let login: SSHLogin
-    @State private var shell = TerminalSession()
-    @State private var input = ""
-    @State private var columns = 80
+    @Bindable var shell: TerminalSession
 
     var body: some View {
         ScrollView {
@@ -16,7 +13,8 @@ struct TerminalView: View {
                 .padding()
         }
         .transcriptScroll()
-        .navigationTitle(login.target.label)
+        .navigationTitle(shell.name)
+        .navigationSubtitle(shell.destination)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaBar(edge: .bottom) {
             if shell.ended {
@@ -24,7 +22,7 @@ struct TerminalView: View {
             } else if shell.ready {
                 HStack {
                     Button("Interrupt", systemImage: "stop.fill") { shell.write("\u{3}") }
-                    TextField("Command", text: $input)
+                    TextField("Command", text: $shell.input)
                         .font(.body.monospaced())
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -40,25 +38,23 @@ struct TerminalView: View {
         }
         .toolbar {
             Menu("Shell options", systemImage: "ellipsis") {
-                Picker("Columns", selection: $columns) {
+                Picker("Columns", selection: $shell.columns) {
                     ForEach([40, 80, 120], id: \.self) { width in Text(width, format: .number).tag(width) }
                 }
                 .disabled(!shell.ready)
-                Button("Disconnect", role: .destructive) { shell.disconnect() }
+                Button(shell.persistent ? String(localized: "Detach") : String(localized: "Disconnect"), role: .destructive) { shell.disconnect() }
                     .disabled(shell.ended)
             }
         }
-        .onChange(of: columns) { shell.resize(columns: columns) }
-        .task { await shell.start(login) }
-        .onDisappear { shell.disconnect() }
+        .onChange(of: shell.columns) { shell.resize(columns: shell.columns) }
     }
 
     private var valid: Bool {
-        input.utf8.count <= 4096 && input.rangeOfCharacter(from: .controlCharacters) == nil
+        shell.input.utf8.count <= 4096 && shell.input.rangeOfCharacter(from: .controlCharacters) == nil
     }
 
     private func submit() {
         guard valid && shell.ready else { return }
-        if shell.write(input + "\r") { input = "" }
+        if shell.write(shell.input + "\r") { shell.input = "" }
     }
 }

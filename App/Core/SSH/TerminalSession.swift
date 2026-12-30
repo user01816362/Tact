@@ -3,7 +3,26 @@ import Observation
 import NIOCore
 import NIOSSH
 
-@MainActor @Observable final class TerminalSession {
+@MainActor @Observable final class TerminalSession: Identifiable {
+    let id = UUID()
+    let owner: UUID
+    let loginID: UUID
+    let destination: String
+    let name: String
+    let persistent: Bool
+    var input = ""
+    var columns = 80
+    private var task: Task<Void, Never>?
+
+    init(owner: UUID, login: SSHLogin, name: String, command: String?) {
+        self.owner = owner
+        loginID = login.id
+        destination = login.label
+        self.name = name
+        persistent = command != nil
+        task = Task { [weak self] in await self?.start(login, command: command) }
+    }
+
     private(set) var transcript = ""
     private(set) var ready = false
     private(set) var ended = false
@@ -12,9 +31,10 @@ import NIOSSH
     private var connection: Channel?
     private var bytes: [UInt8] = []
 
-    func start(_ login: SSHLogin) async {
+    private func start(_ login: SSHLogin, command: String?) async {
         guard case .host = login.shell, connection == nil, !ended else { return }
-        defer { disconnect() }
+        defer { task = nil; disconnect() }
+        guard !Task.isCancelled else { return }
         do {
             let transport = try await SSHCommand.connect(login)
             connection = transport
@@ -27,7 +47,7 @@ import NIOSSH
                 let target: Channel
                 if login.jump != nil { target = try await SSHJump.open(login.target, through: transport).get() }
                 else { target = transport }
-                child = try await TerminalChannel.open(on: target, output: output).get()
+                child = try await TerminalChannel.open(on: target, command: command, output: output).get()
                 for try await event in stream {
                     try Task.checkCancellation()
                     guard !ended else { return }
@@ -62,7 +82,9 @@ import NIOSSH
     }
 
     func disconnect() {
+        task?.cancel()
         ready = false
+        input = ""
         ended = true
         connection?.close(promise: nil)
         child = nil

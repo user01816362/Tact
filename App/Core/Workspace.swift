@@ -34,7 +34,14 @@ enum WorkspacePresentation: Identifiable {
     var newAgentID: UUID?
     let speech = ReplySpeech()
     var repositories: [UUID: GitHubRepository] = [:]
-    var ssh: [UUID: SSHLogin] = [:]
+    var terminals: [TerminalSession] = []
+    var ssh: [UUID: SSHLogin] = [:] {
+        didSet {
+            for shell in terminals where ssh[shell.owner]?.id != shell.loginID {
+                closeTerminal(shell)
+            }
+        }
+    }
     var pages: [UUID: BrowserSession] = [:]
     var channels: [UUID: ChannelSession] = [:]
     var botPath: [BotDestination] = []

@@ -1,6 +1,17 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Use 1–32 letters A–Z, digits, underscores or hyphens. Start with a letter or digit. Server sessions need dtach. Type exit to end the remote shell. Input is visible.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"استخدم من حرف واحد إلى ٣٢ حرفًا لاتينيًا أو رقمًا أو شرطة أو شرطة سفلية. ابدأ بحرف أو رقم. تتطلب جلسات الخادم dtach. اكتب exit لإنهاء الجلسة البعيدة. الإدخال مرئي."}}}},
+    "Detach": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"فصل الجلسة"}}}},
+    "Check the SSH connection and dtach installation.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تحقق من اتصال SSH وتثبيت dtach."}}}},
+    "No server sessions": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"لا توجد جلسات على الخادم"}}}},
+    "Find server sessions": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"البحث عن جلسات الخادم"}}}},
+    "New terminal": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"طرفية جديدة"}}}},
+    "Keep running on server": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"متابعة التشغيل على الخادم"}}}},
+    "Session name": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"اسم الجلسة"}}}},
+    "Terminals": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الطرفيات"}}}},
+    "Unknown context": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"حجم السياق غير معروف"}}}},
+    "Minimum context": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الحد الأدنى للسياق"}}}},
     "Reconnect this repository for live status.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أعد الاتصال بهذا المستودع لمتابعة الحالة المباشرة."}}}},
     "Linking failed. Check the entry point and SDK libraries.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"فشل الربط. تحقق من نقطة الدخول ومكتبات حزمة التطوير."}}}},
     "Include one @main entry point. This source-only app needs external signing before installation.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أضف نقطة دخول واحدة ‎@main. يحتاج هذا التطبيق المبني من المصدر فقط إلى توقيع خارجي قبل التثبيت."}}}},

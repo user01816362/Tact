@@ -8,6 +8,7 @@ struct SSHConsole: View {
     @State private var target = SSHAccountDraft()
     @State private var jump = SSHAccountDraft()
     @State private var useJump = false
+    @State private var selection: UUID?
     @State private var command = ""
     @State private var output = ""
     @State private var failure: String?
@@ -32,11 +33,9 @@ struct SSHConsole: View {
                     Section {
                         NavigationLink("Docker containers") { ContainerPicker(owner: owner.id, login: login) }
                             .disabled(job != nil || workspace.running != nil)
-                        NavigationLink("Interactive shell") { TerminalView(login: login) }
-                            .disabled(job != nil)
-                    } footer: {
-                        Text("Line input only. Leaving closes the shell. Input is visible, so avoid entering secrets.")
                     }
+                    TerminalSessions(owner: owner.id, login: login, selection: $selection)
+                        .id(login.id)
                 }
                 Section {
                     TextField("Command", text: $command, axis: .vertical)
@@ -70,6 +69,11 @@ struct SSHConsole: View {
             if let failure { Text(failure).foregroundStyle(.red) }
         }
         .navigationTitle("SSH console")
+        .navigationDestination(item: $selection) { id in
+            if let shell = workspace.terminals.first(where: { $0.id == id && $0.owner == owner.id }) {
+                TerminalView(shell: shell)
+            }
+        }
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         .onChange(of: workspace.ssh[owner.id]?.id) {
