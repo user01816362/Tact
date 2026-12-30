@@ -45,7 +45,7 @@ struct ManagedContainer: Identifiable {
 
     func change(profile: UUID, owner: UUID) -> String {
         let action = state == "running" ? "stop" : "start"
-        let expected = label(profile: profile, owner: owner)
+        let expected = Self.label(profile: profile, owner: owner)
         return "test \"$(docker container ls --all --no-trunc --quiet --filter id=\(id) --filter label=\(expected) --filter status=\(state))\" = \(id) || exit 125\n"
             + "test \"$(docker container inspect --format '{{.HostConfig.NetworkMode}}' \(id))\" = none || exit 125\n"
             + "docker container \(action) \(id)"
