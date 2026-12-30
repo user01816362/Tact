@@ -31,6 +31,7 @@ struct CompilerSettings: View {
             }
             if installation.isComplete {
                 Section {
+                    NavigationLink("Compile Swift library") { StudioProjectView() }
                     Button("Test compiler") { test() }.disabled(testing)
                     if testing {
                         ProgressView("Checking Swift syntax")
@@ -46,7 +47,7 @@ struct CompilerSettings: View {
                     Label("Studio and compiler downloads", systemImage: "arrow.up.right.square")
                 }
             } footer: {
-                Text("Open or create a Swift file in Library. Studio adds syntax checks for files up to 64 KiB. It doesn’t type-check, build or run apps.")
+                Text("Open a Swift file in Library to check syntax in Studio. Compiling a library requires a separate SDK.")
             }
         }
         .navigationTitle("Developer tools")

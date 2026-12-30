@@ -4,7 +4,7 @@ extension Workspace {
     // An action must have a durable running record before handing control to another system.
     @discardableResult
     func record(_ step: ToolStep, conversation: UUID) -> Bool {
-        guard running == conversation, let i = data.chats.firstIndex(where: { $0.id == conversation }),
+        guard activeRun(conversation), let i = data.chats.firstIndex(where: { $0.id == conversation }),
               let j = data.chats[i].turns.indices.last else { return false }
         var steps = data.chats[i].turns[j].steps ?? []
         if let index = steps.firstIndex(where: { $0.id == step.id }) {
@@ -24,6 +24,9 @@ extension Workspace {
         let repository = repositories[agent.id]
         let connected = repository != nil && chat.repositorySession == repository?.id
         if !connected { current.extraGrants?.subtract(["github_read", "github_diagnostics"]) }
+        if !connected || repository?.dispatchEnabled != true {
+            current.extraGrants?.remove("github_dispatch")
+        }
         if !connected || repository?.publishing != true {
             current.extraGrants?.subtract(ToolSpec.publishes)
         }

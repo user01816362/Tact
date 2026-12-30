@@ -5,7 +5,8 @@ extension Workspace {
         guard canQueue(in: id), running != id, parallelReplies[id] == nil, parallelReplies.count < 2,
               let chat = data.chats.first(where: { $0.id == id }),
               chat.followUps?.isEmpty != false else { return false }
-        return sessionAgent(chat.agent, in: chat).permittedTools.isEmpty
+        return !data.chats.contains { activeRun($0.id) && $0.agent.id == chat.agent.id }
+            && !activeSpeakers.contains(chat.agent.id)
     }
 
     func replyAlongside(_ text: String, in id: UUID) -> Bool {
@@ -18,8 +19,12 @@ extension Workspace {
             presentation = .providerSettings
             return false
         }
+        let chat = data.chats[index]
+        let agent = sessionAgent(chat.agent, in: chat)
+        let chatOnly = agent.permittedTools.isEmpty || provider.selectedModel?.allowsTools == false
+        let initial = RunRecovery(endpoint: provider.endpoint, chatOnly: chatOnly)
         let turn = Turn(prompt: prompt, model: provider.model,
-                        recovery: RunRecovery(endpoint: provider.endpoint, chatOnly: true),
+                        recovery: initial,
                         endpoint: provider.endpoint, effort: provider.effort, contextLimit: provider.contextLimit)
         data.chats[index].turns.append(turn)
         guard save() else { data.chats[index].turns.removeLast(); return false }
@@ -32,23 +37,34 @@ extension Workspace {
             defer { window.end() }
             let start = Date()
             var failure: String?
+            var recoverable = false
             do {
                 try Task.checkCancellation()
                 guard data.provider(for: owner) == provider else { throw Provider.Failure.changed }
-                let usage = try await provider.stream(history) { fragment in
-                    await self.append(fragment, to: id)
+                if chatOnly {
+                    let usage = try await provider.stream(history, observe: retryObserver(for: id)) { fragment in
+                        await self.append(fragment, to: id)
+                    }
+                    recordUsage(usage, in: id)
+                } else {
+                    try await agentRun(provider: provider, history: history, agent: agent, conversation: id,
+                                       images: [], startingAt: initial)
                 }
                 try Task.checkCancellation()
-                recordUsage(usage, in: id)
-            } catch { failure = Self.failureMessage(error) }
+            } catch {
+                failure = Self.failureMessage(error)
+                recoverable = Self.canResume(error)
+            }
             recordDuration(start, in: id)
+            preparingTools[id] = nil
+            parallelRetries[id] = nil
             parallelReplies[id] = nil
             guard let i = data.chats.firstIndex(where: { $0.id == id && $0.turns.last?.id == turn.id }),
                   let last = data.chats[i].turns.indices.last else { return }
             let status = window.expired ? "Interrupted" : (Task.isCancelled ? "Stopped" : (failure == nil ? "Completed" : "Failed"))
             data.chats[i].turns[last].status = status
             data.chats[i].turns[last].failure = Task.isCancelled ? nil : failure
-            if status != "Failed" && status != "Interrupted" { data.chats[i].turns[last].recovery = nil }
+            if status != "Interrupted" && !(status == "Failed" && recoverable) { data.chats[i].turns[last].recovery = nil }
             if save() {
                 notify("Task " + status.lowercased(), route: ActivityRoute(profile: profile, conversation: id, task: turn.id))
             }

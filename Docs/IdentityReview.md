@@ -1,7 +1,7 @@
 ---
 title: "Agent and bot profile review"
 date: 2026-12-28
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 version: 1.0.0
 status: development
 audience: [engineering, design]
@@ -38,7 +38,7 @@ The [simulator scenario](../Scripts/Checks/Simulator/IdentityScenario.swift) che
 
 ## Track remaining work
 
-- A profile still owns the set of provider accounts and one active run. Identities choose among those accounts. They share the app sandbox.
+- A profile owns its provider accounts and can run one main task plus two private replies for distinct identities. Identities choose among those accounts. They share the app sandbox.
 - Delegation supports bounded child requests. Persistent child sessions, a navigable task tree and isolated Git worktrees require additional runtime support.
 - Group discussions allow model replies only. A bot can request tools in private and connected conversations. Persistent schedules and unattended deployments remain in the [product plan](ProductPlan.md).
 - Remote connections support compatible HTTPS tools. Provider account sign-in, interactive server terminals and operating system execution remain separate release criteria.

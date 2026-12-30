@@ -20,7 +20,12 @@ extension Workspace {
 
     func run(_ prompt: String, in conversation: Conversation, provider: Provider,
              images: [ImageAttachment] = [], incomingID: Int? = nil, sourceMessageID: Int? = nil) -> Bool {
-        guard running == nil, parallelReplies[conversation.id] == nil, storeImages(images, provider: provider) else { return false }
+        guard running == nil, parallelReplies[conversation.id] == nil else { return false }
+        guard !data.chats.contains(where: { parallelReplies[$0.id] != nil && $0.agent.id == conversation.agent.id }) else {
+            issue = String(localized: "This identity already has a parallel task.")
+            return false
+        }
+        guard storeImages(images, provider: provider) else { return false }
         var current = conversation
         if current.turns.isEmpty && !current.isChannel {
             current.sshSession = ssh[current.agent.id]?.id
@@ -109,8 +114,9 @@ extension Workspace {
 
     func retryObserver(for id: UUID) -> RetryObserver {
         { [weak self] notice in
-            guard let self, self.running == id else { return }
-            self.retry = notice
+            guard let self else { return }
+            if self.running == id { self.retry = notice }
+            else if self.parallelReplies[id] != nil { self.parallelRetries[id] = notice }
         }
     }
 
@@ -121,7 +127,7 @@ extension Workspace {
         return RunError.message(error)
     }
 
-    private static func canResume(_ error: Error) -> Bool {
+    static func canResume(_ error: Error) -> Bool {
         if let failure = error as? Provider.Failure {
             switch failure {
             case .incomplete, .credentials, .configuration: return true

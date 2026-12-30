@@ -93,6 +93,11 @@ extension GitHubRepository {
         return request
     }
 
+    func startWorkflow(_ id: Int, ref: String) async throws -> Int {
+        let request = try dispatchRequest(id, ref: ref)
+        return try await NetworkClient.createdNumber(request, status: 200, key: "workflow_run_id")
+    }
+
     func report<T: Decodable & Sendable>(_ query: WorkflowReport.Query, as: T.Type) async throws -> T {
         let data = try await fetch(repositoryRequest(query.path, listing: true))
         return try JSONDecoder().decode(T.self, from: data)

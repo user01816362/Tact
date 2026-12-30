@@ -1,7 +1,7 @@
 import Foundation
 
 extension Workspace {
-    func imageTool(_ call: ModelReply.Call, owner: Identity) async throws -> ToolOutput {
+    func imageTool(_ call: ModelReply.Call, owner: Identity, conversation: UUID) async throws -> ToolOutput {
         let sources = (data.sources ?? []).filter { $0.valid && !$0.catalog }
         let repositories = data.registrySources ?? []
         if call.operation == "image_sources" {
@@ -33,10 +33,10 @@ extension Workspace {
         guard call.operation == "image_archive", let tag = call.arguments["version"],
               RegistryVersionCatalog.usableTag(tag) else { return .failure("Choose an exact registry tag.") }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        defer { imageProgress = nil }
+        defer { imageProgress[conversation] = nil }
         let result = try await OCIImageArchiveDownloader.shared.download(
             distribution: source, version: tag, to: directory
-        ) { [weak self] notice in self?.imageProgress = notice }
+        ) { [weak self] notice in self?.imageProgress[conversation] = notice }
         filesRevision += 1
         return .success("Saved verified ARM64 archive \(result.file.lastPathComponent) at \(result.imageDigest). No OS started.")
     }

@@ -36,7 +36,7 @@ extension Workspace {
                 await self.append(fragment, to: conversation)
             }
             try Task.checkCancellation()
-            preparingTools = 0
+            preparingTools[conversation] = nil
             recordUsage(response.usage, in: conversation)
             if response.calls.isEmpty { return }
             try state.validate(response.calls)
@@ -77,12 +77,12 @@ extension Workspace {
     }
 
     private func updatePreparation(_ count: Int, in conversation: UUID) {
-        if running == conversation { preparingTools = count }
+        if activeRun(conversation) { preparingTools[conversation] = count }
     }
 
     private func checkpoint(_ recovery: RunRecovery?, conversation: UUID) throws {
         guard let i = data.chats.firstIndex(where: { $0.id == conversation }),
-              let j = data.chats[i].turns.indices.last, running == conversation else { throw CancellationError() }
+              let j = data.chats[i].turns.indices.last, activeRun(conversation) else { throw CancellationError() }
         if !data.chats[i].isChannel {
             data.chats[i].turns[j].recovery = recovery
         }

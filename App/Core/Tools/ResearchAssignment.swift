@@ -13,7 +13,7 @@ extension Workspace {
         let initial = effectiveAgent(agent)
         for attempt in 0...3 {
             try Task.checkCancellation()
-            guard running == chat, effectiveAgent(agent) == initial, data.provider(for: owner.id) == provider,
+            guard activeRun(chat), effectiveAgent(agent) == initial, data.provider(for: owner.id) == provider,
                   data.bot(owner.id)?.paused != true else { throw Provider.Failure.changed }
             let available = attempt == 3 ? [] : initial.researchTools
             let body = try provider.payload(history: history, recovery: state, tools: available, stream: false)

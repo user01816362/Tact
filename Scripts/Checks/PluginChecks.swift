@@ -8,6 +8,17 @@ enum PluginChecks {
         precondition(GitHubRepository(name: "example/..", token: "") == nil)
         precondition((try? repo.dispatchRequest(123, ref: "main")) == nil)
         let runner = GitHubRepository(name: "example/project", token: "fixture", dispatchEnabled: true)!
+        precondition(ToolSpec.mandatoryReview.contains("github_dispatch"))
+        precondition((try? runner.dispatchRequest(0, ref: "main")) == nil)
+        precondition((try? runner.dispatchRequest(123, ref: "main\nother")) == nil)
+        var receipt = ToolStep(operation: "github_dispatch", filename: nil)
+        receipt.permission = .allowed
+        receipt.finish(.interrupted)
+        precondition(receipt.unconfirmed && receipt.workflowURL == nil)
+        receipt.workflowRepository = runner.name
+        receipt.workflowRun = 456
+        receipt.receivedResult = true
+        precondition(!receipt.unconfirmed && receipt.workflowURL?.path == "/example/project/actions/runs/456")
         let dispatch = try runner.dispatchRequest(123, ref: "main")
         precondition(dispatch.url?.path == "/repos/example/project/actions/workflows/123/dispatches")
         precondition(dispatch.httpMethod == "POST" && !runner.publishing)

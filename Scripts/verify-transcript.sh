@@ -12,3 +12,7 @@ xcrun swiftc -swift-version 6 -parse-as-library \
   App/Core/Conversations/Turn.swift App/Features/Rendering/Reply{Table,Block,Drawing}.swift \
   Scripts/Checks/TranscriptChecks.swift -o "$RUNNER_TEMP/TranscriptChecks"
 "$RUNNER_TEMP/TranscriptChecks"
+
+xcrun swiftc -swift-version 6 -parse-as-library App/Core/Compiler/{SwiftSource,StudioProject}.swift \
+  Scripts/Checks/StudioChecks.swift -o "$RUNNER_TEMP/StudioChecks"
+"$RUNNER_TEMP/StudioChecks" "$(mktemp -d)" "$(xcrun --sdk iphoneos --show-sdk-path)"

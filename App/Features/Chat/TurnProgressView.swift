@@ -22,15 +22,13 @@ struct TurnProgressView: View {
 
     var body: some View {
         if turn.status == "Running" {
-            if workspace.parallelReplies.keys.contains(where: { id in
-                workspace.data.chats.first(where: { $0.id == id })?.turns.last?.id == turn.id
-            }) {
-                ProgressView("Working").controlSize(.small)
-            } else if let retry = workspace.retry {
+            let chat = workspace.data.chats.first { $0.turns.last?.id == turn.id }?.id
+            let retry = chat.flatMap { $0 == workspace.running ? workspace.retry : workspace.parallelRetries[$0] }
+            if let retry {
                 RetryStatus(notice: retry)
-            } else if workspace.preparingTools > 0 {
+            } else if let chat, let count = workspace.preparingTools[chat], count > 0 {
                 ProgressView {
-                    LabeledContent("Preparing tools", value: workspace.preparingTools.formatted())
+                    LabeledContent("Preparing tools", value: count.formatted())
                 }
                 .controlSize(.small)
             } else if turn.reply.isEmpty {

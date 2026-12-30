@@ -47,7 +47,8 @@ enum WorkspacePresentation: Identifiable {
     var groupDrafts: [UUID: GroupDraft] = [:]
     var images: [UUID: [ImageAttachment]] = [:]
     var compacting: UUID?
-    var imageProgress: String?
+    var imageProgress: [UUID: String] = [:]
+    var parallelRetries: [UUID: RetryNotice] = [:]
     var filesRevision = 0
     var issue: String?
     var activeSpeakers: Set<UUID> = []
@@ -55,10 +56,9 @@ enum WorkspacePresentation: Identifiable {
     var editingQueues: Set<UUID> = []
     var parallelReplies: [UUID: Task<Void, Never>] = [:]
     var running: UUID?
-    var preparingTools = 0
+    var preparingTools: [UUID: Int] = [:]
     var retry: RetryNotice?
-    var review: ToolReview?
-    var decision: CheckedContinuation<ToolDecision, Never>?
+    var pendingReviews: [PendingReview] = []
     var presentation: WorkspacePresentation?
     var activityRoute: ActivityRoute?
     var tab: WorkspaceTab = .chat
@@ -140,7 +140,7 @@ enum WorkspacePresentation: Identifiable {
             if (status != "Failed" && status != "Interrupted") || data.chats[i].isChannel { data.chats[i].turns[j].recovery = nil }
         }
         if !awaitingDelivery { notify("Task " + status.lowercased()) }
-        preparingTools = 0
+        if let running { preparingTools[running] = nil }
         retry = nil
         activeSpeakers.removeAll()
         running = nil

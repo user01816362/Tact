@@ -33,12 +33,13 @@ extension Profiles {
         workspace.tab = .activity
         workspace.presentation = nil
         workspace.activityRoute = nil
-        guard workspace.data.activity(running: workspace.running, waiting: workspace.review != nil)
+        guard workspace.data.activity(running: workspace.running, waiting: workspace.pendingReview(in: workspace.running) != nil)
             .contains(where: { $0.id == route.task && $0.conversationID == route.conversation }) else { return }
         workspace.activityRoute = route
         // An old notification may point to a different step of the same turn.
-        if let approval = route.approval, let review = workspace.review, review.id == approval,
-           workspace.notificationRoute(approval: approval) == route {
+        if let approval = route.approval, let review = workspace.pendingReview(in: route.conversation),
+           review.id == approval, workspace.activeRun(route.conversation),
+           workspace.data.chats.first(where: { $0.id == route.conversation })?.turns.last?.id == route.task {
             workspace.presentation = .toolReview(review)
         }
     }

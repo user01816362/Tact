@@ -50,7 +50,7 @@ struct WorkspaceView: View {
                 }
             case .toolReview(let review):
                 ToolApprovalView(review: review) { decision in
-                    if workspace.review?.id == review.id { workspace.decide(decision) }
+                    workspace.resolve(review.id, with: decision)
                 }
                 .interactiveDismissDisabled()
             }
@@ -66,6 +66,7 @@ struct WorkspaceView: View {
         .onChange(of: [workspace.running, workspace.review?.id, workspace.profile], initial: true) {
             workspace.publishSnapshot()
         }
+        .onChange(of: workspace.parallelReplies.count) { workspace.publishSnapshot() }
         .onChange(of: workspace.data.chats.count + (workspace.data.rooms?.count ?? 0)) {
             workspace.publishSnapshot()
         }

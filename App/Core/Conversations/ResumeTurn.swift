@@ -18,6 +18,7 @@ extension Workspace {
         guard turn.status == "Failed" || turn.status == "Interrupted", let state = turn.recovery else { return }
         let agent = sessionAgent(data.chats[index].agent, in: data.chats[index])
         guard data.bot(agent.id)?.paused != true else { return }
+        guard !data.chats.contains(where: { parallelReplies[$0.id] != nil && $0.agent.id == agent.id }) else { return }
         let provider = data.provider(for: agent.id)
         guard provider.endpoint == state.endpoint, provider.model == turn.model, provider.effort == turn.effort,
               turn.imageIDs == nil || provider.selectedModel?.allowsImages != false,

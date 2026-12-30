@@ -64,9 +64,9 @@ struct BotInboxRow: View {
         switch item {
         case .direct(let bot, let chat):
             if bot.paused { Label("Paused", systemImage: "pause.circle") }
-            else if let chat, chat.id == workspace.running {
-                if workspace.review != nil { Text("Approval needed") }
-                else if workspace.retry != nil { Text("Retrying…") }
+            else if let chat, workspace.activeRun(chat.id) {
+                if workspace.pendingReview(in: chat.id) != nil { Text("Approval needed") }
+                else if (chat.id == workspace.running ? workspace.retry : workspace.parallelRetries[chat.id]) != nil { Text("Retrying…") }
                 else { Text("Working…") }
             } else if let draft = workspace.drafts[bot.id] ?? workspace.drafts[chat?.id ?? bot.id] {
                 Text("Draft · \(draft)")

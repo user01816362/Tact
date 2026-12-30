@@ -60,8 +60,7 @@ struct WorkflowLauncher: View {
         Task {
             defer { working = false }
             do {
-                let request = try repository.dispatchRequest(id, ref: reference)
-                run = try await NetworkClient.createdNumber(request, status: 200, key: "workflow_run_id")
+                run = try await repository.startWorkflow(id, ref: reference)
             } catch {
                 self.error = String(localized: "Run unconfirmed. Check GitHub Actions before retrying.")
             }

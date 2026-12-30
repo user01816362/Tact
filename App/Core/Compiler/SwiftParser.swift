@@ -41,7 +41,6 @@ actor SwiftParser {
     func check(_ source: String) throws -> Bool {
         try Task.checkCancellation()
         guard source.utf8.count <= SwiftSource.limit else { throw SwiftSource.Issue.invalid }
-        let run = try load()
         let file = URL.temporaryDirectory.appending(path: UUID().uuidString + ".swift")
         try Data(source.utf8).write(to: file, options: [.withoutOverwriting, .completeFileProtection])
         defer { try? FileManager.default.removeItem(at: file) }
@@ -49,6 +48,12 @@ actor SwiftParser {
         // Never forward a user-supplied path or flags to the frontend.
         let arguments = ["swift-frontend", "-parse", "-target", "arm64-apple-ios27.0",
                          "-module-name", "TactSource", file.path]
+        return try invoke(arguments)
+    }
+
+    private func invoke(_ arguments: [String]) throws -> Bool {
+        try Task.checkCancellation()
+        let run = try load()
         let storage = arguments.map { strdup($0) }
         defer { for pointer in storage { free(pointer) } }
         guard !storage.contains(where: { $0 == nil }) else { throw Failure.unavailable }
@@ -64,6 +69,11 @@ actor SwiftParser {
         case 1: return false
         default: throw Failure.unavailable
         }
+    }
+
+    func compile(sources: URL, sdk: URL) throws -> URL {
+        let project = StudioProject(sources: sources, sdk: sdk)
+        return try project.build { try invoke($0) }
     }
 
     func test() throws {

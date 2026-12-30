@@ -53,7 +53,7 @@ struct RunRecovery: Codable, Sendable {
         let text: String
 
         init?(_ operation: String, _ arguments: [String: String]) {
-            if (ToolSpec.publishes.contains(operation) || operation == "ssh_exec" || operation.hasPrefix("team_") || operation == "create_bot"), let data = try? JSONSerialization.data(withJSONObject: arguments, options: [.sortedKeys]) {
+            if (ToolSpec.repositoryWrites.contains(operation) || operation == "ssh_exec" || operation.hasPrefix("team_") || operation == "create_bot"), let data = try? JSONSerialization.data(withJSONObject: arguments, options: [.sortedKeys]) {
                 name = operation
                 text = data.base64EncodedString()
                 return

@@ -1,7 +1,7 @@
 ---
 title: "Swift files and Tact Studio"
 date: 2026-12-27
-last_updated: 2026-12-27
+last_updated: 2026-12-30
 version: 1.0.0
 status: development
 audience: [users, engineering]
@@ -9,12 +9,14 @@ audience: [users, engineering]
 
 # Swift files and Tact Studio
 
-> **BLUF:** Both packages edit Swift files. Studio adds an embedded compiler for syntax checks. Test the signed installation before using it with agents. Project builds, detailed diagnostics and app execution remain open work.
+> **BLUF:** Both packages edit Swift files. Studio adds syntax checks and experimental ARM64 object export. Test the signed installation before using it with agents.
 
 **Contents**
 
 - [Edit a Swift file](#edit-a-swift-file)
 - [Test Studio](#test-studio)
+- [Compile a Swift library](#compile-a-swift-library)
+- [Hosted projects](#hosted-projects)
 - [Package a compiler](#package-a-compiler)
 - [Compare developer workflows](#compare-developer-workflows)
 
@@ -33,6 +35,12 @@ Download the [Studio IPA and checksum](https://github.com/user01816362/Tact/rele
 3. To test an agent, select **Ask each time** and request a syntax check on a file in that agent’s workspace. Inspect the file name before approving. The provider receives the result. A separately approved file read can send source to that provider.
 
 [SwiftParser](../App/Core/Compiler/SwiftParser.swift) serializes checks across profiles. It loads only the bundled binary, supplies fixed arguments and removes the temporary file after the call. The frontend runs in the app process. Cancellation can discard the result after a call returns. A compiler fault can terminate the app. Test on a signed device before relying on it.
+
+## Compile a Swift library
+
+In Studio open **Settings → Developer tools → Compile Swift library**. Select a trusted source folder with 1–32 visible Swift files, each up to 64 KiB, and a matching iPhoneOS SDK folder from your Xcode installation. Include all dependencies in those files or use SDK modules. Subdirectories and package manifests receive no special processing.
+
+Tap **Compile Swift library**, then **Export object file** before leaving the screen. The frontend compiles the files together as one module for ARM64 iOS 27. Tact checks the Mach-O header and removes temporary inputs. It does not link, sign or run the object. GitHub checks the frontend arguments with its installed Xcode. The embedded framework, memory use and Files access still need signed-device validation.
 
 ## Package a compiler
 
@@ -56,3 +64,7 @@ These comparisons cover source behavior. They establish no performance or reliab
 ## Hosted projects
 
 Enable **Allow manual workflow runs** in GitHub connections. Choose a trusted dispatchable workflow and confirm its branch or tag. GitHub builds the checked-in revision with default inputs. Local files stay on the phone.
+
+For a private agent or bot, also grant **Run workflow** and start a new chat after connecting. Supply the workflow path, for example `.github/workflows/build.yml`, and the branch or tag. Tact checks the first 20 workflows and requires approval even in automatic mode. GitHub resolves the ref when the job starts. The workflow may use secrets, publish assets or incur charges.
+
+Once accepted, the job runs on GitHub independently of Tact. Expand the action in chat and tap **Open on GitHub** to check progress after reopening the app. Stopping the chat does not cancel the hosted job. If confirmation is missing, check the repository’s Actions history before retrying.

@@ -11,6 +11,14 @@ struct ToolStep: Codable, Identifiable, Sendable {
     let operation: String
     let filename: String?
     var remoteTool: String?
+    var workflowRun: Int?
+    var workflowRepository: String?
+
+    var workflowURL: URL? {
+        guard let name = workflowRepository, let run = workflowRun, run > 0,
+              GitHubRepository(name: name, token: "")?.name == name else { return nil }
+        return URL(string: "https://github.com/\(name)/actions/runs/\(run)")
+    }
     var started = Date()
     var permission: Permission = .pending
     var state: State = .waiting
@@ -32,7 +40,7 @@ struct ToolStep: Codable, Identifiable, Sendable {
     var unconfirmed: Bool {
         guard receivedResult != true, permission == .allowed || permission == .automatic,
               state == .interrupted || state == .failed || state == .stopped else { return false }
-        return operation == "ssh_exec" || operation.hasPrefix("mcp_") || ToolSpec.publishes.contains(operation)
+        return operation == "ssh_exec" || operation.hasPrefix("mcp_") || ToolSpec.repositoryWrites.contains(operation)
     }
 
     var title: String {

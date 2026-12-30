@@ -1,7 +1,7 @@
 ---
 title: "Tact architecture"
 date: 2026-12-26
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 version: 1.0.0
 status: development
 audience: [engineering]
@@ -93,6 +93,8 @@ The Settings system catalog searches Docker Hub’s official-image endpoint at r
 [`RegistryImageSource.swift`](../App/Core/Systems/RegistryImageSource.swift) stores user-selected registry sources in the active profile. [`OperatingSystemCatalog.swift`](../App/Core/Systems/OperatingSystemCatalog.swift) fetches repository metadata. [RegistryVersionCatalog.swift](../App/Core/Systems/RegistryVersionCatalog.swift) retrieves and sorts version tags. [`OCIImageArchive.swift`](../App/Core/Systems/OCIImageArchive.swift) writes the selected manifest, config and verified layer blobs into a standard OCI image layout archive. It checks each descriptor size and SHA-256 digest, caps a download at 8 GB, and checks free storage before writing.
 
 An OCI archive is a portable image package. It is not a booted Linux system or an iPhone VM. Execution requires a compatible runtime on a separate host; the iOS app stores and exports the image.
+
+[Concurrent replies](../App/Core/Conversations/ParallelReply.swift) share the profile’s main actor. Each conversation has its own tool checkpoint, progress and retry state. [Pending reviews](../App/Core/Tools/PendingReview.swift) resolve by action ID, including on cancellation. A second task cannot use the same identity’s tools concurrently.
 
 ## JIT-free extension boundary
 

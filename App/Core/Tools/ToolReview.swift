@@ -23,13 +23,3 @@ struct ToolReview: Identifiable {
     let agentName: String
     let arguments: String
 }
-
-extension Workspace {
-    func decide(_ result: ToolDecision) {
-        review = nil
-        presentation = nil
-        let pending = decision
-        decision = nil
-        pending?.resume(returning: result)
-    }
-}

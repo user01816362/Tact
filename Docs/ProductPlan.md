@@ -1,7 +1,7 @@
 ---
 title: "Tact product plan"
 date: 2026-12-26
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 version: 1.0.0
 status: development
 audience: [product, design, engineering]
@@ -51,7 +51,7 @@ There is no static operating-system distribution list. Source names, description
 | Accounts | Local profiles, named HTTPS providers, Keychain, live discovery and per-identity choices | Supported provider sign-in flows |
 | Storage | Per-agent usage, preview, export, cache cleanup and history deletion | External folders, quotas and recovery |
 | Systems | Live repository search, tags, file URLs, catalogs, verified imports and OCI archive export | Compatible execution runtime |
-| Developer tools | GitHub feeds, issues and draft pull requests, SSH commands, jump hosts, Swift file editor and Studio syntax checks | Device validation, source diagnostics, project build and export |
+| Developer tools | GitHub feeds, issues and draft pull requests, SSH commands, jump hosts, Swift file editor and Studio syntax checks, ARM64 object export and reviewed hosted workflows | Device validation, source diagnostics, app linking and packaging |
 
 ## Navigation and user flow
 

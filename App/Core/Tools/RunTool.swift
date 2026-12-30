@@ -12,12 +12,7 @@ extension Workspace {
             step.permission = .automatic
         } else {
             guard record(step, conversation: conversation) else { throw Provider.Failure.storage }
-            answer = await withCheckedContinuation { continuation in
-                notify("Approval needed", approval: request.id)
-                decision = continuation
-                review = request
-                presentation = .toolReview(request)
-            }
+            answer = await ask(request, in: conversation)
             step.permission = answer.approved ? .allowed : .denied
         }
 
@@ -29,8 +24,10 @@ extension Workspace {
                 return .failure(answer.refusal)
             }
             // The review may have been open while the user edited the profile.
-            guard running == conversation, data.provider(for: agent.id) == provider,
-                  data.bot(agent.id)?.paused != true, effectiveAgent(agent).permits(call) else {
+            let current = effectiveAgent(agent)
+            guard activeRun(conversation), data.provider(for: agent.id) == provider,
+                  data.bot(agent.id)?.paused != true, current.permits(call),
+                  step.permission != .automatic || !current.requiresReview(call.operation) else {
                 throw Provider.Failure.changed
             }
             step.state = .running
@@ -40,25 +37,9 @@ extension Workspace {
                 throw Provider.Failure.storage
             }
             let output: ToolOutput
-            if ToolSpec.publishes.contains(step.operation) {
-                guard let repository = repositories[agent.id], repository.publishing,
-                      data.chats.contains(where: { $0.id == conversation && $0.repositorySession == repository.id && request.owner.owns($0) })
-                else { throw Provider.Failure.changed }
-                do { output = .success(try await repository.publish(step.operation, fields: arguments)) }
-                catch { throw RepositoryPublicationError() }
-            } else if step.operation == "github_diagnostics" {
-                guard let repository = repositories[agent.id], let run = Int(arguments["run"] ?? ""), run > 0,
-                      data.chats.contains(where: { $0.id == conversation && $0.repositorySession == repository.id && request.owner.owns($0) })
-                else { throw Provider.Failure.changed }
-                output = .success(try await repository.diagnostics(run: run))
-            } else if step.operation == "github_read" {
-                guard let repository = repositories[agent.id], step.remoteTool == "GitHub · " + repository.name,
-                      data.chats.contains(where: { $0.id == conversation && $0.repositorySession == repository.id && request.owner.owns($0) }),
-                      let feed = GitHubRepository.Feed(rawValue: arguments["feed"] ?? "") else {
-                    throw Provider.Failure.changed
-                }
-                let rows = try await repository.load(feed)
-                output = .success(rows.isEmpty ? "No results" : rows.joined(separator: "\n"))
+            if step.operation.hasPrefix("github_") {
+                output = try await repositoryTool(&step, call: call, owner: request.owner,
+                                                  conversation: conversation, agent: agent, provider: provider)
             } else if step.operation == "ssh_exec" {
                 guard let login = ssh[agent.id], step.remoteTool == "SSH · " + login.label,
                       data.chats.contains(where: { $0.id == conversation && $0.sshSession == login.id && request.owner.owns($0) }) else {
@@ -71,7 +52,7 @@ extension Workspace {
             } else if step.operation == "browser_read" {
                 output = try await readPage(arguments["url"] ?? "", owner: request.owner, in: conversation, agent: agent)
             } else if step.operation.hasPrefix("image_") {
-                output = try await imageTool(call, owner: request.owner)
+                output = try await imageTool(call, owner: request.owner, conversation: conversation)
             } else if ToolSpec.team.contains(where: { $0.id == step.operation }) {
                 output = teamTool(call, owner: request.owner, conversation: conversation)
             } else if step.operation.hasPrefix("mcp_") {

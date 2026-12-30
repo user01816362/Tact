@@ -31,6 +31,9 @@ struct ToolActivityDisclosure: View {
                 ForEach(steps) { step in
                     VStack(alignment: .leading, spacing: 6) {
                         StepLine(title: DisplayText.label(step.title), state: step.state)
+                        if let url = step.workflowURL {
+                            Link("Open on GitHub", destination: url)
+                        }
                         if step.unconfirmed {
                             Label("Check the destination before retrying. The action may have completed.", systemImage: "exclamationmark.triangle")
                                 .font(.footnote)
@@ -53,7 +56,7 @@ struct ToolActivityDisclosure: View {
                             }
                             .padding(.leading, 16)
                         }
-                        if let review = workspace.review, review.id == step.id {
+                        if let review = workspace.pendingReviews.first(where: { $0.id == step.id })?.request {
                             Button("Review action") { workspace.presentation = .toolReview(review) }
                         }
                     }

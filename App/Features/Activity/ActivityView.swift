@@ -6,19 +6,22 @@ struct ActivityView: View {
 
     var body: some View {
         @Bindable var workspace = workspace
-        let items = workspace.data.activity(running: workspace.running, waiting: workspace.review != nil)
+        let items = workspace.data.activity(running: workspace.running, waiting: workspace.pendingReview(in: workspace.running) != nil)
         let parallel = items.filter { workspace.parallelReplies[$0.conversationID] != nil && $0.status == "Running" }
         let recent = items.filter { !$0.isCurrent && $0.status != "Running" && (filter == nil || $0.kind == filter) }
         let current = items.first(where: \.isCurrent)
 
         NavigationStack {
             List {
-                if let review = workspace.review {
+                if !workspace.pendingReviews.isEmpty {
                     Section("Needs attention") {
-                        Button {
-                            workspace.presentation = .toolReview(review)
-                        } label: {
-                            LabeledContent(review.agentName, value: DisplayText.label(review.step.title))
+                        ForEach(workspace.pendingReviews) { pending in
+                            let review = pending.request
+                            Button {
+                                workspace.presentation = .toolReview(review)
+                            } label: {
+                                LabeledContent(review.agentName, value: DisplayText.label(review.step.title))
+                            }
                         }
                     }
                 }
@@ -35,14 +38,20 @@ struct ActivityView: View {
                 }
                 if !parallel.isEmpty {
                     Section("Parallel replies") {
-                        ForEach(parallel) { item in ActivityLink(item: item) }
+                        ForEach(parallel) { item in
+                            ActivityLink(item: item)
+                            if let progress = workspace.imageProgress[item.conversationID] {
+                                ProgressView(DisplayText.label(progress))
+                            }
+                            if let retry = workspace.parallelRetries[item.conversationID] { RetryStatus(notice: retry) }
+                        }
                     }
                 }
                 BrowserActivity()
                 if let current {
                     Section("In progress") {
                         ActivityLink(item: current)
-                        if let progress = workspace.imageProgress {
+                        if let progress = workspace.imageProgress[current.conversationID] {
                             ProgressView(DisplayText.label(progress))
                         }
                         if let retry = workspace.retry { RetryStatus(notice: retry) }

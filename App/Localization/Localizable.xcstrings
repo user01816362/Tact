@@ -1,6 +1,18 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Open a Swift file in Library to check syntax in Studio. Compiling a library requires a separate SDK.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"افتح ملف Swift في المكتبة لفحص الصياغة في Studio. تتطلب ترجمة المكتبة حزمة تطوير منفصلة."}}}},
+    "Compilation failed. Check the sources and SDK compatibility.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"فشلت الترجمة. تحقق من الملفات المصدرية وتوافق حزمة التطوير."}}}},
+    "Select a folder with 1–32 Swift files.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"اختر مجلدًا يحوي من ملف إلى ٣٢ ملف Swift."}}}},
+    "Select a complete iPhoneOS.sdk folder.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"اختر مجلد iPhoneOS.sdk كاملًا."}}}},
+    "Choose folder": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"اختيار مجلد"}}}},
+    "Export object file": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تصدير الملف الكائني"}}}},
+    "Compiling": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"جارٍ الترجمة"}}}},
+    "Choose a folder with 1–32 Swift files up to 64 KiB each and a trusted iPhoneOS SDK. Subfolders are skipped. Studio exports an ARM64 object without running it.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"اختر مجلدًا يحوي من ملف إلى ٣٢ ملف Swift، بحد أقصى ٦٤ كيلوبايت لكل ملف، وحزمة تطوير iPhoneOS موثوقة. يتجاهل Studio المجلدات الفرعية ويصدّر ملفًا كائنيًا لمعمارية ARM64 دون تشغيله."}}}},
+    "iPhoneOS SDK": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"حزمة تطوير iPhoneOS"}}}},
+    "Swift sources": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"ملفات Swift المصدرية"}}}},
+    "Compile Swift library": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"ترجمة مكتبة Swift"}}}},
+    "This identity already has a parallel task.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تعمل هذه الهوية على مهمة متزامنة بالفعل."}}}},
     "GitHub Actions": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"GitHub Actions"}}}},
     "Allow manual workflow runs": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"السماح بالتشغيل اليدوي لسير العمل"}}}},
     "Run unconfirmed. Check GitHub Actions before retrying.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"لم يتأكد التشغيل. تحقق من GitHub Actions قبل المحاولة مجددًا."}}}},

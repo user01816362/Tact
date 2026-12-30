@@ -15,6 +15,12 @@ extension Workspace {
             issue = error.localizedDescription
             return
         }
+        guard !data.chats.contains(where: { chat in
+            parallelReplies[chat.id] != nil && speakers.contains(where: { $0.id == chat.agent.id })
+        }) else {
+            issue = String(localized: "This identity already has a parallel task.")
+            return
+        }
         let providers = speakers.map { data.provider(for: $0.id) }
         guard providers.allSatisfy({ !$0.model.isEmpty && (try? $0.key().isEmpty) == false }) else {
             presentation = .providerSettings
