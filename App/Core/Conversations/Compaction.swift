@@ -1,10 +1,11 @@
 import Foundation
 
 extension Workspace {
-    func setCompaction(_ id: UUID, automatic: Bool? = nil, reset: Bool = false) {
-        guard running == nil, let i = data.chats.firstIndex(where: { $0.id == id && !$0.isChannel }) else { return }
+    func setCompaction(_ id: UUID, automatic: Bool? = nil, percent: Int? = nil, reset: Bool = false) {
+        guard running == nil, parallelReplies[id] == nil, let i = data.chats.firstIndex(where: { $0.id == id && !$0.isChannel }) else { return }
         let old = data.chats[i]
         if let automatic { data.chats[i].autoCompact = automatic }
+        if let percent, Conversation.thresholdRange.contains(percent) { data.chats[i].compactPercent = percent }
         if reset && old.turns.last?.recovery == nil { data.chats[i].summary = nil }
         if !save() { data.chats[i] = old }
     }
@@ -14,7 +15,7 @@ extension Workspace {
               chat.compactThrough != nil else { return }
         let provider = data.provider(for: chat.agent.id)
         guard let limit = provider.contextLimit, let used = chat.lastContext(for: provider),
-              Double(used) / Double(limit) >= 0.8 else { return }
+              used >= Conversation.trigger(limit: limit, percent: chat.threshold) else { return }
         compact(id)
     }
 

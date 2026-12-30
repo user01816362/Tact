@@ -17,8 +17,6 @@ struct Provider: Codable, Equatable {
     var name: String?
     var selection: ModelInfo?
     var effort: String?
-    var manualContextLimit: Int?
-    var manualEffort: Bool?
     var streamUsage: Bool?
 
     var url: URL? { Self.secureURL(endpoint) }
@@ -26,8 +24,6 @@ struct Provider: Codable, Equatable {
     private mutating func resetSelection() {
         selection = nil
         effort = nil
-        manualContextLimit = nil
-        manualEffort = nil
     }
 
     private var query: [String: Any] {

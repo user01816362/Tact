@@ -5,22 +5,16 @@ struct ModelChoice: Codable {
     let endpoint: String
     let model: ModelInfo
     let effort: String?
-    let contextLimit: Int?
-    let manualEffort: Bool?
 
     init(_ provider: Provider) {
         endpoint = provider.endpoint
         model = provider.selectedModel ?? ModelInfo(id: provider.model)
         effort = provider.effort
-        contextLimit = provider.manualContextLimit
-        manualEffort = provider.manualEffort
     }
 
     func applying(to connection: Provider) -> Provider {
         var result = connection
         result.select(model)
-        result.manualContextLimit = contextLimit
-        result.manualEffort = manualEffort
         result.effort = effort.flatMap { result.availableEfforts.contains($0) ? $0 : nil }
         return result
     }

@@ -5,20 +5,9 @@ struct ModelOptions: View {
 
     var body: some View {
         if !provider.model.isEmpty {
-            if let limit = provider.selectedModel?.contextLimit {
-                LabeledContent("Context window", value: limit.formatted())
-            } else {
-                TextField("Context limit in tokens (optional)", value: $provider.manualContextLimit, format: .number)
-                    .keyboardType(.numberPad)
-            }
-            if provider.canConfigureEffort {
-                Toggle("Supports reasoning effort", isOn: Binding(
-                    get: { provider.manualEffort == true },
-                    set: { enabled in
-                        provider.manualEffort = enabled
-                        if !enabled { provider.effort = nil }
-                    }
-                ))
+            LabeledContent("Context window", value: provider.contextLimit?.formatted() ?? String(localized: "Unknown"))
+            if provider.selectedModel?.allowsEffort == true && provider.availableEfforts.isEmpty {
+                LabeledContent("Reasoning effort", value: String(localized: "Provider default"))
             }
             if !provider.availableEfforts.isEmpty {
                 Picker("Reasoning effort", selection: $provider.effort) {

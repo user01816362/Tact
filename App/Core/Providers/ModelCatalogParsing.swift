@@ -33,9 +33,9 @@ extension ModelCatalog {
               let id = clean(String(resource.dropFirst("models/".count))),
               let methods = row["supportedGenerationMethods"] as? [String],
               methods.contains("generateContent") else { return nil }
-        let thinking = row["thinking"] as? Bool == true
+        let thinking = row["thinking"] as? Bool
         return ModelInfo(id: id, name: clean(row["displayName"]), contextLimit: limit(row["inputTokenLimit"]),
-                         efforts: thinking ? Provider.standardEfforts : [], allowsEffort: thinking)
+                         allowsEffort: thinking)
     }
 
     private func compatible(id: String, row: Fields) -> ModelInfo? {
@@ -48,19 +48,27 @@ extension ModelCatalog {
         let thinking = row["reasoning"] as? Fields
         let advertised = thinking?["supported_efforts"] as? [String] ?? row["supported_reasoning_efforts"] as? [String]
         let common = parameters?.contains("reasoning_effort") == true
-        let router = service == .openRouter && parameters?.contains("reasoning") == true
-        let supports: Bool? = parameters.map { _ in common || router }
+        let nested = parameters?.contains("reasoning") == true && (service == .openRouter || (service == .custom && !common && advertised != nil))
+        let supports: Bool? = parameters.map { _ in common || nested }
         let mandatory = thinking?["mandatory"] as? Bool == true
-        let choices = advertised ?? (common || router ? Provider.standardEfforts : [])
-        // A catalog can narrow the standardized choices independently for each model.
-        let efforts = ["none", "minimal", "low", "medium", "high", "xhigh", "max"].filter {
-            supports != false && choices.contains($0) && !(mandatory && $0 == "none")
+        // A support flag alone does not say which levels a model accepts.
+        let choices = Set((advertised ?? []).compactMap(clean))
+        let order = ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+        let efforts = choices.filter {
+            supports != false && !(mandatory && $0 == "none") &&
+                $0.wholeMatch(of: #/[a-zA-Z0-9_.-]{1,48}/#) != nil
+        }.sorted {
+            let a = order.firstIndex(of: $0) ?? order.count
+            let b = order.firstIndex(of: $1) ?? order.count
+            return a == b ? $0 < $1 : a < b
         }
-        let context = limit(row["context_length"]) ?? limit(row["context_window"]) ?? limit(row["max_input_tokens"])
+        let context = ["context_length", "context_window", "context_window_size", "max_context_length",
+                       "max_input_tokens", "inputTokenLimit"].lazy.compactMap { limit(row[$0]) }.first
         return ModelInfo(id: id, name: clean(row["name"]) ?? clean(row["display_name"]),
                          contextLimit: context, allowsImages: inputs?.contains("image"),
                          allowsTools: parameters?.contains("tools"), efforts: efforts,
-                         allowsEffort: advertised == nil ? supports : !efforts.isEmpty)
+                         allowsEffort: advertised == nil ? supports : !efforts.isEmpty, catalogLevels: true,
+                         nestedReasoning: nested)
     }
 
     private func clean(_ input: Any?) -> String? {

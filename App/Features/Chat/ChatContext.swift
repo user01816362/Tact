@@ -3,6 +3,7 @@ import SwiftUI
 struct ChatContext: View {
     @Environment(Workspace.self) private var workspace
     @Environment(\.dismiss) private var dismiss
+    @State private var refreshFailed = false
     let agentID: UUID
     let conversationID: UUID?
 
@@ -12,6 +13,10 @@ struct ChatContext: View {
         Form {
             Section {
                 ContextDisplayPicker()
+                if refreshFailed {
+                    Text("Couldn’t refresh model details. Showing saved information.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
                 LabeledContent("Model", value: provider.model.isEmpty ? String(localized: "None") : provider.model)
                 LabeledContent("Context window", value: provider.contextLimit?.formatted() ?? String(localized: "Unknown"))
                 if let count = chat?.lastContext(for: provider) {
@@ -27,11 +32,7 @@ struct ChatContext: View {
             }
             if let chat {
                 Section {
-                    Toggle("Compact automatically", isOn: Binding(
-                        get: { chat.autoCompact == true },
-                        set: { workspace.setCompaction(chat.id, automatic: $0) }
-                    ))
-                    .disabled(provider.contextLimit == nil && chat.autoCompact != true)
+                    CompactionControls(chat: chat, limit: provider.contextLimit)
                     Button("Compact now") { workspace.compact(chat.id); dismiss() }
                         .disabled(chat.compactThrough == nil)
                     if let summary = chat.summary {
@@ -40,11 +41,15 @@ struct ChatContext: View {
                             .disabled(chat.turns.last?.recovery != nil)
                     }
                 } footer: {
-                    Text("Automatic compaction runs at 80% of a known window when usage is reported. Each summary uses an extra model request. The latest exchange and the full transcript stay on this device.")
+                    Text("Automatic compaction uses the last reported request size. Each summary uses an extra model request. The latest exchange and the full transcript stay on this device.")
                 }
-                .disabled(workspace.running != nil)
+                .disabled(workspace.running != nil || workspace.parallelReplies[chat.id] != nil)
                 Section("Reported tokens") { TokenRows(usage: chat.reportedUsage) }
             }
+        }
+        .task(id: agentID) {
+            do { try await workspace.refreshModel(for: agentID) }
+            catch { if !Task.isCancelled { refreshFailed = true } }
         }
         .navigationTitle("Context and usage")
         .navigationBarTitleDisplayMode(.inline)

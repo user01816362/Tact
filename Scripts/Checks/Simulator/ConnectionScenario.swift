@@ -38,7 +38,7 @@ enum ConnectionScenario {
         try workspace.saveConnection(provider, token: "test", replacing: nil)
         defer { try? provider.save("") }
         var choice = provider
-        choice.manualContextLimit = 100
+        choice.select(ModelInfo(id: choice.model, contextLimit: 100))
         precondition(workspace.selectModel(choice, for: owner))
         let photo = ImageAttachment(jpeg: Data([1, 2, 3]))
         workspace.images[owner] = [photo]

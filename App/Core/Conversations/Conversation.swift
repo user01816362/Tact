@@ -25,6 +25,18 @@ struct Conversation: Identifiable, Codable {
     var followUps: [FollowUp]?
     var summary: Summary?
     var autoCompact: Bool?
+    var compactPercent: Int?
+
+    static let thresholdRange = 50...95
+    var threshold: Int {
+        guard let compactPercent, Self.thresholdRange.contains(compactPercent) else { return 80 }
+        return compactPercent
+    }
+
+    static func trigger(limit: Int, percent: Int) -> Int {
+        max(1, Int((Double(limit) * Double(percent) / 100).rounded(.up)))
+    }
+
     var compactionUsage: [TokenUsage]?
 
     struct Summary: Codable {

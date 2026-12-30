@@ -14,6 +14,12 @@ enum ProviderChecks {
             precondition(list.first == (order == .recent || order == .oldest ? first : second))
             precondition(order.arrange(list, active: second.endpoint, added: added, used: used).first == second)
         }
+        var chat = Conversation(agent: Agent())
+        precondition(chat.threshold == 80 && Conversation.trigger(limit: 101, percent: chat.threshold) == 81)
+        chat.compactPercent = 65
+        precondition(Conversation.trigger(limit: 16000, percent: chat.threshold) == 10400)
+        chat.compactPercent = 110
+        precondition(chat.threshold == 80)
         try routing()
         try capabilities()
         let choices = [ModelInfo(id: "a", contextLimit: 8192), ModelInfo(id: "b", contextLimit: 128000),
@@ -82,7 +88,7 @@ enum ProviderChecks {
           "nextPageToken":"cursor"}
         """.utf8))
         precondition(page.models.map(\.id) == ["text"] && page.next == "cursor")
-        precondition(page.models.first?.contextLimit == 9000 && page.models.first?.efforts == Provider.standardEfforts)
+        precondition(page.models.first?.contextLimit == 9000 && page.models.first?.efforts.isEmpty == true)
         var claude = Provider(endpoint: ProviderService.anthropic.endpoint!)
         let catalog = try ModelCatalog(provider: claude)
         let next = try catalog.request(token: "fixture", after: "next")
@@ -93,9 +99,8 @@ enum ProviderChecks {
         """.utf8))
         precondition(entries.next == "old" && entries.models.count == 1)
         claude.select(entries.models[0])
-        claude.manualEffort = true
         precondition(claude.selectedModel?.allowsImages == true && claude.contextLimit == 12345)
-        precondition(claude.availableEfforts.isEmpty && !claude.canConfigureEffort)
+        precondition(claude.availableEfforts.isEmpty)
     }
 
     private static func imagePayload() throws {
@@ -140,14 +145,31 @@ enum ProviderChecks {
         precondition(requestBody["reasoning_effort"] == nil && requestBody["stream_options"] == nil)
         provider.endpoint = "https://example.invalid/chat/completions"
         precondition(provider.effort == nil && provider.selection == nil)
-        provider.manualEffort = true
-        provider.manualContextLimit = 4000
+        let compatible = try ModelCatalog(provider: provider)
+        let models = try compatible.decode(Data("""
+        {"data":[{"id":"unknown","supported_parameters":["reasoning_effort"]},
+                 {"id":"sample","context_window_size":4000,"supported_reasoning_efforts":["medium","medium"]}]}
+        """.utf8)).models
+        provider.select(models[0])
+        precondition(provider.contextLimit == nil && provider.availableEfforts.isEmpty)
+        provider.select(models[1])
+        precondition(provider.contextLimit == 4000 && provider.availableEfforts == ["medium"])
         provider.effort = "medium"
         var custom: [String: Any] = ["model": provider.model, "stream": true]
         provider.applyOptions(to: &custom)
         precondition(custom["reasoning_effort"] as? String == "medium" && custom["stream_options"] == nil)
+        let nested = try compatible.decode(Data("""
+        {"data":[{"id":"nested","supported_parameters":["reasoning"],
+                  "reasoning":{"supported_efforts":["adaptive"]}}]}
+        """.utf8))
+        provider.select(nested.models[0])
+        provider.effort = "adaptive"
+        var nestedBody: [String: Any] = ["model": provider.model]
+        provider.applyOptions(to: &nestedBody)
+        precondition((nestedBody["reasoning"] as? [String: String])?["effort"] == "adaptive")
+        precondition(nestedBody["reasoning_effort"] == nil)
         provider.select(ModelInfo(id: "changed"))
-        precondition(provider.manualEffort == nil && provider.contextLimit == nil && provider.effort == nil)
+        precondition(provider.contextLimit == nil && provider.effort == nil)
         var direct = Provider(model: "fixture")
         var body: [String: Any] = ["model": direct.model, "stream": true]
         direct.effort = "high"

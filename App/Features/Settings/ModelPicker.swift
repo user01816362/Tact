@@ -62,7 +62,16 @@ struct ModelPicker: View {
                 .disabled(workspace.running != nil || selection.wrappedValue.model.isEmpty)
             }
         }
-        .onChange(of: workspace.data.connections) { choice = nil }
+        .task(id: agentID) {
+            guard choice == nil else { return }
+            do { try await workspace.refreshModel(for: agentID) }
+            catch {
+                if !Task.isCancelled {
+                    failure = String(localized: "Couldn’t refresh model details. Showing saved information.")
+                }
+            }
+        }
+        .onChange(of: workspace.data.connections.map(\.endpoint)) { choice = nil }
         .navigationDestination(isPresented: $choosing) {
             if let account {
                 LiveModelList(provider: account, token: key) { model in

@@ -1,6 +1,11 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Automatic compaction uses the last reported request size. Each summary uses an extra model request. The latest exchange and the full transcript stay on this device.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يعتمد التلخيص التلقائي على آخر حجم طلب أبلغ عنه المزوّد. يستخدم كل ملخص طلبًا إضافيًا. تبقى أحدث محادثة والسجل الكامل على هذا الجهاز."}}}},
+    "Couldn’t refresh model details. Showing saved information.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تعذّر تحديث تفاصيل النموذج. تُعرض المعلومات المحفوظة."}}}},
+    "Automatic compaction needs a model limit from the provider.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يتطلب التلخيص التلقائي تحديد المزوّد لسعة النموذج."}}}},
+    "Token threshold": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"حد الرموز"}}}},
+    "Compact at": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"التلخيص عند"}}}},
     "Group member": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"عضو في المجموعة"}}}},
     "Folder size includes saved memory and system images. Chats, attachments and browser data are stored separately.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يشمل حجم المجلد الذاكرة المحفوظة وصور الأنظمة. تُحفظ المحادثات والمرفقات وبيانات المتصفح بشكل منفصل."}}}},
     "Storage unavailable": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"التخزين غير متاح"}}}},
