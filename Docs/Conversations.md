@@ -30,11 +30,11 @@ Filter the fetched list by tools, images or reasoning effort. Combine search and
 
 Tact follows your iOS language preference. To switch between English and Arabic, open the Tact page under **Settings → Apps** and choose a language. Bot names, message content and model IDs stay as written.
 
-When a profile has no account, choose **Add provider** in New chat. You can also tap **Choose model** above the message field. For a new account, select a service or **Custom provider**, name the connection, enter an HTTPS base URL or chat endpoint and supply the API key. Tap **Find models** to fetch the live catalog. Select a model and save. Tap a saved connection to set the profile default. Its info button edits the connection. Changing the address clears the key in the editor.
+When a profile has no account, choose **Add provider** in New chat. You can also tap **Choose model** above the message field. For a new account, select a service or **Custom provider**, name the connection, enter an HTTPS base URL or chat endpoint and supply the API key. Tap **Verify** to fetch the live catalog. This checks catalog access without sending a chat. If the model field is empty, Tact suggests the first model reporting tool support or the first ID alphabetically. Review the ID, then tap **Save** or **Choose model**. You can also save offline with a valid HTTPS address, key and manually entered model ID. Tap a saved connection to set the profile default. Its info button edits the connection. Changing the address clears the key in the editor.
 
 For an individual agent or bot, tap the model above the field, choose a saved provider, select a model and tap **Use model**. This selection also follows the speaker into groups. **Use profile default** clears the override. Switching endpoints can send existing conversation text to another service.
 
-The presets use Chat Completions compatibility endpoints. Model availability and tool support vary by account. If **Find models** fails, enter a model ID from the provider. An HTTP 401 usually means the key needs attention. If a model rejects a tool request, try **Chat only** in a new conversation.
+The presets use Chat Completions compatibility endpoints. Model availability and tool support vary by account. If **Verify** fails, enter a model ID from the provider. An HTTP 401 usually means the key needs attention. If a model rejects a tool request, try **Chat only** in a new conversation.
 
 ## Work in a direct chat
 

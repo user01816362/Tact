@@ -1,6 +1,11 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "This model ID is missing from the list. Choose another or keep the manual ID.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"معرّف النموذج غير موجود في القائمة. اختر نموذجًا آخر أو احتفظ بالمعرّف اليدوي."}}}},
+    "Verify loads the model list without sending a chat. To save offline, enter the model ID yourself.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يجلب التحقق قائمة النماذج دون إرسال رسالة. للحفظ دون اتصال، أدخل معرّف النموذج يدويًا."}}}},
+    "Verify": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تحقق"}}}},
+    "Models found": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"النماذج المتاحة"}}}},
+    "Enter a provider name": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أدخل اسم المزوّد"}}}},
     "Compacting": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"جارٍ اختصار السياق"}}}},
     "Tokens": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الرموز"}}}},
     "Percentage": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"نسبة مئوية"}}}},

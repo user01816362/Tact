@@ -3,6 +3,7 @@ import SwiftUI
 struct LiveModelList: View {
     let provider: Provider
     let token: String
+    var initialModels: [ModelInfo]? = nil
     let select: (ModelInfo) -> Void
     @State private var models: [ModelInfo] = []
     private enum Capability { case all, tools, images, effort }
@@ -11,7 +12,7 @@ struct LiveModelList: View {
     @State private var search = ""
     @State private var loading = true
     @State private var issue: String?
-    @State private var refresh = UUID()
+    @State private var refresh: UUID?
     @State private var manual = ""
     @State private var entering = false
 
@@ -72,6 +73,11 @@ struct LiveModelList: View {
             }
         }
         .task(id: refresh) {
+            if refresh == nil, let initialModels {
+                models = initialModels
+                loading = false
+                return
+            }
             loading = true
             issue = nil
             models = []

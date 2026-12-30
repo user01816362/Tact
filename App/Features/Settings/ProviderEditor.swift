@@ -9,25 +9,37 @@ struct ProviderEditor: View {
     @State private var errorMessage = ""
     @State private var loaded = false
     @State private var choosing = false
+    @State private var catalog: [ModelInfo]?
+    @State private var request: UUID?
+
+    private var token: String { key.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var normalized: Provider? {
         guard let url = Provider.chatEndpoint(provider.endpoint) else { return nil }
         var value = provider
-        value.endpoint = url
+        if value.endpoint != url {
+            value.endpoint = url
+            if let selected = provider.selectedModel { value.select(selected) }
+        }
+        value.model = value.model.trimmingCharacters(in: .whitespacesAndNewlines)
         return value
     }
 
     var body: some View {
         Form {
             Section {
-                TextField("Provider name", text: Binding(
-                    get: { provider.name ?? "" }, set: { provider.name = $0 }
-                ), prompt: Text(provider.displayName))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Provider name").font(.caption).foregroundStyle(.secondary)
+                    TextField("Provider name", text: Binding(
+                        get: { provider.name ?? "" }, set: { provider.name = $0 }
+                    ), prompt: Text("Enter a provider name"))
+                }
                 TextField("HTTPS endpoint", text: Binding(
                     get: { provider.endpoint },
                     set: { next in
                         // A credential must never follow an edit to a different destination.
                         if next != provider.endpoint {
+                            resetDiscovery()
                             key = ""
                             provider.model = ""
                             provider.endpoint = next
@@ -37,6 +49,17 @@ struct ProviderEditor: View {
                 .keyboardType(.URL)
                 .environment(\.layoutDirection, .leftToRight)
                 SecureField("API key", text: $key).textContentType(.password)
+                    .onChange(of: key) { resetDiscovery() }
+                Button("Verify") {
+                    resetDiscovery()
+                    request = UUID()
+                }
+                .disabled(normalized == nil || token.isEmpty || request != nil)
+                if request != nil { ProgressView("Finding models…") }
+                if let catalog {
+                    LabeledContent("Models found", value: catalog.count.formatted())
+                }
+                if !errorMessage.isEmpty { Text(DisplayText.label(errorMessage)).foregroundStyle(.red) }
             } header: {
                 Text("Connection")
             } footer: {
@@ -47,13 +70,17 @@ struct ProviderEditor: View {
                 }
             }
             Section {
+                TextField("Model ID", text: $provider.model)
+                    .environment(\.layoutDirection, .leftToRight)
                 Button { choosing = true } label: {
-                    LabeledContent("Model", value: provider.model.isEmpty ? String(localized: "Find models") : provider.model)
+                    Label("Choose model", systemImage: "list.bullet")
                 }
-                .disabled(normalized == nil || key.isEmpty)
+                .disabled(normalized == nil || token.isEmpty || request != nil)
                 ModelOptions(provider: $provider)
+            } header: {
+                Text("Model")
             } footer: {
-                Text("Model lists come from the selected service. If discovery is unavailable you can enter the ID in the picker.")
+                Text("Verify loads the model list without sending a chat. To save offline, enter the model ID yourself.")
             }
             Section("Requests") {
                 Toggle("Stream agent responses", isOn: Binding(
@@ -65,7 +92,6 @@ struct ProviderEditor: View {
                     ))
                 }
             }
-            if !errorMessage.isEmpty { Text(DisplayText.label(errorMessage)).foregroundStyle(.red) }
         }
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
@@ -78,12 +104,16 @@ struct ProviderEditor: View {
                     guard var account = normalized else { return }
                     account.name = account.name?.trimmingCharacters(in: .whitespacesAndNewlines)
                     do {
-                        try workspace.saveConnection(account, token: key, replacing: original)
+                        try workspace.saveConnection(account, token: token, replacing: original)
                         dismiss()
                     } catch { errorMessage = error.localizedDescription }
                 }
-                .disabled(workspace.running != nil || key.isEmpty || normalized == nil || provider.model.isEmpty)
+                .disabled(workspace.running != nil || token.isEmpty || request != nil || normalized?.model.isEmpty != false)
             }
+        }
+        .task(id: request) {
+            guard let id = request, let account = normalized else { return }
+            await verify(account, id: id)
         }
         .onAppear {
             guard !loaded else { return }
@@ -95,12 +125,43 @@ struct ProviderEditor: View {
         }
         .navigationDestination(isPresented: $choosing) {
             if let account = normalized {
-                LiveModelList(provider: account, token: key) { model in
+                LiveModelList(provider: account, token: token, initialModels: catalog) { model in
                     provider = account
                     provider.select(model)
                     choosing = false
                 }
             }
+        }
+    }
+
+    private func resetDiscovery() {
+        request = nil
+        catalog = nil
+        errorMessage = ""
+    }
+
+    private func verify(_ account: Provider, id: UUID) async {
+        defer { if request == id { request = nil } }
+        do {
+            let models = try await account.models(token: token)
+            guard !Task.isCancelled, request == id, normalized?.endpoint == account.endpoint else { return }
+            guard let first = models.first else {
+                errorMessage = String(localized: "No models returned. Enter a model ID.")
+                return
+            }
+            provider.endpoint = account.endpoint
+            catalog = models
+            let current = provider.model.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let match = models.first(where: { $0.id == current }) {
+                provider.select(match)
+            } else if current.isEmpty {
+                provider.select(models.first(where: { $0.allowsTools == true }) ?? first)
+            } else {
+                errorMessage = String(localized: "This model ID is missing from the list. Choose another or keep the manual ID.")
+            }
+        } catch {
+            guard !Task.isCancelled, request == id else { return }
+            errorMessage = error.localizedDescription
         }
     }
 }
