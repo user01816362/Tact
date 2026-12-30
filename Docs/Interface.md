@@ -162,3 +162,7 @@ Run [`Scripts/check.sh`](../Scripts/check.sh) for Swift parser, workflow YAML an
 
 [^localization]: Apple, [Localizing and varying text with a string catalog](https://developer.apple.com/documentation/xcode/localizing-and-varying-text-with-a-string-catalog), accessed 2026-12-28.
 [^rtl]: Apple, [Right to left](https://developer.apple.com/design/human-interface-guidelines/right-to-left), accessed 2026-12-28.
+
+## Identity editor
+
+Choose **Icon** in an agent or bot profile. Search by English SF Symbol name or enter an exact newer name. The index comes from [SFSafeSymbols 7.0.0](https://github.com/SFSafeSymbols/SFSafeSymbols/tree/7.0.0) under its [MIT license](../App/Resources/SymbolNamesLicense.txt). iOS supplies the images. Initials remain available. Choose a preset or use the system color picker to save an opaque sRGB color. The selection ring and symbol use adaptive foreground colors.

@@ -42,13 +42,7 @@ struct CompilerSettings: View {
                     Text("Checks one valid and one invalid Swift sample. Source stays on this device.")
                 }
             }
-            Section {
-                Link(destination: StudioInstallation.release) {
-                    Label("Studio and compiler downloads", systemImage: "arrow.up.right.square")
-                }
-            } footer: {
-                Text("Open a Swift file in Library to check syntax in Studio. Compiling a library requires a separate SDK.")
-            }
+            StudioInstaller()
         }
         .navigationTitle("Developer tools")
         .navigationBarTitleDisplayMode(.inline)

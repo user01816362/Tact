@@ -65,7 +65,6 @@ extension Workspace {
         groupDrafts.removeAll()
         queueAccess.removeAll()
         cleanImages()
-        publishSnapshot()
     }
 
     func branch(_ turn: Turn, retry: Bool) {

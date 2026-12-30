@@ -27,7 +27,7 @@ jobs:
     env:
       REUSE_COMPILER: ${{ inputs.reuse }}
       IOS_MIN_VERSION: '27.0'
-      FRAMEWORK_NAME: LCToolchain
+      FRAMEWORK_NAME: TCToolchain
       CMAKE_POLICY_VERSION_MINIMUM: '3.5'
     outputs:
       swift: ${{ steps.version.outputs.swift }}
@@ -73,13 +73,13 @@ jobs:
       - if: inputs.studio
         run: |
           brew install xcodegen
-          bash Scripts/archive.sh "$TOOLCHAIN_WORK/stage/LCToolchain.framework"
+          bash Scripts/archive.sh "$TOOLCHAIN_WORK/stage/TCToolchain.framework"
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: compiler
           compression-level: 0
           path: |
-            LCToolchain-*.zip*
+            TCToolchain-*.zip*
             Tact+Studio.ipa*
   release:
     if: inputs.publish && github.ref == 'refs/heads/main'

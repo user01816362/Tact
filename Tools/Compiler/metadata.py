@@ -15,7 +15,7 @@ required = {
     "CFBundlePackageType": "FMWK",
     "CFBundleSupportedPlatforms": ["iPhoneOS"],
     "MinimumOSVersion": env["IOS_MIN_VERSION"],
-    "LCSwiftReleaseTag": tag,
+    "TCSwiftReleaseTag": tag,
 }
 if len(sys.argv) == 3:
     path.write_bytes(plistlib.dumps({
@@ -25,7 +25,7 @@ if len(sys.argv) == 3:
         "CFBundleInfoDictionaryVersion": "6.0",
         "CFBundleShortVersionString": tag.split("-")[1],
         "CFBundleVersion": env["GITHUB_RUN_NUMBER"],
-        "LCBuiltWithSDKVersion": sys.argv[2],
+        "TCBuiltWithSDKVersion": sys.argv[2],
         "TactCompilerRevision": env["GITHUB_SHA"],
         "TactCompilerABI": 2,
     }))
@@ -34,7 +34,7 @@ else:
     for key, value in required.items():
         if info.get(key) != value:
             sys.exit(f"Expected {key} = {value}, got {info.get(key)}. Run a source build.")
-    sdk = info.get("LCBuiltWithSDKVersion", "")
+    sdk = info.get("TCBuiltWithSDKVersion", "")
     if not re.fullmatch(r"[0-9]+(\.[0-9]+)*", sdk) or int(sdk.split(".")[0]) < 27:
         sys.exit("Missing or incompatible compiler build SDK")
     if info.get("TactCompilerABI", 2) != 2:

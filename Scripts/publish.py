@@ -50,9 +50,9 @@ if channel == "nightly":
     detail = "Unsigned iOS 27 IPA. Sign before installing."
 else:
     swift = env["SWIFT_TAG"]
-    names = {f"LCToolchain-{swift}.framework.zip": "LCToolchain.framework.zip"}
+    names = {f"TCToolchain-{swift}.framework.zip": "TCToolchain.framework.zip"}
     if env["XCFRAMEWORK"] == "true":
-        names[f"LCToolchain-{swift}.xcframework.zip"] = "LCToolchain.xcframework.zip"
+        names[f"TCToolchain-{swift}.xcframework.zip"] = "TCToolchain.xcframework.zip"
     if env["STUDIO"] == "true":
         names["Tact+Studio.ipa"] = "Tact+Studio.ipa"
     title = "Tact Compiler"
@@ -76,7 +76,7 @@ for source, name in names.items():
     files[check.name] = hashlib.sha256(check.read_bytes()).hexdigest()
 
 if channel == "compiler":
-    notes += f"\n\nFramework SHA-256 {files['LCToolchain.framework.zip']}"
+    notes += f"\n\nFramework SHA-256 {files['TCToolchain.framework.zip']}"
 
 tags = json.loads(gh("release", "list", "--limit", "1000", "--json", "tagName"))
 if channel not in {item["tagName"] for item in tags}:
@@ -93,8 +93,11 @@ if old_sha != sha and api(f"compare/{old_sha}...{sha}")["status"] != "ahead":
     raise RuntimeError("Refusing to move the channel backwards")
 previous = assets()
 if channel == "compiler" and env["REUSE_COMPILER"] == "true":
-    framework = "LCToolchain.framework.zip"
-    if previous[framework]["digest"] != "sha256:" + files[framework]:
+    framework = "TCToolchain.framework.zip"
+    if framework not in previous:
+        if previous.get("LCToolchain.framework.zip", {}).get("digest") != "sha256:9e8d36fa92c3760c53296eae837981fc8457c166e61d91862645906cd5e6eaed":
+            raise RuntimeError("Unexpected framework before migration")
+    elif previous[framework]["digest"] != "sha256:" + files[framework]:
         raise RuntimeError("Compiler changed during packaging. Run again with the current release.")
 pending = f"pending-{identity}-"
 backup = f"previous-{identity}-"

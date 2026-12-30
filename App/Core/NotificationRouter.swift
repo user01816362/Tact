@@ -8,6 +8,12 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         self.open = open
     }
 
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        guard notification.request.content.userInfo["foreground"] as? Bool == true else { return [] }
+        return [.banner, .list, .sound]
+    }
+
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
               let route = ActivityRoute(response.notification.request.identifier) else { return }
@@ -33,6 +39,16 @@ extension Profiles {
         workspace.tab = .activity
         workspace.presentation = nil
         workspace.activityRoute = nil
+        if route.conversation == route.task, workspace.data.schedules?.contains(where: { $0.id == route.task }) == true {
+            workspace.activityRoute = route
+            return
+        }
+        if workspace.data.rooms?.contains(where: { room in
+            room.id == route.conversation && room.deliveries?.contains(where: { $0.id == route.task }) == true
+        }) == true {
+            workspace.activityRoute = route
+            return
+        }
         guard workspace.data.activity(running: workspace.running, waiting: workspace.pendingReview(in: workspace.running) != nil)
             .contains(where: { $0.id == route.task && $0.conversationID == route.conversation }) else { return }
         workspace.activityRoute = route

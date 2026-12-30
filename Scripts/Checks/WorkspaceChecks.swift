@@ -26,6 +26,8 @@ enum WorkspaceChecks {
         let complete = ActivityRoute(profile: route.profile, conversation: route.conversation, task: route.task)
         precondition(complete != route && ActivityRoute(complete.identifier) == complete)
         let launch = ContainerLaunch(registry: "docker.io", repository: "library/example", tag: "1.0")!
+        precondition(launch.installCommand.hasPrefix("docker image pull --quiet docker.io/library/example:1.0"))
+        precondition(!launch.installCommand.contains("container run"))
         precondition(launch.command.contains("--network=none") && launch.command.contains("--cap-drop=ALL"))
         precondition(ContainerLaunch(registry: "docker.io", repository: "library/example", tag: "tag;echo") == nil)
         precondition(ContainerLaunch(registry: "docker.io", repository: "library/../other", tag: "1") == nil)

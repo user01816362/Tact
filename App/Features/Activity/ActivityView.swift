@@ -52,6 +52,7 @@ struct ActivityView: View {
                         ForEach(workspace.terminals) { shell in TerminalLink(shell: shell) }
                     }
                 }
+                ActivityInbox()
                 BrowserActivity()
                 if let current {
                     Section("In progress") {
@@ -69,7 +70,8 @@ struct ActivityView: View {
                 }
             }
             .overlay {
-                if parallel.isEmpty && workspace.terminals.isEmpty && workspace.pages.isEmpty && current == nil && recent.isEmpty &&
+                if workspace.activityCounts.inbox == 0 && workspace.data.schedules?.isEmpty != false &&
+                    parallel.isEmpty && workspace.terminals.isEmpty && workspace.pages.isEmpty && current == nil && recent.isEmpty &&
                     !workspace.data.chats.contains(where: { $0.followUps?.isEmpty == false }) {
                     if filter != nil {
                         ContentUnavailableView {
@@ -87,6 +89,14 @@ struct ActivityView: View {
                 if route.profile == workspace.profile,
                    let item = items.first(where: { $0.id == route.task && $0.conversationID == route.conversation }) {
                     ActivityDestination(item: item)
+                } else if route.profile == workspace.profile, route.conversation == route.task,
+                          let prompt = workspace.data.schedules?.first(where: { $0.id == route.task }),
+                          let owner = workspace.data.identity(for: prompt.owner) {
+                    ScheduledPromptsView(owner: owner)
+                } else if route.profile == workspace.profile, workspace.data.rooms?.contains(where: { room in
+                    room.id == route.conversation && room.deliveries?.contains(where: { $0.id == route.task }) == true
+                }) == true {
+                    GroupInbox(id: route.conversation)
                 }
             }
             .navigationTitle("Activity")

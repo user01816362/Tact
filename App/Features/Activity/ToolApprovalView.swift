@@ -85,7 +85,7 @@ struct ToolApprovalView: View {
                     .disabled(feedback.count > 500)
                     if !hasFeedback {
                         Button("Allow once") { onDecision(.allowOnce) }
-                            .buttonStyle(.glassProminent)
+                            .tactPrimaryAction()
                     } else {
                         Text("\(feedback.count)/500").font(.caption.monospacedDigit())
                     }

@@ -134,7 +134,7 @@ int clangMain(llvm::ArrayRef<const char *> rawArgs) {
 
   auto diags = makeDriverDiagnostics();
   clang::driver::Driver theDriver(clangExe, OTC_DEFAULT_TRIPLE, *diags.engine);
-  theDriver.setTitle("LCToolchain clang");
+  theDriver.setTitle("TCToolchain clang");
 
   std::unique_ptr<clang::driver::Compilation> comp(
       theDriver.BuildCompilation(driverArgs));

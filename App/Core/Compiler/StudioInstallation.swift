@@ -12,7 +12,7 @@ struct StudioInstallation: Sendable {
 
     private init() {
         let manager = FileManager.default
-        guard let folder = Bundle.main.privateFrameworksURL?.appending(path: "LCToolchain.framework"),
+        guard let folder = Bundle.main.privateFrameworksURL?.appending(path: "TCToolchain.framework"),
               manager.fileExists(atPath: folder.path) else {
             executable = nil
             swift = nil
@@ -21,11 +21,11 @@ struct StudioInstallation: Sendable {
             return
         }
 
-        let binary = folder.appending(path: "LCToolchain")
+        let binary = folder.appending(path: "TCToolchain")
         executable = binary
         let info = Bundle(url: folder)?.infoDictionary
-        swift = info?["LCSwiftReleaseTag"] as? String
-        sdk = info?["LCBuiltWithSDKVersion"] as? String
+        swift = info?["TCSwiftReleaseTag"] as? String
+        sdk = info?["TCBuiltWithSDKVersion"] as? String
         let required = [
             "ResourceDir/clang/include/stddef.h",
             "ResourceDir/libclang_rt.ios.a.lzfse",
@@ -33,7 +33,7 @@ struct StudioInstallation: Sendable {
             "Plugins/libSwiftInProcPluginServer.dylib"
         ]
         var issues = required.filter { !manager.isReadableFile(atPath: folder.appending(path: $0).path) }
-        if !manager.isExecutableFile(atPath: binary.path) { issues.append("LCToolchain") }
+        if !manager.isExecutableFile(atPath: binary.path) { issues.append("TCToolchain") }
         if swift == nil || sdk == nil || info?["MinimumOSVersion"] as? String != "27.0" {
             issues.append("Compatible compiler metadata")
         }

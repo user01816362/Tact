@@ -53,7 +53,7 @@ struct BotsView: View {
                         } description: {
                             Text("Chat with one bot or bring several into a group.")
                         } actions: {
-                            Button("New bot", systemImage: "plus") { creating = true }.buttonStyle(.glassProminent)
+                            Button("New bot", systemImage: "plus") { creating = true }.tactPrimaryAction()
                             Button("New group", systemImage: "person.2.badge.plus") { creatingGroup = true }
                         }
                     }

@@ -10,7 +10,7 @@ extension Workspace {
                                    endpoint: provider.endpoint, model: provider.model, prompt: text, date: date)
         let previous = data.schedules
         data.schedules = (previous ?? []) + [item]
-        if save() { return true }
+        if save() { updateReminder(item); return true }
         data.schedules = previous
         return false
     }
@@ -18,7 +18,8 @@ extension Workspace {
     func cancelSchedule(_ id: UUID) {
         let previous = data.schedules
         data.schedules?.removeAll { $0.id == id }
-        if !save() { data.schedules = previous }
+        guard save() else { data.schedules = previous; return }
+        if let old = previous?.first(where: { $0.id == id }) { updateReminder(old) }
     }
 
     func runDuePrompt() {
@@ -40,6 +41,7 @@ extension Workspace {
         // run() saves the queue removal and the new turn together before the first request.
         let previous = data.schedules
         data.schedules?.remove(at: index)
-        if !run(item.prompt, in: chat, provider: provider) { data.schedules = previous }
+        guard run(item.prompt, in: chat, provider: provider) else { data.schedules = previous; return }
+        updateReminder(item)
     }
 }

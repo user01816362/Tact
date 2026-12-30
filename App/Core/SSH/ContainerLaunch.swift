@@ -13,6 +13,10 @@ struct ContainerLaunch: Sendable {
         name = "tact-" + id.uuidString.lowercased()
     }
 
+    var installCommand: String {
+        "docker image pull --quiet " + image + " && docker image inspect --format '{{.Id}}' " + image
+    }
+
     var command: String {
         "docker container run --detach --pull=always --name " + name
             + " --network=none --cap-drop=ALL --security-opt=no-new-privileges"

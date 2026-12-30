@@ -30,7 +30,7 @@ struct NewChatOptions: View {
                 Text("Add your API key and choose a model. You can write a draft before connecting.")
             } actions: {
                 Button("Add provider") { workspace.presentation = .providerSettings }
-                    .buttonStyle(.glassProminent)
+                    .tactPrimaryAction()
                     .disabled(workspace.running != nil)
             }
         } else if !recent.isEmpty {

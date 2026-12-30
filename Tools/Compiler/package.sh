@@ -5,7 +5,7 @@ FW_DIR="$TOOLCHAIN_WORK/stage/${FRAMEWORK_NAME}.framework"
 XC_OUT="$TOOLCHAIN_WORK/stage/${FRAMEWORK_NAME}.xcframework"
 rm -rf "$XC_OUT"
 # Keep the original bytes and digest when refreshing just the Studio app.
-if [[ "$REUSE_COMPILER" == true ]]; then
+if [[ "$REUSE_COMPILER" == true && ! -f "$TOOLCHAIN_WORK/migrated" ]]; then
   cp "$TOOLCHAIN_WORK/$FRAMEWORK_NAME.framework.zip" "$FRAMEWORK_NAME-$SWIFT_TAG.framework.zip"
 else
   ditto -c -k --sequesterRsrc --keepParent "$FW_DIR" "${FRAMEWORK_NAME}-${SWIFT_TAG}.framework.zip"

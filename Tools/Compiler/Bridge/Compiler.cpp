@@ -1,5 +1,5 @@
 // Adapted for Tact from user01816362/LiveContainer cf50daa, build-toolchain.yml (AGPL-3.0).
-// In-process C ABI bridge exported by LCToolchain.framework:
+// In-process C ABI bridge exported by TCToolchain.framework:
 //   int otc_frontend(int argc, const char * const *argv);
 //   int otc_clang(int argc, const char * const *argv);
 //   int otc_link(int argc, const char * const *argv);

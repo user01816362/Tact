@@ -63,13 +63,10 @@ struct WorkspaceView: View {
         } message: {
             Text(DisplayText.label(workspace.issue ?? ""))
         }
-        .onChange(of: [workspace.running, workspace.review?.id, workspace.profile], initial: true) {
-            workspace.publishSnapshot()
+        .onChange(of: workspace.activityCounts, initial: true) {
+            if profiles.current == workspace.profile { workspace.publishSnapshot() }
         }
-        .onChange(of: workspace.parallelReplies.count) { workspace.publishSnapshot() }
-        .onChange(of: workspace.data.chats.count + (workspace.data.rooms?.count ?? 0)) {
-            workspace.publishSnapshot()
-        }
+        .onChange(of: workspace.profile) { workspace.publishSnapshot() }
         .onChange(of: phase) { if phase != .active { workspace.speech.stop() } }
         .onChange(of: workspace.tab) { workspace.speech.stop() }
         .task(id: phase == .active && workspace.data.schedules?.isEmpty == false ? workspace.profile : nil) {

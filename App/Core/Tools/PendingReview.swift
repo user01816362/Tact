@@ -1,7 +1,9 @@
 import Foundation
+import UserNotifications
 
 struct PendingReview: Identifiable {
     let conversation: UUID
+    let route: ActivityRoute
     let request: ToolReview
     let continuation: CheckedContinuation<ToolDecision, Never>
     var id: UUID { request.id }
@@ -23,9 +25,10 @@ extension Workspace {
               let turn = data.chats.first(where: { $0.id == conversation })?.turns.last else { return .deny("") }
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
-                pendingReviews.append(PendingReview(conversation: conversation, request: request, continuation: continuation))
-                notify("Approval needed", route: ActivityRoute(profile: profile, conversation: conversation,
-                                                               task: turn.id, approval: request.id))
+                let route = ActivityRoute(profile: profile, conversation: conversation, task: turn.id, approval: request.id)
+                pendingReviews.append(PendingReview(conversation: conversation, route: route, request: request,
+                                                    continuation: continuation))
+                notify("Approval needed", route: route)
                 if presentation == nil { presentation = .toolReview(request) }
             }
         } onCancel: {
@@ -37,6 +40,9 @@ extension Workspace {
         guard let index = pendingReviews.firstIndex(where: { $0.id == id }) else { return }
         let pending = pendingReviews.remove(at: index)
         if case .toolReview(let displayed) = presentation, displayed.id == id { presentation = nil }
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [pending.route.identifier])
+        center.removeDeliveredNotifications(withIdentifiers: [pending.route.identifier])
         pending.continuation.resume(returning: result)
     }
 

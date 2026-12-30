@@ -15,6 +15,14 @@ struct Archive: Codable {
     var schedules: [ScheduledPrompt]?
     var builds: [StudioBuild]?
     var notifications: Bool?
+    var scheduleAlerts: Bool?
+    var inboxAlerts: Bool?
+    var approvalAlerts: Bool?
+    var resultAlerts: Bool?
+    var failureAlerts: Bool?
+    var privateAlerts: Bool?
+    var alertSound: Bool?
+    var foregroundAlerts: Bool?
     var clearCache: Bool?
     var rooms: [BotRoom]?
     var sources: [ImageSource]?

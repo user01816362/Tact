@@ -73,3 +73,7 @@ The [registry catalog](../App/Core/Systems/OperatingSystemCatalog.swift), [OCI d
 - [Docker Hub list repository tags](https://docs.docker.com/reference/api/hub/latest/operations/ListRepositoryTags/)
 - [OCI image layout specification](https://github.com/opencontainers/image-spec/blob/main/image-layout.md)
 - [OCI Distribution HTTP API](https://distribution.github.io/distribution/spec/api/)
+
+## Install on a server
+
+After fetching registry versions, choose a tag and **Install on server**. Pick a connected host and confirm its name and image. Docker pulls the host-compatible image directly and returns its image ID. This requires Docker on the SSH host. No manual archive transfer or container launch is required. **Run on server** separately pulls and starts a container. The local archive option saves files without starting a guest.

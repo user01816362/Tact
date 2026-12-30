@@ -64,6 +64,7 @@ import WebKit
         guard let i = entries.firstIndex(where: { $0.id == current }) else { return }
         entries[i].name = name
         active.noticeName = name
+        active.refreshReminders()
         persist()
     }
 
@@ -83,10 +84,18 @@ extension Workspace {
     func notify(_ status: String, approval: UUID? = nil, route: ActivityRoute? = nil) {
         lastResult = status
         guard data.notifications == true else { return }
+        let approvalNeeded = route?.approval != nil || approval != nil
+        let success = status == "Task completed" || status == "Channel reply sent"
+        let enabled: Bool?
+        if status == "New group delivery" { enabled = data.inboxAlerts == true }
+        else { enabled = approvalNeeded ? data.approvalAlerts : (success ? data.resultAlerts : data.failureAlerts) }
+        guard enabled != false else { return }
         let content = UNMutableNotificationContent()
-        content.title = noticeName
+        content.title = data.privateAlerts == true ? "Tact" : noticeName
         content.body = DisplayText.label(status)
-        content.sound = .default
+        content.threadIdentifier = profile.uuidString
+        content.userInfo = ["foreground": data.foregroundAlerts == true]
+        if data.alertSound != false { content.sound = .default }
         let identifier = route?.identifier ?? notificationRoute(approval: approval)?.identifier ?? profile.uuidString
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request, withCompletionHandler: nil)

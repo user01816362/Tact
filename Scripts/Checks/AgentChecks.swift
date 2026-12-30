@@ -3,6 +3,22 @@ import Foundation
 enum AgentChecks {
     @MainActor
     static func verify() async throws {
+        let download = "https://github.com/user01816362/Tact/releases/download/compiler/Tact%2BStudio.ipa"
+        let ipa = StudioRelease.Asset(name: "Tact+Studio.ipa", state: "uploaded", size: 123, browser_download_url: download)
+        let framework = StudioRelease.Asset(name: "TCToolchain.framework.zip", state: "uploaded", size: 42, browser_download_url: "")
+        let release = StudioRelease(tag_name: "compiler", draft: false, assets: [ipa, framework])
+        let link = release.installer.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false) }
+        precondition(link?.scheme == "altstore" && link?.host == "install" && link?.queryItems?.first?.value == download)
+        precondition(StudioRelease(tag_name: "compiler", draft: true, assets: [ipa, framework]).installer == nil)
+        precondition(StudioRelease(tag_name: "compiler", draft: false, assets: [ipa]).installer == nil)
+        let legacySummary = Data(#"{"chats":3,"groups":2,"active":true,"waiting":false,"updated":0}"#.utf8)
+        var summary = try JSONDecoder().decode(RunSummary.self, from: legacySummary)
+        precondition(summary.tasks == nil && summary.chats == 3)
+        summary.tasks = 3
+        summary.approvals = 2
+        summary.terminals = 4
+        let snapshot = try JSONDecoder().decode(RunSummary.self, from: JSONEncoder().encode(summary))
+        precondition(snapshot.approvals == 2 && snapshot.tasks == 3 && snapshot.terminals == 4)
         let drawing = #"{"title":"Map","parts":[{"shape":"line","x":20,"y":20,"w":-20,"h":10}]}"#
         precondition(ReplyDrawing.parse(drawing) != nil)
         precondition(ReplyDrawing.parse(drawing.replacingOccurrences(of: "-20", with: "-21")) == nil)

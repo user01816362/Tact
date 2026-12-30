@@ -7,8 +7,33 @@ struct NotificationSettings: View {
     @State private var requesting = false
 
     var body: some View {
-        Form { preferences }
-            .navigationTitle("Notifications")
+        Form {
+            preferences
+            if workspace.data.notifications == true {
+                Section("Notify me about") {
+                    Toggle("Scheduled reminders", isOn: preference(\.scheduleAlerts, default: false))
+                    Toggle("Group inbox", isOn: preference(\.inboxAlerts, default: false))
+                    Toggle("Approvals", isOn: preference(\.approvalAlerts))
+                    Toggle("Completed tasks", isOn: preference(\.resultAlerts))
+                    Toggle("Failures and interruptions", isOn: preference(\.failureAlerts))
+                }
+                Section("Presentation") {
+                    Toggle("Sound", isOn: preference(\.alertSound))
+                    Toggle("Show while Tact is open", isOn: preference(\.foregroundAlerts, default: false))
+                    Toggle("Hide profile name", isOn: preference(\.privateAlerts, default: false))
+                }
+            }
+        }
+        .navigationTitle("Notifications")
+    }
+
+    private func preference(_ path: WritableKeyPath<Archive, Bool?>, default fallback: Bool = true) -> Binding<Bool> {
+        Binding(get: { workspace.data[keyPath: path] ?? fallback }, set: { value in
+            let previous = workspace.data[keyPath: path]
+            workspace.data[keyPath: path] = value
+            if !workspace.save() { workspace.data[keyPath: path] = previous }
+            else { workspace.refreshReminders() }
+        })
     }
 
     private var preferences: some View {
@@ -20,6 +45,7 @@ struct NotificationSettings: View {
                     requesting = true
                     Task {
                         defer { requesting = false }
+                        let previous = workspace.data.notifications
                         if value {
                             let granted = try? await UNUserNotificationCenter.current()
                                 .requestAuthorization(options: [.alert, .sound])
@@ -28,7 +54,8 @@ struct NotificationSettings: View {
                         } else {
                             workspace.data.notifications = false
                         }
-                        workspace.save()
+                        if !workspace.save() { workspace.data.notifications = previous }
+                        else { workspace.refreshReminders() }
                     }
                 }
             ))

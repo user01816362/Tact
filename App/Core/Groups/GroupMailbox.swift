@@ -6,14 +6,17 @@ extension Workspace {
         guard let origin = data.rooms?.first(where: { $0.id == source }),
               let original = origin.messages.first(where: { $0.id == message }) else { return false }
         if let actor, actor != origin.leader || actor != original.author { return false }
-        return updateMailbox(target) { $0.receive(original, from: source, by: actor) }
+        guard updateMailbox(target, change: { $0.receive(original, from: source, by: actor) }) else { return false }
+        if let delivery = data.rooms?.first(where: { $0.id == target })?.deliveries?.last {
+            notify("New group delivery", route: ActivityRoute(profile: profile, conversation: target, task: delivery.id))
+        }
+        return true
     }
 
     @discardableResult
     func reviewDelivery(_ item: GroupDelivery, in target: UUID, accept: Bool, by actor: UUID? = nil) -> Bool {
         guard let source = data.rooms?.first(where: { $0.id == item.source }) else { return false }
         guard updateMailbox(target, change: { $0.resolve(item.id, from: source, accept: accept, by: actor) }) else { return false }
-        if accept { publishSnapshot() }
         return true
     }
 

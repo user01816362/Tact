@@ -36,9 +36,9 @@ for bundle, key, info_key in [
 PY
 output=Tact.ipa
 if [[ $# == 1 ]]; then
-  test -x "$1/LCToolchain"
+  test -x "$1/TCToolchain"
   mkdir -p Payload/Tact.app/Frameworks
-  ditto "$1" Payload/Tact.app/Frameworks/LCToolchain.framework
+  ditto "$1" Payload/Tact.app/Frameworks/TCToolchain.framework
   output=Tact+Studio.ipa
 fi
 ditto -c -k --keepParent Payload "$output"

@@ -57,7 +57,7 @@ struct BotChat: View {
                         next.paused = false
                         workspace.saveBot(next)
                     }
-                    .buttonStyle(.glassProminent)
+                    .tactPrimaryAction()
                     .padding(.vertical, 8)
                 } else {
                     ChatComposer(text: draft, conversationID: current?.id,

@@ -37,7 +37,12 @@ struct SystemImageSettingsView: View {
             }
 
             if !loading && versions.contains(where: { $0.name == selectedVersion }) {
-                NavigationLink("Run on server") { RemoteLaunchView(source: source, tag: selectedVersion) }
+                NavigationLink {
+                    RemoteLaunchView(source: source, tag: selectedVersion, installOnly: true)
+                } label: {
+                    Label("Install on server", systemImage: "arrow.down.to.line")
+                }
+                NavigationLink("Run on server") { RemoteLaunchView(source: source, tag: selectedVersion, installOnly: false) }
             }
 
             Section {

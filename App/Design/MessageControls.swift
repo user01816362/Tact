@@ -80,10 +80,10 @@ private struct RunAction: View {
                 ProgressView()
             } else if voice.reviewing {
                 Button("Upload", systemImage: "arrow.up.to.line", action: voice.upload)
-                    .buttonStyle(.glassProminent)
+                    .tactPrimaryAction()
             } else {
                 Button("Stop recording", systemImage: "stop.fill", action: voice.finishRecording)
-                    .buttonStyle(.glassProminent)
+                    .tactPrimaryAction()
             }
         } else if let conversationID, let reply = workspace.parallelReplies[conversationID] {
             Button("Stop", systemImage: "stop.fill") { reply.cancel() }
@@ -108,7 +108,7 @@ private struct RunAction: View {
                 .disabled(!valid)
         } else if hasContent && valid {
             Button("Send", systemImage: "arrow.up", action: send)
-                .buttonStyle(.glassProminent)
+                .tactPrimaryAction()
         } else {
             Button("Send", systemImage: "arrow.up", action: send)
                 .buttonStyle(.glass)

@@ -56,3 +56,11 @@ struct StatusLabel: View {
             .labelStyle(.titleAndIcon)
     }
 }
+
+extension View {
+    func tactPrimaryAction() -> some View {
+        buttonStyle(.glassProminent)
+            .tint(Color(uiColor: .label))
+            .foregroundStyle(Color(uiColor: .systemBackground))
+    }
+}

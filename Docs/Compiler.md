@@ -28,7 +28,9 @@ audience: [users, engineering]
 
 ## Test Studio
 
-Download the [Studio IPA and checksum](https://github.com/user01816362/Tact/releases/tag/compiler). Verify the checksum before signing. Preserve the framework, plugin libraries and widget extension. Open **Settings → Developer tools**. The listed SDK identifies the compiler build environment. No device SDK is included.
+Open **Settings → Developer tools → Check for Studio**. If the release includes Studio and TCToolchain, tap **Install Studio** to hand the official IPA URL to [AltStore](https://github.com/altstoreio/AltStore/blob/develop/AltStore/SceneDelegate.swift). Confirm signing and installation there. Back up profile data before replacing an existing installation. The app never loads a downloaded framework into the running process.
+
+Alternatively, download the [Studio IPA and checksum](https://github.com/user01816362/Tact/releases/tag/compiler). Verify the checksum before signing. Preserve the framework, plugin libraries and widget extension. Open **Settings → Developer tools**. The listed SDK identifies the compiler build environment. No device SDK is included.
 
 1. Tap **Test compiler**. This checks the loaded bridge version and asks the Swift frontend to accept a valid sample and reject an invalid one.
 2. Open a Swift file. Tap **Check syntax**. A successful parse says nothing about type errors or whether dependencies can link.
@@ -48,7 +50,7 @@ Tap **Compile Swift library**, then **Export object file** before leaving the sc
 
 Use the [compiler workflow](../.github/workflows/toolchain.yml) on GitHub Actions. Leave reuse off after changes to the compiler, plugins or build SDK. This builds the latest stable Swift release with Clang and LLD. For app-only changes, enable reuse to refresh Studio without rebuilding the compiler.
 
-[Restore](../Tools/Compiler/reuse.py) reads the current repository’s compiler release, downloads by asset ID and compares both GitHub digests and the checksum file. These checks share a trust source. Archive validation rejects unexpected roots, links, duplicates and expansion over 1 GiB. The restored framework must match the latest Swift release and iOS deployment target. Signature, exported symbols, device architecture, resources and plugins are checked before packaging. A mismatch stops publication. Run a source build to update the framework.
+[Restore](../Tools/Compiler/reuse.py) reads the current repository’s compiler release, downloads by asset ID and compares both GitHub digests and the checksum file. These checks share a trust source. Archive validation rejects unexpected roots, links, duplicates and expansion over 1 GiB. The first rename migrates the pinned Swift 6.4.4 archive on Actions, verifies its original signature, updates the framework, executable, install name and metadata, and signs the new bundle before packaging. Subsequent reuse preserves the new archive bytes. The restored framework must match the latest Swift release and iOS deployment target. Signature, exported symbols, device architecture, resources and plugins are checked before packaging. A mismatch stops publication. Run a source build to update the framework.
 
 The [bridge](../Tools/Compiler/Bridge/) exposes the compiler entry points. The [link input reader](../Tools/Compiler/link_inputs.py) collects build products. The [packager](../Tools/Compiler/package.sh) preserves the original ZIP bytes on reuse. See [release operations](Releases.md) for channel behavior.
 
