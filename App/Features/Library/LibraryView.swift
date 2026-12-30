@@ -10,6 +10,11 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack {
             List {
+                NavigationLink {
+                    WorkspaceDirectory()
+                } label: {
+                    Label("Workspaces", systemImage: "folder")
+                }
                 WorkspaceFiles(directory: workspace.documents, isAgent: false)
             }
             .browserLauncher(storeID: workspace.profile)

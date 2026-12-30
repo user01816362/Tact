@@ -58,11 +58,6 @@ struct IdentityProfile: View {
                         Label("Scheduled messages", systemImage: "calendar.badge.clock")
                     }
                     NavigationLink {
-                        IdentityWorkspace(owner: owner)
-                    } label: {
-                        Label("Files, memory and browser", systemImage: "folder")
-                    }
-                    NavigationLink {
                         SSHConsole(owner: owner)
                     } label: {
                         Label("SSH console", systemImage: "terminal")
@@ -73,7 +68,27 @@ struct IdentityProfile: View {
                         Label("Plugins", systemImage: "puzzlepiece.extension")
                     }
                 }
+                WorkspaceStorageSection(owner: owner)
                 if owner.isBot, let bot = workspace.data.bot(owner.id) {
+                    let memberships = (workspace.data.rooms ?? []).filter { $0.members.contains(bot.id) }
+                    if !memberships.isEmpty {
+                        Section("Groups") {
+                            ForEach(memberships) { room in
+                                Button {
+                                    workspace.presentation = nil
+                                    workspace.botPath = [.group(room.id)]
+                                    workspace.tab = .bots
+                                } label: {
+                                    LabeledContent {
+                                        if room.leader == bot.id { Text("Group leader") }
+                                        else { Text("Group member") }
+                                    } label: {
+                                        Text(verbatim: room.name)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     Section {
                         Button(bot.paused ? String(localized: "Resume bot") : String(localized: "Pause bot"),
                                systemImage: bot.paused ? "play" : "pause") {

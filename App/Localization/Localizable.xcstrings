@@ -1,6 +1,12 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Group member": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"عضو في المجموعة"}}}},
+    "Folder size includes saved memory and system images. Chats, attachments and browser data are stored separately.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يشمل حجم المجلد الذاكرة المحفوظة وصور الأنظمة. تُحفظ المحادثات والمرفقات وبيانات المتصفح بشكل منفصل."}}}},
+    "Storage unavailable": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"التخزين غير متاح"}}}},
+    "Search agents and bots": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"بحث في الوكلاء والروبوتات"}}}},
+    "Workspace": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مساحة العمل"}}}},
+    "Workspaces": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مساحات العمل"}}}},
     "Completed replies in saved chats and groups. Token totals include reported calls only. Copies and separate compaction requests are excluded.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الردود المكتملة في المحادثات والمجموعات المحفوظة. تشمل الأعداد الطلبات التي أبلغت عن الاستهلاك فقط، ولا تشمل النسخ وطلبات التلخيص المنفصلة."}}}},
     "No completed replies in this period.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"لا توجد ردود مكتملة خلال هذه الفترة."}}}},
     "Without token reports": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"دون تقارير استهلاك"}}}},

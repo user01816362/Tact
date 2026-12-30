@@ -38,11 +38,7 @@ struct StorageSummary: View {
                 ForEach(owners) { owner in
                     if let agent = owner.resolve(in: workspace.data) {
                         DisclosureGroup {
-                            LabeledContent("Files and memory", value: byteCount(workspace.folder(for: owner)))
-                            if let usage = sizes[workspace.folder(for: owner)] {
-                                LabeledContent("Memory", value: usage.memory.formatted(.byteCount(style: .file)))
-                                LabeledContent("System images", value: usage.images.formatted(.byteCount(style: .file)))
-                            }
+                            WorkspaceStorageRows(inventory: sizes[workspace.folder(for: owner)])
                             UsageRows(counts: usage.agents[owner.id] ?? Usage.Counts())
                             NavigationLink("Manage files and memory") { IdentityWorkspace(owner: owner) }
                         } label: {

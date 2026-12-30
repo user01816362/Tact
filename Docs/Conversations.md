@@ -95,6 +95,8 @@ Expand the action count above a reply to see what ran. Permission and outcome ar
 
 Choose **+ → Plugins** next to the message field. Use **Tool access** to change permissions. Use **Find plugins** to search active listings in the [MCP Registry](https://modelcontextprotocol.io/registry/about). Review the publisher and HTTPS address before contacting a server. You can also use **Add tool server** to enter an HTTPS MCP endpoint and an optional bearer token. Tap **Discover tools**, inspect the tools, select up to twelve and save. Start a new conversation to grant access. Tool descriptions reach the model, and approved arguments reach the server. YOLO skips review for every enabled tool, including remote actions. Check a server directly after an unconfirmed action before retrying.
 
+Open **Library → Workspaces** to browse bots and agents by name. The **Workspace** section of each profile opens the same folder and shows its total size, including memory and image archives. Chats, attachments and browser data are stored separately. The browser button in a workspace uses that identity’s web data store. A bot profile also lists its groups and whether it leads each one. Tap a group to open the discussion.
+
 Open **Reply usage** in an agent or bot profile for daily and per-model totals over seven days, thirty days or all retained history. Completed replies without a usage report are counted separately. This view excludes copied turns and standalone compaction calls.
 
 ## Chat with a bot
