@@ -30,34 +30,12 @@ struct ConversationTurnView: View {
                 }
             }
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    Text(agent.name).font(.subheadline.weight(.semibold))
-                    Spacer(minLength: 4)
-                    if turn.status != "Running" {
-                        Menu {
-                            ReadReplyButton(id: turn.id, text: turn.reply)
-                            Button("Message details", systemImage: "info.circle") { details = true }
-                            Button("Edit in new chat", systemImage: "pencil", action: onEdit)
-                            Button("Try again in new chat", systemImage: "arrow.clockwise", action: onRetry)
-                                .disabled(!canRetry)
-                        } label: {
-                            HStack(spacing: 4) {
-                                if let usage = turn.usage {
-                                    Text(usage.total, format: .number).font(.caption.monospacedDigit())
-                                }
-                                Image(systemName: "ellipsis.circle")
-                            }
-                            .frame(minWidth: 44, minHeight: 44)
-                            .foregroundStyle(.secondary)
-                        }
-                        .accessibilityLabel("Message details")
-                    }
-                    if turn.status != "Running", !turn.reply.isEmpty {
-                        CopyTextButton(value: turn.reply, title: "Copy response")
-                            .labelStyle(.iconOnly).foregroundStyle(.secondary)
-                    }
-                }
+                Text(agent.name).font(.subheadline.weight(.semibold))
                 TurnResponse(turn: turn, storeID: agent.id)
+                if turn.status != "Running" {
+                    ReplyFooter(turn: turn, details: { details = true }, onEdit: onEdit,
+                                onRetry: onRetry, canRetry: canRetry)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

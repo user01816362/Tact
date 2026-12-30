@@ -17,6 +17,7 @@ struct ChatContext: View {
                 if let count = chat?.lastContext(for: provider) {
                     LabeledContent("Last request", value: count.formatted())
                     if let limit = provider.contextLimit {
+                        LabeledContent("Unused in last request", value: max(0, limit - count).formatted())
                         ProgressView(value: min(1, Double(count) / Double(limit)))
                             .accessibilityLabel("Context window")
                     }

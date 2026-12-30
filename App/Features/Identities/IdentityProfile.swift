@@ -48,6 +48,11 @@ struct IdentityProfile: View {
                         Label("Chats and usage", systemImage: "clock.arrow.circlepath")
                     }
                     NavigationLink {
+                        ReplyUsageView(owner: owner)
+                    } label: {
+                        Label("Reply usage", systemImage: "chart.bar")
+                    }
+                    NavigationLink {
                         ScheduledPromptsView(owner: owner)
                     } label: {
                         Label("Scheduled messages", systemImage: "calendar.badge.clock")

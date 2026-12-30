@@ -44,9 +44,10 @@ struct QuickProviderModels: View {
             }
             if expanded {
                 if let models {
-                    let matches = models.filter {
-                        query.isEmpty || $0.id.localizedStandardContains(query) ||
-                            $0.name?.localizedStandardContains(query) == true
+                    let words = query.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+                    let matches = models.filter { model in
+                        let fields = [account.displayName, account.url?.host ?? "", model.id, model.name ?? ""]
+                        return words.allSatisfy { word in fields.contains { $0.localizedStandardContains(word) } }
                     }
                     if matches.isEmpty {
                         Text("No matching models").font(.footnote).foregroundStyle(.secondary).padding(.vertical, 8)
