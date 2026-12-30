@@ -50,7 +50,7 @@ struct BotChat: View {
             }
             .id(key)
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaBar(edge: .bottom, spacing: 0) {
+            .chatComposer {
                 if bot.paused {
                     Button("Resume bot", systemImage: "play.fill") {
                         var next = bot

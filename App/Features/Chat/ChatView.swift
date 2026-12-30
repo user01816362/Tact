@@ -32,7 +32,7 @@ struct ChatView: View {
             .transcriptScroll()
             .id(workspace.selected)
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaBar(edge: .bottom, spacing: 0) {
+            .chatComposer {
                 let key = workspace.selected ?? workspace.chatAgent.id
                 ChatComposer(text: Binding(
                     get: { workspace.drafts[key] ?? "" },

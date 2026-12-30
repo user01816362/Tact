@@ -3,6 +3,14 @@ import SwiftUI
 extension View {
     func transcriptScroll() -> some View { modifier(TranscriptScroll()) }
 
+    // Keep messages out of the controls without adding a bar-wide scroll edge effect.
+    func chatComposer<Composer: View>(@ViewBuilder content: () -> Composer) -> some View {
+        VStack(spacing: 0) {
+            self
+            content()
+        }
+    }
+
     // A scroll target layout also shifts the leading inset on short transcripts.
     // Address only the requested message, leaving the shared reader layout intact.
     func openMessage(_ id: UUID?, using reader: ScrollViewProxy) -> some View {

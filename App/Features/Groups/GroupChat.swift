@@ -68,7 +68,7 @@ struct GroupChat: View {
                 .transcriptScroll()
                 .openMessage(focus, using: reader)
                 .scrollDismissesKeyboard(.interactively)
-                .safeAreaBar(edge: .bottom, spacing: 0) {
+                .chatComposer {
                     GroupComposer(room: room, draft: Binding(
                         get: { workspace.groupDrafts[id] ?? GroupDraft() },
                         set: { workspace.groupDrafts[id] = $0 }
