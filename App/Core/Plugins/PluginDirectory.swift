@@ -1,6 +1,6 @@
 import Foundation
 
-// Registry results are suggestions. No server receives a request until the user chooses Discover tools.
+// Registry results are suggestions. Only explicit discovery or sign-in contacts a listed tool server.
 struct PluginDirectory {
     struct Entry: Identifiable, Sendable {
         let id: String
@@ -18,8 +18,8 @@ struct PluginDirectory {
     static func search(_ query: String, cursor: String?) async throws -> Page {
         let address = URL(string: "https://registry.modelcontextprotocol.io/v0.1/servers")!
         var filters = [URLQueryItem(name: "version", value: "latest"),
-                       URLQueryItem(name: "limit", value: "50"),
-                       URLQueryItem(name: "search", value: query)]
+                       URLQueryItem(name: "limit", value: "50")]
+        if !query.isEmpty { filters.append(URLQueryItem(name: "search", value: query)) }
         if let cursor { filters.append(URLQueryItem(name: "cursor", value: cursor)) }
         let request = URLRequest(url: address.appending(queryItems: filters), cachePolicy: .reloadIgnoringLocalCacheData)
         let data = try await NetworkClient.data(request, kind: .read)

@@ -5,7 +5,10 @@ struct ServerEditor: View {
     @Environment(\.dismiss) private var dismiss
     let owner: UUID
     @State var draft: ServerDraft
+    var listing: PluginDirectory.Entry? = nil
     @State private var loading = false
+    @State private var signingIn = false
+    @State private var signedIn = false
     @State private var errorMessage: String?
     @State private var query = ""
     @State private var selectedOnly = false
@@ -14,24 +17,54 @@ struct ServerEditor: View {
     var body: some View {
         Form {
             Section {
-                TextField("Name", text: $draft.name)
-                TextField("HTTPS endpoint", text: $draft.endpoint)
-                    .keyboardType(.URL)
-                    .textInputAutocapitalization(.never)
-                    .onChange(of: draft.endpoint) {
-                        draft.icon = nil
+                if let listing {
+                    HStack {
+                        PluginIcon(address: listing.icon)
+                        Text(verbatim: listing.name).font(.headline)
+                    }
+                    Text(verbatim: listing.publisher).foregroundStyle(.secondary)
+                    if !listing.summary.isEmpty { Text(verbatim: listing.summary) }
+                    Text(verbatim: draft.address)
+                        .font(.footnote.monospaced())
+                        .environment(\.layoutDirection, .leftToRight)
+                        .textSelection(.enabled)
+                } else {
+                    TextField("Name", text: $draft.name)
+                    TextField("HTTPS endpoint", text: $draft.endpoint)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .onChange(of: draft.endpoint) {
+                            signedIn = false
+                            errorMessage = nil
+                            draft.icon = nil
+                            draft.keepLogin = false
+                            draft.token = ""
+                            draft.invalidate()
+                        }
+                }
+                if draft.keepLogin || signedIn {
+                    Button("Replace access token") {
+                        signedIn = false
                         draft.keepLogin = false
                         draft.token = ""
                         draft.invalidate()
                     }
-                if draft.keepLogin {
-                    Button("Replace access token") { draft.keepLogin = false; draft.invalidate() }
                 } else {
-                    SecureField("Bearer token (optional)", text: $draft.token)
-                        .textInputAutocapitalization(.never)
-                        .onChange(of: draft.token) { draft.invalidate() }
+                    PluginSignIn(address: draft.address, signingIn: $signingIn) { token in
+                        draft.invalidate()
+                        draft.token = token
+                        signedIn = true
+                        errorMessage = nil
+                        loading = true
+                    }
+                    .id(draft.address)
+                    SecureField("Bearer token (optional)", text: Binding(
+                        get: { draft.token },
+                        set: { draft.token = $0; draft.invalidate() }
+                    ))
+                    .textInputAutocapitalization(.never)
                 }
-                Toggle("Enabled", isOn: $draft.enabled)
+                if draft.original != nil { Toggle("Enabled", isOn: $draft.enabled) }
                 Button("Discover tools", systemImage: "arrow.clockwise") {
                     errorMessage = nil
                     loading = true
@@ -41,6 +74,9 @@ struct ServerEditor: View {
                 if let errorMessage { Text(DisplayText.label(errorMessage)).foregroundStyle(.red) }
             } footer: {
                 Text("Use an HTTPS MCP endpoint. Tokens stay in Keychain for this identity.")
+                if listing != nil {
+                    Text("Choose Discover tools to connect without signing in. Review the server address before sharing any credentials.")
+                }
             }
             if draft.discovered {
                 if draft.sameAccount, let previous = draft.original {
@@ -58,17 +94,17 @@ struct ServerEditor: View {
                     }
             }
         }
-        .disabled(loading)
+        .disabled(loading || signingIn)
         .autocorrectionDisabled()
-        .navigationTitle("Tool server")
+        .navigationTitle(listing == nil ? String(localized: "Tool server") : String(localized: "Install plugin"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
+                Button(draft.original == nil ? String(localized: "Install") : String(localized: "Save")) {
                     do { try workspace.savePlugin(for: owner, draft: draft); dismiss() }
                     catch { errorMessage = error.localizedDescription }
                 }
-                .disabled(!draft.canSave || loading)
+                .disabled(!draft.canSave || loading || signingIn)
             }
         }
         .task(id: loading) {

@@ -2,6 +2,7 @@ import Foundation
 
 enum PluginChecks {
     static func verify() throws {
+        try authorization()
         let repo = GitHubRepository(name: "example/project", token: "fixture")!
         precondition(repo.request(.runs).url?.path == "/repos/example/project/actions/runs")
         precondition(repo.request(.issues).url?.absoluteString.contains("fixture") == false)
@@ -99,5 +100,23 @@ enum PluginChecks {
         precondition(PluginServer.canonicalArguments(#"{"a":1,"b":2}"#) ==
                      PluginServer.canonicalArguments(#"{"b":2,"a":1}"#))
         print("Plugin transport, framing, selection and revocation checks passed")
+    }
+
+    private static func authorization() throws {
+        let base = URL(string: "https://fixture.invalid")!
+        let server = PluginAuthorization(resource: base.appending(path: "mcp"), issuer: base.absoluteString,
+                                         authorization: base.appending(path: "authorize"),
+                                         registration: base.appending(path: "register"), token: base.appending(path: "token"))
+        let login = PluginLogin(server: server, client: "test")
+        precondition(login.start.query?.contains("code_challenge_method=S256") == true)
+        let callback = PluginAuthorization.redirect + "?state=" + login.state + "&code=abc%2Bxyz"
+        let request = try login.exchangeRequest(URL(string: callback)!)
+        precondition(request.url == server.token && request.httpMethod == "POST")
+        precondition(String(decoding: request.httpBody!, as: UTF8.self).contains("abc%2Bxyz"))
+        for invalid in [callback + "&code=b", callback + "&iss=other", callback + "&error=denied",
+                        callback.replacingOccurrences(of: login.state, with: "wrong"),
+                        callback.replacingOccurrences(of: "/plugins/", with: "/other/")] {
+            precondition((try? login.exchangeRequest(URL(string: invalid)!)) == nil)
+        }
     }
 }

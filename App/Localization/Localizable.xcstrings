@@ -1,6 +1,15 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Choose Discover tools to connect without signing in. Review the server address before sharing any credentials.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"اختر اكتشاف الأدوات للاتصال دون تسجيل الدخول. راجع عنوان الخادم قبل مشاركة أي بيانات اعتماد."}}}},
+    "Install plugin": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تثبيت إضافة"}}}},
+    "Browser sign-in didn’t finish. Retry or use a token if the service supports one.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"لم يكتمل تسجيل الدخول عبر المتصفح. أعد المحاولة أو استخدم رمز وصول إذا كانت الخدمة تدعمه."}}}},
+    "Sign in with browser": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تسجيل الدخول عبر المتصفح"}}}},
+    "Remove an installed plugin to add another.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أزل إضافة مثبّتة لإضافة أخرى."}}}},
+    "Search plugins": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"البحث في الإضافات"}}}},
+    "No plugins installed": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"لم تُثبّت أي إضافات"}}}},
+    "Installed": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"المثبّتة"}}}},
+    "Browse": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تصفح"}}}},
     "Automatic compaction uses the last reported request size. Each summary uses an extra model request. The latest exchange and the full transcript stay on this device.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يعتمد التلخيص التلقائي على آخر حجم طلب أبلغ عنه المزوّد. يستخدم كل ملخص طلبًا إضافيًا. تبقى أحدث محادثة والسجل الكامل على هذا الجهاز."}}}},
     "Couldn’t refresh model details. Showing saved information.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تعذّر تحديث تفاصيل النموذج. تُعرض المعلومات المحفوظة."}}}},
     "Automatic compaction needs a model limit from the provider.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يتطلب التلخيص التلقائي تحديد المزوّد لسعة النموذج."}}}},
