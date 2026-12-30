@@ -15,6 +15,13 @@ extension ModelCatalog {
         let models = rows.compactMap { row -> ModelInfo? in
             if isGemini { return gemini(row) }
             guard let id = clean(row["id"]), row["lifecycle"] as? String != "retired" else { return nil }
+            if service == .groq, row["active"] as? Bool == false { return nil }
+            if service == .mistral {
+                let capabilities = row["capabilities"] as? Fields
+                return ModelInfo(id: id, name: clean(row["name"]), contextLimit: limit(row["max_context_length"]),
+                                 allowsImages: capabilities?["vision"] as? Bool, allowsTools: capabilities?["function_calling"] as? Bool,
+                                 chatCompatible: capabilities?["completion_chat"] as? Bool)
+            }
             if service == .huggingFace {
                 var result = compatible(id: id, row: row)
                 if result?.chatCompatible == nil, row["task"] as? String == "conversational" { result?.chatCompatible = true }

@@ -2,7 +2,8 @@ import SwiftUI
 
 struct ReplyUsageView: View {
     @Environment(Workspace.self) private var workspace
-    let owner: Identity
+    var owner: Identity? = nil
+    @State private var limits = false
     @State private var days = 7
 
     private var since: Date? {
@@ -11,13 +12,33 @@ struct ReplyUsageView: View {
     }
 
     var body: some View {
-        let report = ReplyUsage(workspace.data, owner: owner.id, since: since)
         List {
+            if owner == nil {
+                Picker("Reply usage", selection: $limits) {
+                    Text("Tokens").tag(false)
+                    Text("Limits").tag(true)
+                }.pickerStyle(.segmented)
+            }
+            if limits {
+                UsageLimits()
+            } else {
+                tokens
+            }
+        }
+        .navigationTitle("Reply usage")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder private var tokens: some View {
+        let report = ReplyUsage(workspace.data, owner: owner?.id, since: since)
+        Section {
             Picker("Period", selection: $days) {
                 Text("7 days").tag(7)
                 Text("30 days").tag(30)
                 Text("All").tag(0)
             }.pickerStyle(.segmented)
+        }
+        Group {
             if report.routes.isEmpty {
                 Text("No completed replies in this period.").foregroundStyle(.secondary)
             } else {
@@ -49,8 +70,6 @@ struct ReplyUsageView: View {
                 }
             }
         }
-        .navigationTitle("Reply usage")
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func counts(_ value: ReplyUsage.Counts) -> some View {

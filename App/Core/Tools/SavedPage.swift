@@ -5,6 +5,7 @@ struct SavedPage: Codable, Identifiable {
     let id: UUID
     let chat: UUID
     let url: URL
+    var watch: PageWatch?
 }
 
 extension Workspace {

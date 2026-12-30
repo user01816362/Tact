@@ -31,7 +31,7 @@ extension Workspace {
         if let old = previous?.first(where: { $0.id == id }) { updateReminder(old) }
     }
 
-    func runDuePrompt(background: Bool = false) {
+    func runDuePrompt(background: Bool = false, allowParallel: Bool = false) {
         // Advance missed repeats without replaying them or sending a burst on launch.
         let now = Date()
         if let index = data.schedules?.firstIndex(where: {
@@ -42,8 +42,12 @@ extension Workspace {
             updateReminder(expired)
             updateReminder(next)
         }
-        guard running == nil, presentation == nil, speech.playing == nil,
-              let item = data.schedules?.filter({ (!background || $0.background == true) && $0.eligible(at: now) }).min(by: { $0.date < $1.date }),
+        let busy = Set(data.chats.filter { activeRun($0.id) }.map { $0.agent.id }).union(activeSpeakers)
+        guard running == nil || (allowParallel && parallelReplies.count < 2),
+              presentation == nil, speech.playing == nil,
+              let item = data.schedules?.filter({
+                  (!background || $0.background == true) && $0.eligible(at: now) && !busy.contains($0.owner)
+              }).min(by: { $0.date < $1.date }),
               let index = data.schedules?.firstIndex(where: { $0.id == item.id }) else { return }
         let provider = data.provider(for: item.owner)
         guard let owner = data.identity(for: item.owner), owner.isBot == item.bot,
@@ -54,17 +58,37 @@ extension Workspace {
             save()
             return
         }
-        guard !data.chats.contains(where: { $0.agent.id == item.owner && activeRun($0.id) }) else { return }
+        guard !data.chats.contains(where: { $0.id == item.id }) else { return }
         agent.access = .off
         let chat = Conversation(id: item.id, bot: item.bot, botID: item.bot ? item.owner : nil, agent: agent)
-        // run() saves the queue removal and the new turn together before the first request.
+        // Both paths save the queue removal and the new turn together before the first request.
         let previous = data.schedules
         data.schedules?.remove(at: index)
         let next = item.next(after: Date())
         if let next { data.schedules?.append(next) }
-        guard run(item.prompt, in: chat, provider: provider) else { data.schedules = previous; return }
+        if running != nil {
+            data.chats.insert(chat, at: 0)
+            guard startParallel(item.prompt, at: 0, provider: provider, scheduled: true) else {
+                data.chats.removeFirst()
+                data.schedules = previous
+                return
+            }
+        } else if !run(item.prompt, in: chat, provider: provider) {
+            data.schedules = previous
+            return
+        }
         BackgroundPrompts.refresh()
         updateReminder(item)
         if let next { updateReminder(next) }
+    }
+}
+
+extension Profiles {
+    var hasEligibleSchedules: Bool {
+        workspaces.contains { workspace in
+            workspace.data.schedules?.contains { item in
+                !item.blocked && (workspace.profile == current || item.background == true)
+            } == true
+        }
     }
 }

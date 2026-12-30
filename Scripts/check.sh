@@ -1,9 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-find App Shared Widget Scripts/Checks -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse
+find App Shared Widget Scripts/Checks Tools/Worker -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse
 ruby -ryaml -e 'ARGV.each { |path| YAML.load_file(path) }' project.yml .github/workflows/*.yml
-for script in Scripts/*.sh Scripts/Checks/Simulator/*.sh Tools/Compiler/*.sh; do
+for script in Scripts/*.sh Scripts/Checks/Simulator/*.sh Tools/Compiler/*.sh Tools/Worker/*.sh; do
   bash -n "$script"
 done
 python3 -c 'import ast, pathlib, sys

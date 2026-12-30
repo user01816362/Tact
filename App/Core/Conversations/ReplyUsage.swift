@@ -15,7 +15,7 @@ struct ReplyUsage {
     private(set) var routes: [Route: Counts] = [:]
     private(set) var daily: [Date: Counts] = [:]
 
-    init(_ archive: Archive, owner: UUID, since: Date?, calendar: Calendar = .current) {
+    init(_ archive: Archive, owner: UUID?, since: Date?, calendar: Calendar = .current) {
         func record(_ date: Date, _ endpoint: String?, _ model: String?, _ usage: TokenUsage?) {
             guard since.map({ date >= $0 }) ?? true else { return }
             let day = calendar.startOfDay(for: date)
@@ -23,13 +23,13 @@ struct ReplyUsage {
             routes[route, default: Counts()].add(usage)
             daily[day, default: Counts()].add(usage)
         }
-        for chat in archive.chats where chat.agent.id == owner {
+        for chat in archive.chats where owner == nil || chat.agent.id == owner {
             for turn in chat.turns where turn.copiedFrom == nil && turn.status == "Completed" {
                 record(turn.date, turn.endpoint, turn.model, turn.usage)
             }
         }
         for room in archive.rooms ?? [] {
-            for message in room.messages where message.author == owner && message.state == "Completed" {
+            for message in room.messages where message.author != nil && (owner == nil || message.author == owner) && message.state == "Completed" {
                 record(message.date, message.endpoint, message.model, message.usage)
             }
         }

@@ -14,15 +14,15 @@ struct ActivityView: View {
                   turn.steps?.contains(where: \.unconfirmed) != true else { return nil }
             return turn.id
         })
-        let history = items.filter { !$0.isCurrent && $0.status != "Running" && (filter == nil || $0.kind == filter) }
+        let history = items.filter { !$0.isCurrent && $0.status != "Running" }
         let recoverable = history.filter { checkpoints.contains($0.id) }
-        let recent = history.filter { !checkpoints.contains($0.id) }
+        let recent = history.filter { !checkpoints.contains($0.id) && (filter == nil || $0.kind == filter) }
         let current = items.first(where: \.isCurrent)
 
         NavigationStack {
             List {
                 if !workspace.pendingReviews.isEmpty {
-                    Section("Needs attention") {
+                    Section {
                         ForEach(workspace.pendingReviews) { pending in
                             let review = pending.request
                             Button {
@@ -31,44 +31,18 @@ struct ActivityView: View {
                                 LabeledContent(review.agentName, value: DisplayText.label(review.step.title))
                             }
                         }
+                    } header: {
+                        LabeledContent("Needs attention", value: workspace.pendingReviews.count.formatted())
                     }
                 }
                 if !recoverable.isEmpty {
-                    Section("Ready to resume") {
+                    Section {
                         ForEach(recoverable) { item in ActivityLink(item: item) }
+                    } header: {
+                        LabeledContent("Ready to resume", value: recoverable.count.formatted())
                     }
                 }
-                let queues = workspace.data.chats.filter { $0.followUps?.isEmpty == false }
-                if !queues.isEmpty {
-                    Section("Queued messages") {
-                        ForEach(queues) { chat in
-                            NavigationLink { FollowUpQueue(id: chat.id) } label: {
-                                LabeledContent(chat.agent.name, value: chat.title)
-                                    .lineLimit(1)
-                            }
-                        }
-                    }
-                }
-                if !parallel.isEmpty {
-                    Section("Parallel replies") {
-                        ForEach(parallel) { item in
-                            ActivityLink(item: item)
-                            if let progress = workspace.imageProgress[item.conversationID] {
-                                ProgressView(DisplayText.label(progress))
-                            }
-                            if let retry = workspace.parallelRetries[item.conversationID] { RetryStatus(notice: retry) }
-                        }
-                    }
-                }
-                if !workspace.terminals.isEmpty {
-                    Section("Terminals") {
-                        ForEach(workspace.terminals) { shell in TerminalLink(shell: shell) }
-                    }
-                }
-                WorkflowWatches()
-                ActivityInbox()
-                BrowserActivity()
-                SavedPages()
+                ActivityInbox(attention: true)
                 if let current {
                     Section("In progress") {
                         ActivityLink(item: current)
@@ -78,6 +52,45 @@ struct ActivityView: View {
                         if let retry = workspace.retry { RetryStatus(notice: retry) }
                     }
                 }
+                let queues = workspace.data.chats.filter { $0.followUps?.isEmpty == false }
+                if !queues.isEmpty {
+                    Section {
+                        ForEach(queues) { chat in
+                            NavigationLink { FollowUpQueue(id: chat.id) } label: {
+                                LabeledContent(chat.agent.name, value: chat.title)
+                                    .lineLimit(1)
+                            }
+                        }
+                    } header: {
+                        let count = queues.reduce(0) { $0 + ($1.followUps?.count ?? 0) }
+                        LabeledContent("Queued messages", value: count.formatted())
+                    }
+                }
+                if !parallel.isEmpty {
+                    Section {
+                        ForEach(parallel) { item in
+                            ActivityLink(item: item)
+                            if let progress = workspace.imageProgress[item.conversationID] {
+                                ProgressView(DisplayText.label(progress))
+                            }
+                            if let retry = workspace.parallelRetries[item.conversationID] { RetryStatus(notice: retry) }
+                        }
+                    } header: {
+                        LabeledContent("Parallel replies", value: parallel.count.formatted())
+                    }
+                }
+                if !workspace.terminals.isEmpty {
+                    Section {
+                        ForEach(workspace.terminals) { shell in TerminalLink(shell: shell) }
+                    } header: {
+                        LabeledContent("Terminals", value: workspace.terminals.count.formatted())
+                    }
+                }
+                WorkflowWatches()
+                HostActivity()
+                ActivityInbox(attention: false)
+                BrowserActivity()
+                SavedPages()
                 if !recent.isEmpty {
                     Section(DisplayText.label(filter?.rawValue ?? "Recent")) {
                         ForEach(recent) { item in ActivityLink(item: item) }
@@ -85,7 +98,7 @@ struct ActivityView: View {
                 }
             }
             .overlay {
-                if workspace.data.savedPages?.isEmpty != false && workspace.data.watches?.isEmpty != false && workspace.activityCounts.inbox == 0 && workspace.data.schedules?.isEmpty != false &&
+                if !workspace.hasJobHosts && workspace.pendingReviews.isEmpty && workspace.data.savedPages?.isEmpty != false && workspace.data.watches?.isEmpty != false && workspace.activityCounts.inbox == 0 && workspace.data.schedules?.isEmpty != false &&
                     parallel.isEmpty && workspace.terminals.isEmpty && workspace.pages.isEmpty && current == nil && recent.isEmpty && recoverable.isEmpty &&
                     !workspace.data.chats.contains(where: { $0.followUps?.isEmpty == false }) {
                     if filter != nil {
@@ -116,6 +129,13 @@ struct ActivityView: View {
             }
             .navigationTitle("Activity")
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        ReplyUsageView()
+                    } label: {
+                        Label("Reply usage", systemImage: "chart.bar")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Picker("Recent activity", selection: $filter) {

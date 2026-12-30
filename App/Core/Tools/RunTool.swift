@@ -59,6 +59,8 @@ extension Workspace {
                 output = try await pageLinks(arguments["url"] ?? "", owner: request.owner, in: conversation, agent: agent)
             } else if step.operation == "browser_read" {
                 output = try await readPage(arguments["url"] ?? "", owner: request.owner, in: conversation, agent: agent)
+            } else if step.operation == "guest_console" {
+                output = try await guestConsole(call, owner: request.owner, conversation: conversation)
             } else if step.operation.hasPrefix("image_") {
                 output = try await imageTool(call, owner: request.owner, conversation: conversation)
             } else if ToolSpec.team.contains(where: { $0.id == step.operation }) {

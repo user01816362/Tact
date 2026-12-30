@@ -71,11 +71,20 @@ struct WorkspaceView: View {
         .onChange(of: workspace.profile) { workspace.publishSnapshot() }
         .onChange(of: phase) { if phase != .active { workspace.speech.stop() } }
         .onChange(of: workspace.tab) { workspace.speech.stop() }
-        .task(id: phase == .active && workspace.data.schedules?.isEmpty == false ? workspace.profile : nil) {
-            guard phase == .active, workspace.data.schedules?.isEmpty == false else { return }
+        .task(id: phase == .active && profiles.hasEligibleSchedules ? workspace.profile : nil) {
+            guard phase == .active, profiles.hasEligibleSchedules else { return }
             while !Task.isCancelled && profiles.current == workspace.profile && phase == .active {
-                workspace.runDuePrompt()
+                for session in profiles.workspaces where session.data.schedules?.isEmpty == false {
+                    session.runDuePrompt(background: session.profile != workspace.profile, allowParallel: true)
+                }
                 do { try await Task.sleep(for: .seconds(15)) } catch { return }
+            }
+        }
+        .task(id: phase == .active ? workspace.pageWatchIDs : []) {
+            guard phase == .active, !workspace.pageWatchIDs.isEmpty else { return }
+            while !Task.isCancelled && profiles.current == workspace.profile && phase == .active {
+                await workspace.checkSavedPages()
+                do { try await Task.sleep(for: .seconds(60)) } catch { return }
             }
         }
         .task(id: phase == .active && workspace.data.watches?.contains(where: { !$0.completed }) == true ? workspace.profile : nil) {

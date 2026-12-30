@@ -1,7 +1,7 @@
 ---
 title: "Profiles and storage"
 date: 2026-12-26
-last_updated: 2026-12-27
+last_updated: 2026-12-31
 version: 1.0.0
 status: development
 audience: [users]
@@ -54,3 +54,21 @@ Enable task notifications per profile. A notification can reveal the profile nam
 ## Import workspace files
 
 From an agent or bot profile choose **Import folder or Tact ZIP**. Review the selected source before granting access. Tact copies up to 512 files and 32 MiB into a new folder. The import accepts Tact’s original stored ZIP format and checks the archive before writing. Files named memory.md inside the new folder are ordinary files readable by file tools. They do not replace active memory. No chats, keys, browser state or settings are restored. An imported folder is a copy with no ongoing access to its source.
+
+## Restore a local profile
+
+Choose **Profile backups** in the transfer screen. Close active sessions and finish drafts before creating a backup. Copies include the saved profile archive, identity folders, attachments, Library files and imported speech models. They remain on this device. Deleting the app can remove them.
+
+Restoring creates a safety copy first and switches to a separate directory. Review tool access, bot pause states, schedules and account connections before use. Pending follow-ups are discarded to avoid sending them twice. The profile name, Git histories, installed guest images and local snapshots are included. Keychain credentials and browser state remain current. Saved page watches stop. Independent host jobs continue on their Mac. Previous working directories remain on disk after a restore. Allow extra storage for both the safety copy and restored files.
+
+## Offline Git
+
+Open an agent or bot profile and select **Offline Git**. Stage regular workspace files by relative path, enter a message and commit. The index accepts 4 MiB of staged files, each up to 1 MiB. Stored Git objects are limited to 16 MiB per identity. Commits use the local author Tact and the address local@tact.invalid.
+
+Choose **Check out to a new workspace folder** to copy the committed files for this identity. The checkout respects the workspace write budget. Open **Tracked files** to read, edit or stage deletion of a tracked file. Branch operations affect the Git store. They leave workspace files alone. Commit or unstage changes before switching branches. Merge combines independent edits. Rebase replays linear history. A conflicting file stops the operation without changing the current branch.
+
+For an empty store, enter an HTTPS clone URL ending in .git, an existing branch and an optional access token. Fetch records the tip under a remote_ branch. Merge it into the checked-out branch after review. Push sends reachable commits only when the destination matches the last fetched tip and the update is a fast-forward. Check remote status before retrying a failed push. Credentials remain in memory.
+
+Transfers target small SHA-1 repositories using [Git smart HTTP](https://git-scm.com/docs/gitprotocol-http). The reader accepts version 2 packs with regular files, simple path components, at most eight directory levels and reference deltas. It rejects unsupported modes, symlinks, submodules and oversized histories. The limits are 8,192 objects, 20 MiB transferred and 16 MiB decoded. Tags, branch creation on the remote and force pushes are outside this flow.
+
+**Export Git bundle** includes all local and tracking branches. Check the history for secrets. Clone the exported bundle with Git to inspect it on a computer.

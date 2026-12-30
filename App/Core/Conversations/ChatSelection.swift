@@ -44,6 +44,7 @@ extension Workspace {
         data.savedPages?.removeAll { $0.chat == id }
         data.chats.removeAll { $0.id == id }
         guard save() else { data = old; return }
+        if let removed = old.chats.first(where: { $0.id == id }) { removeGuestState(removed) }
         for page in Array(pages.values) where page.conversation == id { closePage(page) }
         images[id] = nil
         drafts[id] = nil
@@ -62,6 +63,7 @@ extension Workspace {
             data.rooms?[index].deliveries = nil
         }
         guard save() else { data = previous; return }
+        for removed in previous.chats { removeGuestState(removed) }
         for page in Array(pages.values) { closePage(page) }
         selected = nil
         images.removeAll()

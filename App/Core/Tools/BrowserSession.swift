@@ -10,13 +10,13 @@ final class BrowserSession: Identifiable {
     let site: URL
     private(set) var closed = false
 
-    init(owner: Identity, site: URL, conversation: UUID) {
+    init(owner: Identity, site: URL, conversation: UUID, exactPage: URL? = nil) {
         self.conversation = conversation
         self.owner = owner
         self.site = site
         var configuration = WebPage.Configuration()
         configuration.websiteDataStore = BrowserStore.store(for: owner.id)
-        page = WebPage(configuration: configuration, navigationDecider: SitePolicy(site: site))
+        page = WebPage(configuration: configuration, navigationDecider: SitePolicy(site: site, exactPage: exactPage))
     }
 
     func close() {
@@ -27,11 +27,13 @@ final class BrowserSession: Identifiable {
 
 private struct SitePolicy: WebPage.NavigationDeciding {
     let site: URL
+    let exactPage: URL?
 
     @MainActor
     func decidePolicy(for action: WebPage.NavigationAction,
                       preferences: inout WebPage.NavigationPreferences) async -> WKNavigationActionPolicy {
         guard let url = action.request.url, site.allowsNavigation(to: url) else { return .cancel }
+        if let exactPage, url != exactPage || action.request.httpMethod != "GET" { return .cancel }
         return .allow
     }
 }

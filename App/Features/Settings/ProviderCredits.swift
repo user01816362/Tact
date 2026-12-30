@@ -23,6 +23,13 @@ struct ProviderCredits: View {
             if loading { ProgressView() }
             if failed { Text("Usage unavailable") }
             if let usage = report?.data {
+                if let limit = usage.limit, limit > 0, let remaining = usage.limit_remaining {
+                    ProgressView(value: min(max(0, remaining / limit), 1)) {
+                        Text("Remaining credits")
+                    } currentValueLabel: {
+                        Text((remaining / limit).formatted(.percent.precision(.fractionLength(1))))
+                    }
+                }
                 LabeledContent("Credits used", value: usage.usage.formatted())
                 if let value = usage.usage_monthly { LabeledContent("This month", value: value.formatted()) }
                 if let value = usage.limit { LabeledContent("Credit limit", value: value.formatted()) }

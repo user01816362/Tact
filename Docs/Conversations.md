@@ -1,7 +1,7 @@
 ---
 title: "Conversations and agents"
 date: 2026-12-26
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 version: 1.0.0
 status: development
 audience: [users]
@@ -208,3 +208,21 @@ For GitHub, enable **Allow branch creation** when connecting and grant **Create 
 Under **Settings → Notifications**, choose approvals, completed tasks, failures, scheduled reminders or group inbox alerts for this profile. Sound, foreground banners and profile name visibility are separate choices. Reminders and group inbox alerts start off. A scheduled reminder opens the original profile. It does not run a model while Tact is closed. Resolving an approval clears its alert.
 
 The medium Home Screen widget shows the last recorded task, approval, queue, schedule, inbox and terminal counts. Small and rectangular widgets show a compact status. Tap **Tact** to open Activity. Widget data contains counts and the update time, without messages, server addresses or keys. Both signed targets must share the App Group. iOS controls refresh timing.
+
+### Mistral
+
+Select Mistral and use **Verify** with your API key. Tact reads [model capabilities](https://docs.mistral.ai/api/endpoint/models) from the live catalog. Context length, image input, function calling and chat support stay unknown when omitted.
+
+### Groq
+
+Use the Groq preset with an API key. Tact requests the [live catalog](https://console.groq.com/docs/models), ignores explicitly inactive entries and keeps missing capabilities unknown. Check the selected model supports [chat completions](https://console.groq.com/docs/openai) before sending.
+
+## Activity and monitoring
+
+The chart button opens profile-wide usage. **Tokens** groups completed replies by model and day. **Limits** opens per-identity budgets and the optional OpenRouter key report. The provider check runs when requested. Unknown usage stays unknown.
+
+A due prompt can use a parallel reply slot when a different identity is busy. Scheduled prompts always run without tools. Enabling background refresh also permits delivery while a different profile is open. iOS controls when background refresh runs.
+
+In Activity, choose a saved page and **Watch page title**. Tact checks about every 15 minutes while the profile is active, using that identity’s WebKit store. The page can run scripts. No page text goes to the model. An open session takes precedence. Stop checking before changing site access. See [Host jobs](HostJobs.md) for independent hourly public-page checks.
+
+In the SSH console, choose **Remote scripts** and detect runtimes. Tact offers Python 3 and Node.js only when found on the selected host or container. Review the destination before running. The script shares the remote account’s privileges. It may appear in server logs.

@@ -1,7 +1,7 @@
 ---
 title: "Interface design"
 date: 2026-12-26
-last_updated: 2026-12-29
+last_updated: 2026-12-31
 version: 1.0.0
 status: development
 audience: [design, engineering]
@@ -166,3 +166,9 @@ Run [`Scripts/check.sh`](../Scripts/check.sh) for Swift parser, workflow YAML an
 ## Identity editor
 
 Choose **Icon** in an agent or bot profile. Search by English SF Symbol name or enter an exact newer name. The index comes from [SFSafeSymbols 7.0.0](https://github.com/SFSafeSymbols/SFSafeSymbols/tree/7.0.0) under its [MIT license](../App/Resources/SymbolNamesLicense.txt). iOS supplies the images. Initials remain available. Choose a preset or use the system color picker to save an opaque sRGB color. The selection ring and symbol use adaptive foreground colors.
+
+## UpComputer comparison
+
+The [iPhone beta](https://github.com/krl-gr/upcomputer#phone-apps-beta) connects to a computer. Its [published phone screens](https://github.com/krl-gr/upcomputer/blob/654b614ba576930413c4f5c1fb67689e1e9fce93/assets/readme/phone-apps.webp) show project and thread grouping, compact inline rendering, counted task queues and separate cost, token and limit views. The [mobile source](https://github.com/krl-gr/upcomputer/tree/654b614ba576930413c4f5c1fb67689e1e9fce93/apps/mobile-nitro) combines React Native with platform modules.
+
+In Tact, retain the five native tabs. Group outstanding reviews, resumable tasks, inbox messages and expired schedules ahead of ordinary history. Limit history filters to recent entries. Open usage from Activity and keep provider credits separate from per-identity execution budgets. Never derive money or quota resets from token counts alone. Check these paths with VoiceOver, large text and Arabic layout on the next build. The comparison uses published screens and source code. It does not measure device performance.

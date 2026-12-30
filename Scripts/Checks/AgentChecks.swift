@@ -36,6 +36,8 @@ enum AgentChecks {
         precondition(ToolSpec.mandatoryReview.contains("browser_links"))
         let automatic = Agent(access: .automatic)
         precondition(automatic.requiresReview("browser_search"))
+        precondition(automatic.requiresReview("guest_console"))
+        precondition(!automatic.permittedTools.contains { $0.id == "guest_console" })
         var noFiles = automatic
         noFiles.disabledTools = ["read_file"]
         precondition(!noFiles.permittedTools.contains { $0.id == "check_swift_syntax" })

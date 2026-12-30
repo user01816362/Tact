@@ -1,7 +1,7 @@
 ---
 title: "System images"
 date: 2026-12-26
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 version: 1.0.0
 status: development
 audience: [users]
@@ -81,3 +81,11 @@ The [registry catalog](../App/Core/Systems/OperatingSystemCatalog.swift), [OCI d
 After fetching registry versions, choose a tag and **Install on server**. Pick a connected host and confirm its name and image. Docker pulls the host-compatible image directly and returns its image ID. This requires Docker on the SSH host. No manual archive transfer or container launch is required. **Run on server** separately pulls and starts a container. The local archive option saves files without starting a guest.
 
 **Managed containers** lists labeled remote containers for this profile and identity. Confirm the host and container name before starting or stopping one. Tact checks the full container ID, workspace label, state and offline network mode on the server. Older unlabeled containers remain under host administration. This requires a connected Docker host.
+
+## Local Linux
+
+The experimental **Local Linux** screen accepts a raw little-endian RV32IMA Linux Image built for machine mode, without an MMU or compressed instructions, with a built-in initramfs. The interpreter provides 64 MiB RAM, a serial console, a timer and a shutdown register. The [Linux boot convention](https://docs.kernel.org/arch/riscv/boot.html) passes hart zero and a device tree. The board targets the [minimal RV32 platform](https://github.com/cnlohr/mini-rv32ima). ARM64 OCI layers, ZIP files and ordinary PC disk images cannot boot here.
+
+Choose **Settings → Operating systems → Local Linux** or open the agent or bot’s profile for a private installation. Import a raw Image or choose a saved direct source with a pinned SHA-256. Boot, enter serial input and save a snapshot before leaving. Restart reloads the original image. Restore checks the image digest and snapshot checksum. The interpreter has no host mounts, networking or JIT. Snapshots include RAM and may contain sensitive text.
+
+**Run local Linux** is a separate optional tool for private chats. Every call requires approval. Boot replaces the chat snapshot. Continue advances the guest. Input adds a serial line. A call runs at most 20 million instructions and returns up to 12,000 bytes of untrusted output to the provider. A saved chat state takes roughly 64 MiB. Removing the guest removes all of its snapshots. CI uses a pinned test image and requires a shell response. The image is never bundled in Tact or the compiler.

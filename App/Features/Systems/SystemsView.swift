@@ -14,6 +14,11 @@ struct SystemsView: View {
     var body: some View {
         List {
             Section {
+                NavigationLink { GuestConsole() } label: {
+                    Label("Local Linux", systemImage: "cpu")
+                }
+            }
+            Section {
                 if loading {
                     ProgressView("Searching official image repositories")
                 } else if !failure.isEmpty {

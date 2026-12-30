@@ -56,6 +56,8 @@ enum ProviderService: String, CaseIterable {
     case openAI = "OpenAI"
     case anthropic = "Anthropic"
     case gemini = "Gemini"
+    case groq = "Groq"
+    case mistral = "Mistral"
     case huggingFace = "Hugging Face"
     case openRouter = "OpenRouter"
     case custom
@@ -65,6 +67,8 @@ enum ProviderService: String, CaseIterable {
         case .openAI: "https://api.openai.com/v1/chat/completions"
         case .anthropic: "https://api.anthropic.com/v1/chat/completions"
         case .gemini: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+        case .groq: "https://api.groq.com/openai/v1/chat/completions"
+        case .mistral: "https://api.mistral.ai/v1/chat/completions"
         case .huggingFace: "https://router.huggingface.co/v1/chat/completions"
         case .openRouter: "https://openrouter.ai/api/v1/chat/completions"
         case .custom: nil

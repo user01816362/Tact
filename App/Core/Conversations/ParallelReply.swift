@@ -19,16 +19,28 @@ extension Workspace {
             presentation = .providerSettings
             return false
         }
+        return startParallel(prompt, at: index, provider: provider, scheduled: false)
+    }
+
+    func startParallel(_ prompt: String, at index: Int, provider: Provider, scheduled: Bool) -> Bool {
         let chat = data.chats[index]
+        let owner = chat.agent.id
+        let id = chat.id
+        guard running != id, parallelReplies[id] == nil, parallelReplies.count < 2 else { return false }
         let agent = sessionAgent(chat.agent, in: chat)
-        let chatOnly = agent.permittedTools.isEmpty || provider.selectedModel?.allowsTools == false
+        let chatOnly = scheduled || agent.permittedTools.isEmpty || provider.selectedModel?.allowsTools == false
         let initial = RunRecovery(endpoint: provider.endpoint, chatOnly: chatOnly)
         let turn = Turn(prompt: prompt, model: provider.model,
                         recovery: initial,
                         endpoint: provider.endpoint, effort: provider.effort, contextLimit: provider.contextLimit)
+        let previousUse = data.providerUsed
         data.recordUse(provider.endpoint)
         data.chats[index].turns.append(turn)
-        guard save() else { data.chats[index].turns.removeLast(); return false }
+        guard save() else {
+            data.providerUsed = previousUse
+            data.chats[index].turns.removeLast()
+            return false
+        }
         let history = conversationHistory(data.chats[index], prompt: prompt)
         parallelReplies[id] = Task { [self] in
             let window = BackgroundWindow { [weak self] in

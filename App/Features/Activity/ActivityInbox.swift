@@ -3,9 +3,11 @@ import SwiftUI
 struct ActivityInbox: View {
     @Environment(Workspace.self) private var workspace
 
+    let attention: Bool
+
     var body: some View {
         let rooms = (workspace.data.rooms ?? []).filter { $0.deliveries?.contains(where: \.pending) == true }
-        if !rooms.isEmpty {
+        if attention && !rooms.isEmpty {
             Section("Group inbox") {
                 ForEach(rooms) { room in
                     NavigationLink {
@@ -16,9 +18,12 @@ struct ActivityInbox: View {
                 }
             }
         }
-        let scheduled = workspace.data.schedules ?? []
+        let now = Date()
+        let scheduled = (workspace.data.schedules ?? []).filter {
+            ($0.blocked || now.timeIntervalSince($0.date) >= $0.window) == attention
+        }
         if !scheduled.isEmpty {
-            Section("Scheduled messages") {
+            Section {
                 ForEach(scheduled.sorted { $0.date < $1.date }) { item in
                     if let owner = workspace.data.identity(for: item.owner),
                        let agent = owner.resolve(in: workspace.data) {
@@ -33,6 +38,9 @@ struct ActivityInbox: View {
                         }
                     }
                 }
+            } header: {
+                if attention { LabeledContent("Review schedules", value: scheduled.count.formatted()) }
+                else { LabeledContent("Scheduled messages", value: scheduled.count.formatted()) }
             }
         }
     }

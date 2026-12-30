@@ -16,6 +16,7 @@ struct TransferSettings: View {
             } footer: {
                 Text("Includes voice, dictation language, cache preference and saved image sources. Source URLs may be private. Excludes accounts, passwords, access grants and chats.")
             }
+            NavigationLink("Profile backups") { ProfileBackups() }
             if let pending {
                 Section {
                     ForEach(pending.sources.indices, id: \.self) { index in

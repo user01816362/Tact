@@ -74,6 +74,7 @@ enum WorkspacePresentation: Identifiable {
     var tab: WorkspaceTab = .chat
     var task: Task<Void, Never>?
     private var canSave = true
+    var canPersistProfile: Bool { canSave }
     let profile: UUID
     let documents: URL
     let root: URL
@@ -84,9 +85,10 @@ enum WorkspacePresentation: Identifiable {
     init(profile: UUID) {
         self.profile = profile
         let legacy = profile == Profiles.original
-        let base = legacy ? URL.applicationSupportDirectory : URL.applicationSupportDirectory.appending(path: "Profiles/\(profile.uuidString)")
+        let restored = ProfileSnapshot.current(profile)
+        let base = restored ?? (legacy ? URL.applicationSupportDirectory : URL.applicationSupportDirectory.appending(path: "Profiles/\(profile.uuidString)"))
         root = base
-        documents = legacy ? URL.documentsDirectory : base.appending(path: "Library")
+        documents = legacy && restored == nil ? URL.documentsDirectory : base.appending(path: "Library")
         file = base.appending(path: "Workspace.json")
         data.provider.namespace = legacy ? nil : profile
         do { try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true) }

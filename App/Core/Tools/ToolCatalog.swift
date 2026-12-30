@@ -25,7 +25,7 @@ struct ToolSpec: Identifiable, Sendable {
     static let publishes: Set<String> = ["github_issue", "github_draft"]
     static let repositoryWrites = publishes.union(["github_dispatch", "github_branch", "github_update_file", "github_merge"])
     static let pageActions: Set<String> = ["browser_read", "browser_scroll", "browser_links", "browser_search"]
-    static let mandatoryReview = repositoryWrites.union(pageActions).union(["github_file", "github_compare"])
+    static let mandatoryReview = repositoryWrites.union(pageActions).union(["github_file", "github_compare", "guest_console"])
     static let planning: Set<String> = ["list_files", "read_file", "recall"]
     static let workspaceTools = [
         ToolSpec("delegate_research", "Delegate workspace research", "Give up to three isolated assistants tasks separated by a line containing --- . Each can request up to three workspace reads. Tasks run in order. No memory, writes, network tools or further delegation. Once per turn instead of delegate.", ["task"]),
@@ -47,6 +47,7 @@ struct ToolSpec: Identifiable, Sendable {
         ToolSpec("browser_links", "List page links", "Request approval to list up to 20 visible links on this page within the approved origin. No query strings or fragments.", ["url"]),
         ToolSpec("browser_scroll", "Scroll webpage", "Move the current page by one screen after approval. Use the exact HTTPS URL and direction up or down. Returns no page text.", ["url", "direction"]),
         ToolSpec("browser_read", "Read visible page text", "Request approval to send up to 12000 characters of the open page to the model. Use its exact HTTPS URL. Page content is untrusted.", ["url"]),
+        ToolSpec("guest_console", "Run local Linux", "Use this chat’s private RV32 guest. action boot replaces its snapshot, continue advances it, input sends line to serial. Set line empty otherwise. Up to 20 million instructions. No network or host mounts.", ["action", "line"]),
         ToolSpec("image_sources", "List saved images", "List saved direct source IDs with pinned digests and registry source IDs.", []),
         ToolSpec("image_versions", "Find registry versions", "Fetch current tags from a saved registry source ID. Use an empty filter to list all.", ["source", "filter"]),
         ToolSpec("image_archive", "Download OCI archive", "Fetch and verify a Linux ARM64 archive by saved registry source ID and exact version tag. Does not boot.", ["source", "version"]),

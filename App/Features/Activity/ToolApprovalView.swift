@@ -27,6 +27,10 @@ struct ToolApprovalView: View {
                     if let name = review.step.filename {
                         LabeledContent("File", value: name).textSelection(.enabled)
                     }
+                    if review.step.operation == "guest_console" {
+                        Text("This runs the private guest and sends serial output to the provider. Boot replaces this chat’s snapshot. Each snapshot takes about 64 MiB.")
+                        Text(verbatim: review.arguments).font(.callout.monospaced()).textSelection(.enabled)
+                    }
                     if ToolSpec.publishes.contains(review.step.operation) {
                         Label(DisplayText.label(ToolSpec.optional.first { $0.id == review.step.operation }?.title ?? ""),
                               systemImage: "arrow.up.right.square")

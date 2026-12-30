@@ -1,7 +1,7 @@
 ---
 title: "Tact"
 date: 2026-12-26
-last_updated: 2026-12-27
+last_updated: 2026-12-31
 version: 1.0.0
 status: development
 audience: [users]
@@ -37,6 +37,7 @@ Tact sends the current agent instructions and completed conversation turns to th
 | --- | --- |
 | Start a group, reply to a particular bot or understand a tool request | [Conversations and agents](Docs/Conversations.md) |
 | Switch accounts, clear cache or remove saved data | [Profiles and storage](Docs/Storage.md) |
+| Run a scheduled prompt on a Mac | [Host jobs](Docs/HostJobs.md) |
 | Add a system image catalog or verify a download | [System images](Docs/Images.md) |
 | Edit Swift files and test Studio | [Swift files and Tact Studio](Docs/Compiler.md) |
 | Follow a task through the app | [Architecture](Docs/Architecture.md) |

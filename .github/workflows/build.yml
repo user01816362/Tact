@@ -35,8 +35,25 @@ jobs:
           persist-credentials: false
       - run: bash Scripts/check.sh
       - run: bash Scripts/verify-transcript.sh
-      - run: brew install xcodegen
-      - run: bash Scripts/archive.sh
+      - name: Check macOS host jobs and WebKit
+        if: ${{ !cancelled() }}
+        timeout-minutes: 4
+        run: bash Scripts/verify-worker.sh
+      - name: Boot a Linux guest and verify serial input
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: bash Scripts/verify-guest.sh
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Tact-worker-macOS
+          path: ${{ runner.temp }}/tact-worker-macos-*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+      - name: Archive the iOS app and widget
+        if: ${{ !cancelled() }}
+        run: |
+          brew install xcodegen
+          bash Scripts/archive.sh
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: Tact-unsigned

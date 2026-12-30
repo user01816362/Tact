@@ -29,8 +29,12 @@ struct SSHConsole: View {
                 } footer: {
                     Text("Each command starts a new shell. Git and gh use the server’s installation and credentials.")
                 }
+                NavigationLink("Remote scripts") {
+                    RemoteScripts(owner: owner.id, login: login)
+                }.disabled(job != nil || workspace.running != nil)
                 if case .host = login.shell {
                     Section {
+                        NavigationLink("Host jobs") { HostJobs(owner: owner, login: login).id(login.id) }
                         NavigationLink("Managed containers") { ManagedContainers(owner: owner.id, login: login) }
                             .disabled(job != nil || workspace.running != nil)
                         NavigationLink("Docker containers") { ContainerPicker(owner: owner.id, login: login) }

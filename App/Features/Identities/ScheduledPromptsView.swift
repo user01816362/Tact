@@ -37,6 +37,7 @@ struct ScheduledPromptsView: View {
                 }
             } footer: {
                 if background {
+                    Text("Runs even when you switch profiles.")
                     Text("iOS chooses when to run. Delivery may be up to an hour late and requires an unlocked device. Tools stay off. Provider charges may apply.")
                 } else {
                     Text("Each occurrence starts a chat without tools. Keep this profile open and close Settings. Missed occurrences expire after five minutes. Repeats skip missed runs. Provider charges may apply.")

@@ -61,6 +61,53 @@ import WebKit
         select(entry.id)
     }
 
+    func restore(_ source: URL, workspace: Workspace, revision: Int, original: Data) async throws {
+        let profile = workspace.profile
+        guard active === workspace, source.deletingLastPathComponent().standardizedFileURL.path == ProfileSnapshot.directory(profile).path,
+              Double(source.lastPathComponent) != nil else { throw Provider.Failure.changed }
+        let metadata = try JSONDecoder().decode(ProfileSnapshot.Metadata.self, from: Data(contentsOf: source.appending(path: "Profile.json")))
+        guard metadata.profile == profile, !metadata.name.isEmpty else { throw Provider.Failure.storage }
+        var restored = try JSONDecoder().decode(Archive.self, from: Data(contentsOf: source.appending(path: "Workspace.json")))
+        try restored.validateIdentities()
+        guard !restored.agents.isEmpty else { throw Provider.Failure.storage }
+        for i in restored.agents.indices { restored.agents[i].access = Access.off }
+        for i in (restored.bots ?? []).indices {
+            restored.bots?[i].identity.access = Access.off
+            restored.bots?[i].paused = true
+        }
+        for i in (restored.savedPages ?? []).indices { restored.savedPages?[i].watch = nil }
+        for i in (restored.schedules ?? []).indices { restored.schedules?[i].blocked = true }
+        for i in (restored.watches ?? []).indices { restored.watches?[i].followUp = nil }
+        for i in restored.chats.indices { restored.chats[i].followUps = nil }
+        let id = UUID()
+        let target = ProfileSnapshot.generation(profile, id)
+        try await ProfileSnapshot.copy(root: source, documents: source.appending(path: "Library"),
+                                       archive: JSONEncoder().encode(restored), destination: target, metadata: metadata)
+        guard active === workspace, workspace.filesRevision == revision, (try? workspace.snapshotData()) == original else {
+            try? FileManager.default.removeItem(at: target)
+            throw Provider.Failure.changed
+        }
+        // Switch only after the entire replacement is present. Never overwrite a live folder.
+        let defaults = UserDefaults.standard
+        let key = ProfileSnapshot.key(profile)
+        let prior = defaults.string(forKey: key)
+        defaults.set(id.uuidString, forKey: key)
+        let next = Workspace(profile: profile)
+        guard next.issue == nil, next.root.standardizedFileURL.path == target.standardizedFileURL.path else {
+            defaults.set(prior, forKey: key)
+            try? FileManager.default.removeItem(at: target)
+            throw Provider.Failure.storage
+        }
+        next.noticeName = metadata.name
+        workspace.speech.stop()
+        workspace.presentation = nil
+        sessions[profile] = next
+        rename(metadata.name)
+        for item in workspace.data.schedules ?? [] { next.updateReminder(item) }
+        next.refreshReminders()
+        BackgroundPrompts.refresh()
+    }
+
     func rename(_ name: String) {
         guard let i = entries.firstIndex(where: { $0.id == current }) else { return }
         entries[i].name = name

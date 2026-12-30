@@ -20,6 +20,8 @@ struct WorkspaceStorageSection: View {
                 Label("Files, memory and browser", systemImage: "folder")
             }
             NavigationLink("Export workspace") { WorkspaceExportView(owner: owner) }
+            NavigationLink("Local Linux") { GuestConsole(owner: owner) }
+            NavigationLink("Offline Git") { OfflineGitView(owner: owner) }
             WorkspaceImport(owner: owner)
             if failed {
                 Text("Storage unavailable").foregroundStyle(.secondary)

@@ -36,6 +36,7 @@ struct TactApp: App {
     var body: some Scene {
         WindowGroup {
             WorkspaceView(profiles: profiles)
+                .id(ObjectIdentifier(profiles.active))
                 .tint(Color.primary)
                 .onAppear { BackgroundPrompts.refresh() }
         }

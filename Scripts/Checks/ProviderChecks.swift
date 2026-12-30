@@ -14,6 +14,16 @@ enum ProviderChecks {
         let unsafeCode = HubLogin.Code(device_code: "token", user_code: "code",
             verification_uri: URL(string: "https://huggingface.co.invalid/verify")!, expires_in: 300, interval: nil)
         precondition(!unsafeCode.valid)
+        let groq = try ModelCatalog(provider: Provider(endpoint: ProviderService.groq.endpoint!))
+        let groqRequest = try groq.request(token: "test", after: nil)
+        precondition(groqRequest.url?.absoluteString == "https://api.groq.com/openai/v1/models")
+        let catalogRows = #"{"data":[{"id":"old","active":false},{"id":"live","context_window":4096}]}"#
+        let live = try groq.decode(Data(catalogRows.utf8)).models
+        precondition(live.count == 1 && live.first?.id == "live" && live.first?.contextLimit == 4096)
+        let mistral = try ModelCatalog(provider: Provider(endpoint: ProviderService.mistral.endpoint!))
+        let sample = #"{"data":[{"id":"test","max_context_length":1234,"capabilities":{"completion_chat":true,"vision":false,"function_calling":true}}]}"#
+        let info = try mistral.decode(Data(sample.utf8)).models.first
+        precondition(info?.contextLimit == 1234 && info?.allowsImages == false && info?.allowsTools == true && info?.chatCompatible == true)
         let auth = OpenRouterLogin()
         let exchange = try auth.request(code: "example")
         precondition(exchange.url?.absoluteString == "https://openrouter.ai/api/v1/auth/keys")
