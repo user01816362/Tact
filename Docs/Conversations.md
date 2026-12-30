@@ -22,7 +22,7 @@ audience: [users]
 
 ## Choose a model
 
-The message field and its controls sit below the scrolling transcript in agent, bot and group chats. Tap the model above the message field to switch models for that agent or bot. The active provider opens first. Expand other providers to load their models. Search matches words in provider names, hosts, model IDs and display names across open lists. **More** opens detailed model settings and filters. **Add provider** opens connection setup. Accessibility text sizes use a sheet to leave room for larger controls.
+Messages scroll behind the individual composer controls in agent, bot and group chats. At the end of the conversation, the newest reply clears the message field. Tap the model above the message field to switch models for that agent or bot. The active provider opens first. Expand other providers to load their models. Search matches words in provider names, hosts, model IDs and display names across open lists. **More** opens detailed model settings and filters. **Add provider** opens connection setup. Accessibility text sizes use a sheet to leave room for larger controls.
 
 In **Providers**, use **Sort providers** to order by recent use, newest, oldest or name. The setting belongs to the profile. The quick picker always pins the active provider. Existing connections without dates keep their relative order when tied. Changing sort order does not change the default provider.
 

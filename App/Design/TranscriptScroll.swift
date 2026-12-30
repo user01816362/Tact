@@ -3,12 +3,11 @@ import SwiftUI
 extension View {
     func transcriptScroll() -> some View { modifier(TranscriptScroll()) }
 
-    // Keep messages out of the controls without adding a bar-wide scroll edge effect.
+    // Inset the scroll endpoint only. The transcript can pass behind the individual controls.
     func chatComposer<Composer: View>(@ViewBuilder content: () -> Composer) -> some View {
-        VStack(spacing: 0) {
-            self
-            content()
-        }
+        self
+            .scrollEdgeEffectHidden(true, for: .bottom)
+            .safeAreaInset(edge: .bottom, spacing: 0) { content() }
     }
 
     // A scroll target layout also shifts the leading inset on short transcripts.
