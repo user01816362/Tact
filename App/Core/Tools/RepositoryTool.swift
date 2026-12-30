@@ -9,6 +9,16 @@ extension Workspace {
               }) else { throw Provider.Failure.changed }
         let arguments = call.arguments
         switch step.operation {
+        case "github_branch":
+            guard let branch = arguments["branch"], let sha = arguments["sha"] else { throw Provider.Failure.changed }
+            let request = try repository.createBranchRequest(branch, sha: sha)
+            try Task.checkCancellation()
+            do {
+                let response = try await NetworkClient.createdData(request)
+                guard try GitHubRepository.confirmsBranch(response, branch: branch, sha: sha)
+                else { throw RepositoryPublicationError() }
+                return .success("Created branch " + branch + " at " + sha)
+            } catch { throw RepositoryPublicationError() }
         case "github_dispatch":
             guard repository.dispatchEnabled, let path = arguments["workflow"], let ref = arguments["ref"]
             else { throw Provider.Failure.changed }

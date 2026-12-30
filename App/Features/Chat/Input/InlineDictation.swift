@@ -3,6 +3,8 @@ import SwiftUI
 @MainActor @Observable
 final class InlineDictation {
     var automatic = false
+    var handsFree = false
+    var awaitingReply: UUID?
     private(set) var host: String?
     private(set) var reviewing = false
     private(set) var uploading = false
@@ -21,6 +23,8 @@ final class InlineDictation {
 
     func begin(locale: Locale, draft: Binding<String>, workspace: Workspace) {
         guard !active else { return }
+        handsFree = false
+        awaitingReply = nil
         workspace.speech.stop()
         let token = UUID()
         recording = token
@@ -103,6 +107,7 @@ final class InlineDictation {
     }
 
     func stop() {
+        handsFree = false
         approval?.resume(returning: false)
         approval = nil
         pending = nil

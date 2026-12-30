@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct StudioProjectView: View {
+    @Environment(Workspace.self) private var workspace
     @State private var sources: URL?
     @State private var sdk: URL?
     @State private var choosingSDK = false
@@ -42,6 +43,9 @@ struct StudioProjectView: View {
                 }
                 if let error { Text(error) }
             }
+            if workspace.data.builds?.isEmpty == false {
+                NavigationLink("Build history") { StudioHistory() }
+            }
         }
         .navigationTitle("Build Swift project")
         .onChange(of: app) { reset() }
@@ -77,8 +81,18 @@ struct StudioProjectView: View {
     private func compile() {
         guard let sources, let sdk, task == nil else { return }
         reset()
+        let build = StudioBuild(app: app, sdk: sdk.lastPathComponent)
         task = Task {
-            defer { task = nil }
+            defer {
+                if !Task.isCancelled {
+                    var record = build
+                    record.failure = error
+                    record.finished = Date()
+                    workspace.data.builds = Array(([record] + (workspace.data.builds ?? [])).prefix(50))
+                    workspace.save()
+                }
+                task = nil
+            }
             do {
                 let file = try await SwiftParser.shared.compile(sources: sources, sdk: sdk,
                     package: app ? StudioPackage(identifier: identifier) : nil)
@@ -93,7 +107,7 @@ struct StudioProjectView: View {
             } catch StudioProject.Issue.compiler {
                 error = String(localized: "Compilation failed. Check the sources and SDK compatibility.")
             } catch {
-                if !Task.isCancelled { self.error = error.localizedDescription }
+                if !Task.isCancelled { self.error = String(localized: "Check source files and SDK access.") }
             }
         }
     }

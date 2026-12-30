@@ -22,10 +22,12 @@ struct GitHubRepository: Sendable {
 
     let publishing: Bool
     let dispatchEnabled: Bool
+    let branchCreation: Bool
 
-    init?(name: String, token: String, publishing: Bool = false, dispatchEnabled: Bool = false) {
+    init?(name: String, token: String, publishing: Bool = false, dispatchEnabled: Bool = false, branchCreation: Bool = false) {
+        self.branchCreation = branchCreation
         self.dispatchEnabled = dispatchEnabled
-        guard !(publishing || dispatchEnabled) || !token.isEmpty else { return nil }
+        guard !(publishing || dispatchEnabled || branchCreation) || !token.isEmpty else { return nil }
         self.publishing = publishing
         let value = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard value.wholeMatch(of: #/[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}/#) != nil,

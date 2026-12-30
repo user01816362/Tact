@@ -25,6 +25,19 @@ enum PluginChecks {
         let writer = GitHubRepository(name: "example/project", token: "fixture", publishing: true)!
         let fields = ["title": "Review", "body": "Changes", "base": "main", "head": "topic"]
         precondition((try? repo.publication("github_issue", fields: fields)) == nil)
+        let sha = String(repeating: "a", count: 40)
+        let branches = GitHubRepository(name: repo.name, token: "fixture", branchCreation: true)!
+        precondition(ToolSpec.mandatoryReview.contains("github_branch"))
+        precondition((try? writer.createBranchRequest("new", sha: sha)) == nil)
+        precondition((try? branches.createBranchRequest("new", sha: "HEAD")) == nil)
+        for name in ["-force", "a//b", "a.lock", "a..b", "a b", "/tmp", "refs/heads/test"] {
+            precondition((try? branches.createBranchRequest(name, sha: sha)) == nil)
+        }
+        let branch = try branches.createBranchRequest("feature/new", sha: sha)
+        precondition(branch.httpMethod == "POST" && branch.url?.path == "/repos/example/project/git/refs")
+        let created = try JSONSerialization.data(withJSONObject: ["ref": "refs/heads/feature/new", "object": ["sha": sha]] as [String: Any])
+        let confirmed = try GitHubRepository.confirmsBranch(created, branch: "feature/new", sha: sha)
+        precondition(confirmed)
         let draft = try writer.publication("github_draft", fields: fields)
         precondition(draft.url?.absoluteString == "https://api.github.com/repos/example/project/pulls")
         let payload = try JSONSerialization.jsonObject(with: draft.httpBody!) as? [String: Any]

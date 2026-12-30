@@ -2,6 +2,24 @@ import Foundation
 import WebKit
 
 extension Workspace {
+    func scrollPage(_ fields: [String: String], owner: Identity, in chat: UUID, agent: Agent) async throws -> ToolOutput {
+        guard let session = pages[owner.id], session.conversation == chat, !session.closed,
+              let site = agent.allowedSite, site == session.site, let address = fields["url"],
+              let url = URL(string: address), site.allowsNavigation(to: url), session.page.url == url,
+              !session.page.isLoading, let direction = fields["direction"], ["up", "down"].contains(direction)
+        else { throw Provider.Failure.changed }
+        let moved = try await session.page.callJavaScript("""
+            if (location.href !== expected) return false;
+            const prior = window.scrollY;
+            window.scrollBy({top: sign * window.innerHeight * 0.9, behavior: "instant"});
+            return prior !== window.scrollY;
+            """, arguments: ["expected": url.absoluteString, "sign": direction == "down" ? 1 : -1],
+            contentWorld: .defaultClient)
+        try Task.checkCancellation()
+        guard pages[owner.id]?.id == session.id, session.page.url == url else { throw Provider.Failure.changed }
+        return .success(moved as? Bool == true ? "Page moved." : "Page did not move.")
+    }
+
     func readPage(_ address: String, owner: Identity, in conversation: UUID, agent: Agent) async throws -> ToolOutput {
         guard let session = pages[owner.id], session.conversation == conversation,
               let site = agent.allowedSite, site == session.site,

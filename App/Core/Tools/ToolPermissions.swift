@@ -44,7 +44,7 @@ extension Agent {
         let extra = ToolSpec.optional.filter {
             guard extraGrants?.contains($0.id) == true else { return false }
             if $0.id == "delegate_research" { return disabledTools?.contains("delegate") != true }
-            if $0.id == "browser_read" {
+            if ToolSpec.pageActions.contains($0.id) {
                 return allowedSite != nil && extraGrants?.contains("browser_open") == true
                     && disabledTools?.contains("browser_open") != true
             }
@@ -70,7 +70,10 @@ extension Agent {
     func permits(_ call: ModelReply.Call) -> Bool {
         guard let spec = permittedTools.first(where: { $0.id == call.operation }),
               Set(spec.fields) == Set(call.arguments.keys) else { return false }
-        if call.operation == "browser_open" || call.operation == "browser_read" {
+        if call.operation == "browser_open" || ToolSpec.pageActions.contains(call.operation) {
+            if call.operation == "browser_scroll", !["up", "down"].contains(call.arguments["direction"] ?? "") {
+                return false
+            }
             guard let site = allowedSite, let address = call.arguments["url"],
                   let url = URL(string: address) else { return false }
             return site.allowsNavigation(to: url)
@@ -89,7 +92,10 @@ extension Agent {
 
 extension RunRecovery {
     func canResume(with agent: Agent) -> Bool {
-        if chatOnly == true { return exchanges.isEmpty }
+        if chatOnly == true { return exchanges.isEmpty && proposal == nil }
+        if let proposal {
+            guard let reply = try? proposal.reply(), let call = reply.calls.first, agent.permits(call) else { return false }
+        }
         guard !agent.permittedTools.isEmpty else { return false }
         // Stored tool results may contain files the agent no longer has permission to read.
         return exchanges.allSatisfy { exchange in

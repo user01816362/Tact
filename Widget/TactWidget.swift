@@ -1,3 +1,4 @@
+import AppIntents
 import WidgetKit
 import SwiftUI
 
@@ -27,7 +28,11 @@ private struct TimelineSource: TimelineProvider {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "TactActivity", provider: TimelineSource()) { entry in
             VStack(alignment: .leading, spacing: 6) {
-                Label("Tact", systemImage: "bubble.left").font(.headline)
+                Button(intent: OpenActivityIntent()) {
+                    Label("Tact", systemImage: "clock").font(.headline)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Open activity")
                 if let summary = entry.summary {
                     if summary.waiting { Text("Approval needed") }
                     else if summary.active { Text("Running") }

@@ -12,6 +12,8 @@ struct Archive: Codable {
     var readReplies: Bool?
     var transcription: Transcription?
     var speechServices: [Transcription]?
+    var schedules: [ScheduledPrompt]?
+    var builds: [StudioBuild]?
     var notifications: Bool?
     var clearCache: Bool?
     var rooms: [BotRoom]?

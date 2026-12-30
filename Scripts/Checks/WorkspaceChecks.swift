@@ -4,6 +4,13 @@ enum WorkspaceChecks {
     static func verify() throws {
         let owner = UUID()
         let profile = UUID()
+        let now = Date()
+        var item = ScheduledPrompt(owner: owner, bot: true, instructions: "", endpoint: "fixture",
+                                   model: "fixture", prompt: "test", date: now)
+        precondition(!item.eligible(at: now.addingTimeInterval(-1)) && item.eligible(at: now))
+        precondition(!item.eligible(at: now.addingTimeInterval(300)))
+        item.blocked = true
+        precondition(!item.eligible(at: now))
         let remote = DetachedShell(profile: profile, owner: owner)
         precondition(remote.listing.contains(owner.uuidString) && remote.listing.contains(profile.uuidString))
         precondition(remote.command("build-2", create: true)?.contains("dtach -c ./build-2 ") == true)

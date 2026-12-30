@@ -48,6 +48,11 @@ struct IdentityProfile: View {
                         Label("Chats and usage", systemImage: "clock.arrow.circlepath")
                     }
                     NavigationLink {
+                        ScheduledPromptsView(owner: owner)
+                    } label: {
+                        Label("Scheduled messages", systemImage: "calendar.badge.clock")
+                    }
+                    NavigationLink {
                         IdentityWorkspace(owner: owner)
                     } label: {
                         Label("Files, memory and browser", systemImage: "folder")

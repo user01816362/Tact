@@ -19,6 +19,19 @@ struct RunRecovery: Codable, Sendable {
         var guidance: String?
     }
 
+    // Store only an unapproved proposal. Reconstruct arguments from the displayed input.
+    struct Proposal: Codable, Sendable {
+        let content: String
+        let id: String
+        let operation: String
+        let input: String
+
+        func reply() throws -> ModelReply {
+            let arguments = try JSONDecoder().decode([String: String].self, from: Data(input.utf8))
+            return ModelReply(content: content, calls: [.init(id: id, operation: operation, input: input, arguments: arguments)])
+        }
+    }
+    var proposal: Proposal?
     let endpoint: String
     var chatOnly: Bool?
     var exchanges: [Exchange] = []

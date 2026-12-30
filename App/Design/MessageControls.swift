@@ -25,7 +25,7 @@ struct MessageBar<Leading: View>: View {
                 .buttonStyle(.glass)
         }
         if voice.active {
-            DictationStatus(voice: voice, text: $text, allowsAutomatic: allowsAutomatic, send: send)
+            DictationStatus(voice: voice, text: $text, allowsAutomatic: allowsAutomatic, conversation: conversationID, send: send)
         }
         GlassEffectContainer(spacing: 4) {
             HStack(alignment: .bottom, spacing: 8) {

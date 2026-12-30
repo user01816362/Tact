@@ -18,6 +18,13 @@ enum AgentChecks {
         receipt.finish(.completed)
         precondition(!receipt.unconfirmed)
         let automatic = Agent(access: .automatic)
+        var waiting = RunRecovery(endpoint: "https://test.invalid")
+        waiting.proposal = .init(content: "Check", id: "call", operation: "list_files", input: "{}")
+        let restored = try JSONDecoder().decode(RunRecovery.self, from: JSONEncoder().encode(waiting))
+        precondition(restored.canResume(with: automatic))
+        precondition(!restored.canResume(with: Agent(access: .off)))
+        let replay = try restored.proposal?.reply()
+        precondition(replay?.calls.first?.operation == "list_files")
         var current = automatic
         current.reviewTools = ["ssh_exec", "remember"]
         precondition(automatic.restricted(by: current).requiresReview("ssh_exec"))
@@ -56,6 +63,11 @@ enum AgentChecks {
         }
         let readPage = call("browser_read", ["url": "https://demo.invalid/path"])
         precondition(!browser.permits(readPage))
+        let scroll = call("browser_scroll", ["url": "https://demo.invalid/path", "direction": "down"])
+        precondition(!browser.permits(scroll))
+        browser.extraGrants?.insert("browser_scroll")
+        precondition(browser.permits(scroll) && browser.requiresReview("browser_scroll"))
+        precondition(!browser.permits(call("browser_scroll", ["url": "https://demo.invalid/path", "direction": "other"])))
         browser.extraGrants?.insert("browser_read")
         precondition(browser.permits(readPage) && browser.requiresReview("browser_read"))
         precondition(!browser.permits(call("browser_read", ["url": "https://other.invalid"])))

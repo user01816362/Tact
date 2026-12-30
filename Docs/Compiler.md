@@ -42,6 +42,8 @@ In Studio open **Settings → Developer tools → Build Swift project**. Select 
 
 Tap **Compile Swift library**, then **Export object file** before leaving the screen. The frontend compiles the files together as one module for ARM64 iOS 27. Tact checks the Mach-O header and removes temporary inputs. For a source-only app, enable **Build unsigned IPA**, enter a unique bundle identifier and supply one `@main` entry point. Studio calls the bundled linker, checks the ARM64 executable and packages it with a generated Info.plist. Resources, extensions and external packages are unsupported. Sign the exported IPA outside Tact before installing it. GitHub uses Xcode’s frontend and linker to build a fixture, then checks the ZIP, executable permissions, architecture and bundle ID. This does not exercise the embedded LLD binary. The embedded framework, memory use and Files access still need signed-device validation.
 
+**Build history** in the project screen shows up to 50 recent results for this profile, with the SDK folder name, time, duration and failure stage. Clearing history removes these records. Exported files remain wherever you saved them.
+
 ## Package a compiler
 
 Use the [compiler workflow](../.github/workflows/toolchain.yml) on GitHub Actions. Leave reuse off after changes to the compiler, plugins or build SDK. This builds the latest stable Swift release with Clang and LLD. For app-only changes, enable reuse to refresh Studio without rebuilding the compiler.

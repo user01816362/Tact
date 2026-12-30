@@ -3,6 +3,7 @@ import SwiftUI
 struct ChatComposer: View {
     @State private var voice = InlineDictation()
     @Environment(Workspace.self) private var workspace
+    @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var phase
     @Binding var text: String
     let conversationID: UUID?
@@ -16,6 +17,8 @@ struct ChatComposer: View {
     private var hasImages: Bool { workspace.images[key]?.isEmpty == false }
     private var canAutoSend: Bool {
         guard workspace.running == nil, !hasImages, agent.access != .automatic,
+              workspace.data.participants.first(where: { $0.id == agent.id })?.access != .automatic,
+              conversationID.flatMap({ workspace.parallelReplies[$0] }) == nil,
               !workspace.data.provider(for: agent.id).model.isEmpty else { return false }
         if let bot = workspace.data.bot(agent.id) {
             return !bot.paused && workspace.tab == .bots
@@ -36,6 +39,22 @@ struct ChatComposer: View {
                 FollowUpBar(id: conversationID, text: $text, enabled: !transferring)
             }
             AttachmentPreviews(key: key)
+            if voice.active && voice.listening && voice.host == nil && voice.startedEmpty &&
+                canAutoSend && conversationID != nil {
+                Toggle("Voice conversation", isOn: Binding(get: { voice.handsFree }, set: {
+                    voice.handsFree = $0
+                    voice.automatic = $0
+                }))
+                .font(.subheadline)
+                .padding(.horizontal)
+                .accessibilityHint("Send after four seconds of silence and listen again after the spoken reply.")
+                if voice.handsFree {
+                    Text("Auto-send after 4 seconds without changes. Listening resumes after each spoken reply.")
+                        .font(.caption).foregroundStyle(.secondary).padding(.horizontal)
+                }
+            } else if voice.awaitingReply != nil {
+                Button("End voice conversation", systemImage: "mic.slash") { endVoice() }
+            }
             if !voice.active {
                 ComposerModelBar(agent: agent, conversationID: conversationID) { metrics = true }
             }
@@ -47,19 +66,43 @@ struct ChatComposer: View {
         }
         .tactContentWidth(880)
         .onChange(of: workspace.running) { previous, current in
-            guard let conversationID, previous == conversationID, current == nil,
+            if current != nil { return }
+            let awaiting = voice.awaitingReply
+            voice.awaitingReply = nil
+            guard let conversationID, previous == conversationID,
                   phase == .active, workspace.presentation == nil, !metrics,
-                  workspace.data.readReplies == true, !voice.active,
+                  !voice.active,
                   let chat = workspace.data.chats.first(where: { $0.id == conversationID }),
                   !chat.isChannel, let turn = chat.turns.last, turn.status == "Completed",
                   chat.isBot ? workspace.tab == .bots : workspace.tab == .chat else { return }
-            workspace.speech.read(turn.reply, id: turn.id, voice: workspace.data.replyVoice)
+            let resume = awaiting == turn.id && !turn.reply.isEmpty
+            guard resume || workspace.data.readReplies == true else { return }
+            workspace.speech.read(turn.reply, id: turn.id, voice: workspace.data.replyVoice) {
+                guard resume, phase == .active, workspace.presentation == nil, !metrics,
+                      !transferring, text.isEmpty, canAutoSend, !voice.active,
+                      workspace.data.transcription == nil, !workspace.activeRun(conversationID),
+                      workspace.data.chats.first(where: { $0.id == conversationID })?.turns.last?.id == turn.id
+                else { return }
+                voice.begin(locale: locale, draft: $text, workspace: workspace)
+                voice.handsFree = true
+                voice.automatic = true
+            }
         }
-        .onDisappear { workspace.speech.stop() }
+        .onChange(of: workspace.tab) { endVoice() }
+        .onChange(of: phase) { if phase != .active { endVoice() } }
+        .onChange(of: workspace.presentation != nil || metrics) { if workspace.presentation != nil || metrics { endVoice() } }
+        .onChange(of: voice.automatic) { if !voice.automatic { voice.handsFree = false } }
+        .onDisappear { endVoice() }
         .sheet(isPresented: $metrics) {
             NavigationStack { ChatContext(agentID: agent.id, conversationID: conversationID) }
                 .presentationDetents([.medium, .large])
         }
+    }
+
+    private func endVoice() {
+        voice.awaitingReply = nil
+        if voice.handsFree { voice.stop() }
+        workspace.speech.stop()
     }
 
     private func submit() {

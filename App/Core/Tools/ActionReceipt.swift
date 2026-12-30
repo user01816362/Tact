@@ -24,6 +24,9 @@ extension Workspace {
         let repository = repositories[agent.id]
         let connected = repository != nil && chat.repositorySession == repository?.id
         if !connected { current.extraGrants?.subtract(["github_read", "github_diagnostics"]) }
+        if !connected || repository?.branchCreation != true {
+            current.extraGrants?.remove("github_branch")
+        }
         if !connected || repository?.dispatchEnabled != true {
             current.extraGrants?.remove("github_dispatch")
         }

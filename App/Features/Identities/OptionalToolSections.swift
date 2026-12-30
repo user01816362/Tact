@@ -7,7 +7,7 @@ struct OptionalToolSections: View {
     var body: some View {
         Section {
             ForEach(ToolSpec.workspaceTools) { tool in
-                if tool.id != "browser_read" || agent.extraGrants?.contains("browser_open") == true {
+                if !ToolSpec.pageActions.contains(tool.id) || agent.extraGrants?.contains("browser_open") == true {
                     grant(tool)
                 }
                 if tool.id == "browser_open", agent.extraGrants?.contains(tool.id) == true {
@@ -42,7 +42,7 @@ struct OptionalToolSections: View {
             set: { enabled in
                 var grants = agent.extraGrants ?? []
                 if enabled { grants.insert(tool.id) } else { grants.remove(tool.id) }
-                if tool.id == "browser_open" && !enabled { grants.remove("browser_read") }
+                if tool.id == "browser_open" && !enabled { grants.subtract(ToolSpec.pageActions) }
                 agent.extraGrants = grants
             }
         ))

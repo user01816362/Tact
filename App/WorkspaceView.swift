@@ -72,6 +72,13 @@ struct WorkspaceView: View {
         }
         .onChange(of: phase) { if phase != .active { workspace.speech.stop() } }
         .onChange(of: workspace.tab) { workspace.speech.stop() }
+        .task(id: phase == .active && workspace.data.schedules?.isEmpty == false ? workspace.profile : nil) {
+            guard phase == .active, workspace.data.schedules?.isEmpty == false else { return }
+            while !Task.isCancelled && profiles.current == workspace.profile && phase == .active {
+                workspace.runDuePrompt()
+                do { try await Task.sleep(for: .seconds(15)) } catch { return }
+            }
+        }
         .onDisappear { workspace.speech.stop() }
         .environment(workspace)
         .environment(profiles)

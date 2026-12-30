@@ -6,6 +6,8 @@ struct DictationStatus: View {
     @Bindable var voice: InlineDictation
     @Binding var text: String
     let allowsAutomatic: Bool
+    let conversation: UUID?
+    @Environment(Workspace.self) private var workspace
     let send: () -> Void
     @State private var countdown = 0
 
@@ -62,7 +64,13 @@ struct DictationStatus: View {
                 do { try await Task.sleep(for: .seconds(1)) } catch { return }
             }
             guard !Task.isCancelled, voice.active, eligible, voice.automatic, text == words else { return }
-            if await voice.finishForSend(), phase == .active, text == words { send() }
+            let resume = voice.handsFree
+            if await voice.finishForSend(), phase == .active, text == words, allowsAutomatic {
+                send()
+                if resume, let conversation, workspace.running == conversation {
+                    voice.awaitingReply = workspace.data.chats.first { $0.id == conversation }?.turns.last?.id
+                }
+            }
         }
     }
 }

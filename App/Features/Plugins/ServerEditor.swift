@@ -7,6 +7,8 @@ struct ServerEditor: View {
     @State var draft: ServerDraft
     @State private var loading = false
     @State private var errorMessage: String?
+    @State private var query = ""
+    @State private var selectedOnly = false
     @State private var removing = false
 
     var body: some View {
@@ -85,7 +87,16 @@ struct ServerEditor: View {
     private var tools: some View {
         Section {
             if draft.available.isEmpty { Text("No compatible tools found.") }
-            ForEach(draft.available) { tool in
+            if !draft.available.isEmpty {
+                TextField("Search tools", text: $query).textInputAutocapitalization(.never)
+                Toggle("Selected only", isOn: $selectedOnly)
+            }
+            let visible = draft.available.filter { tool in
+                (!selectedOnly || draft.selected.contains(tool.id)) &&
+                (query.isEmpty || tool.name.localizedStandardContains(query) || tool.summary.localizedStandardContains(query))
+            }
+            if !draft.available.isEmpty && visible.isEmpty { Text("No results") }
+            ForEach(visible) { tool in
                 Toggle(isOn: Binding(
                     get: { draft.selected.contains(tool.id) },
                     set: { allow in
@@ -96,6 +107,9 @@ struct ServerEditor: View {
                     if !tool.summary.isEmpty { Text(verbatim: tool.summary) }
                 }
                 .disabled(!draft.selected.contains(tool.id) && draft.selected.count >= PluginServer.maximumTools)
+                DisclosureGroup("Input schema") {
+                    Text(verbatim: tool.schema).font(.caption.monospaced()).textSelection(.enabled)
+                }
             }
         } header: {
             Text("Allowed tools")

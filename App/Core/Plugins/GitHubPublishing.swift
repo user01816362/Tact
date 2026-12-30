@@ -38,3 +38,28 @@ extension GitHubRepository {
         return "https://github.com/\(name)/\(path)/\(number)"
     }
 }
+
+extension GitHubRepository {
+    func createBranchRequest(_ branch: String, sha: String) throws -> URLRequest {
+        guard branchCreation, !branch.hasPrefix("refs/"), branch.utf8.count <= 200,
+              !branch.contains(".."), branch.split(separator: "/", omittingEmptySubsequences: false).allSatisfy({
+                  $0.wholeMatch(of: #/[a-zA-Z0-9_][a-zA-Z0-9_.-]*/#) != nil &&
+                      !$0.hasSuffix(".") && !$0.hasSuffix(".lock")
+              }), sha.wholeMatch(of: #/[a-fA-F0-9]{40}/#) != nil else { throw Provider.Failure.configuration }
+        var request = repositoryRequest("git/refs", listing: false)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(["ref": "refs/heads/" + branch, "sha": sha])
+        return request
+    }
+
+    static func confirmsBranch(_ data: Data, branch: String, sha: String) throws -> Bool {
+        struct Reference: Decodable {
+            struct Object: Decodable { let sha: String }
+            let ref: String
+            let object: Object
+        }
+        let result = try JSONDecoder().decode(Reference.self, from: data)
+        return result.ref == "refs/heads/" + branch && result.object.sha.lowercased() == sha.lowercased()
+    }
+}

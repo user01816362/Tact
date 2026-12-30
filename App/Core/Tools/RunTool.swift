@@ -3,11 +3,11 @@ import Foundation
 extension Workspace {
     func runTool(_ request: ToolReview, call: ModelReply.Call, conversation: UUID,
                  tools: AgentTools, provider: Provider, agent: Agent,
-                 permitDelegation: Bool) async throws -> ToolOutput {
+                 permitDelegation: Bool, savedProposal: Bool = false) async throws -> ToolOutput {
         var step = request.step
         let answer: ToolDecision
         let arguments = call.arguments
-        if !agent.requiresReview(call.operation) {
+        if !savedProposal && !agent.requiresReview(call.operation) {
             answer = .allowOnce
             step.permission = .automatic
         } else {
@@ -18,6 +18,8 @@ extension Workspace {
 
         do {
             try Task.checkCancellation()
+            // Consume the checkpoint before any approved side effect, even after relaunch.
+            if savedProposal { try checkpoint(nil, conversation: conversation) }
             guard answer.approved else {
                 step.finish(.declined)
                 record(step, conversation: conversation)
@@ -49,6 +51,8 @@ extension Workspace {
                 output = ToolOutput(text: "Exit status \(response.status)\n" + response.output, failed: response.status != 0)
             } else if step.operation == "browser_open" {
                 output = try await openPage(arguments["url"] ?? "", for: request.owner, agent: agent, conversation: conversation)
+            } else if step.operation == "browser_scroll" {
+                output = try await scrollPage(arguments, owner: request.owner, in: conversation, agent: agent)
             } else if step.operation == "browser_read" {
                 output = try await readPage(arguments["url"] ?? "", owner: request.owner, in: conversation, agent: agent)
             } else if step.operation.hasPrefix("image_") {

@@ -32,6 +32,10 @@ struct ToolApprovalView: View {
                               systemImage: "arrow.up.right.square")
                         Text("This publishes to GitHub and may notify other people.")
                     }
+                    if review.step.operation == "github_branch" {
+                        Label("Create Git branch", systemImage: "arrow.triangle.branch")
+                        Text("Creating a branch may trigger repository workflows.")
+                    }
                     if review.step.operation == "github_dispatch" {
                         Label("Run workflow", systemImage: "play.circle")
                         Text("Choose a trusted workflow that accepts manual runs with default inputs. It can use repository secrets, publish releases and incur charges.")

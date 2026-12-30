@@ -43,7 +43,7 @@ struct TurnProgressView: View {
                     Text("Check the destination before retrying. The action may have completed.")
                         .font(.footnote)
                 } else if let recovery = turn.recovery {
-                    let retry = recovery.exchanges.isEmpty
+                    let retry = recovery.exchanges.isEmpty && recovery.proposal == nil
                     HStack {
                         Button(retry ? String(localized: "Retry") : String(localized: "Resume"), systemImage: retry ? "arrow.clockwise" : "play.fill") { confirming = true }
                             .buttonStyle(.bordered)
@@ -51,7 +51,9 @@ struct TurnProgressView: View {
                             .confirmationDialog(retry ? String(localized: "Retry this request?") : String(localized: "Resume this answer?"), isPresented: $confirming, titleVisibility: .visible) {
                                 Button(retry ? String(localized: "Retry") : String(localized: "Resume")) { workspace.resume(turn.id) }
                             } message: {
-                                if retry {
+                                if recovery.proposal != nil {
+                                    Text("Review the saved request again before any action runs.")
+                                } else if retry {
                                     Text("This replaces the partial reply and sends the conversation to the same model again. The provider may charge for another request.")
                                 } else {
                                     Text("This replaces the unfinished part of the reply and sends the saved conversation and tool results to the same model. The provider may charge for another request.")

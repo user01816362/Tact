@@ -50,3 +50,7 @@ Active direct replies and group rounds request limited [background time from iOS
 4. Disable file writes on an existing agent. Verify a request in an older conversation cannot write or replace memory through a disabled operation.
 
 The [hosted regression checks](../Scripts/Checks/) cover retry timing, cancellation, lost connections during streaming, permission changes, interleaved arguments, truncated replies, duplicate writes, partial delegation and interrupted delivery.
+
+## Interrupted reviews
+
+For a single private tool request awaiting approval, Tact can save the proposed arguments with the turn. Use **Resume** to review the request again under the current permissions. Prior approval never carries over. Tact consumes the proposal before executing it. Multi-action batches, channel requests and work after delegated research do not receive this checkpoint. A changed login, provider or tool grant can prevent resumption.
