@@ -23,7 +23,9 @@ struct NewChatOptions: View {
 
     var body: some View {
         let recent = workspace.data.chats.lazy.filter { !$0.isBot && !$0.turns.isEmpty }.prefix(3)
-        if workspace.data.connections.isEmpty {
+        if recent.isEmpty && workspace.data.skippedSetup != true && workspace.data.chats.isEmpty {
+            FirstChatGuide()
+        } else if workspace.data.connections.isEmpty {
             ContentUnavailableView {
                 Label("Connect a provider", systemImage: "bubble.left.and.bubble.right")
             } description: {

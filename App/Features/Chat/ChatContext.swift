@@ -44,6 +44,21 @@ struct ChatContext: View {
                     Text("Automatic compaction uses the last reported request size. Each summary uses an extra model request. The latest exchange and the full transcript stay on this device.")
                 }
                 .disabled(workspace.running != nil || workspace.parallelReplies[chat.id] != nil)
+                if let records = chat.compactions, !records.isEmpty {
+                    DisclosureGroup("Compaction history") {
+                        ForEach(records.reversed()) { record in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(verbatim: record.model)
+                                Text(record.date, format: .dateTime).foregroundStyle(.secondary)
+                                if let count = record.lastRequest { LabeledContent("Last request", value: count.formatted()) }
+                                if let output = record.summaryTokens { LabeledContent("Summary tokens", value: output.formatted()) }
+                            }.font(.subheadline)
+                        }
+                    }
+                }
+                if chat.lastContext(for: provider) != nil {
+                    Section("Last request") { TokenRows(usage: chat.turns.last?.lastRequest) }
+                }
                 Section("Reported tokens") { TokenRows(usage: chat.reportedUsage) }
             }
         }

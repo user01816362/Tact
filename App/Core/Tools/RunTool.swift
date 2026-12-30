@@ -53,6 +53,8 @@ extension Workspace {
                 output = try await openPage(arguments["url"] ?? "", for: request.owner, agent: agent, conversation: conversation)
             } else if step.operation == "browser_scroll" {
                 output = try await scrollPage(arguments, owner: request.owner, in: conversation, agent: agent)
+            } else if step.operation == "browser_links" {
+                output = try await pageLinks(arguments["url"] ?? "", owner: request.owner, in: conversation, agent: agent)
             } else if step.operation == "browser_read" {
                 output = try await readPage(arguments["url"] ?? "", owner: request.owner, in: conversation, agent: agent)
             } else if step.operation.hasPrefix("image_") {
@@ -63,7 +65,7 @@ extension Workspace {
                 output = try await runPlugin(call: call, agent: agent)
             } else if step.operation == "delegate_research" {
                 guard permitDelegation else { throw Provider.Failure.limit }
-                output = try await researchAssignment(arguments["task"] ?? "", owner: request.owner,
+                output = try await researchBatch(arguments["task"] ?? "", step: &step, owner: request.owner,
                     chat: conversation, agent: agent, provider: provider, tools: tools)
             } else if step.operation == "delegate" {
                 let tasks = (arguments["tasks"] ?? "").components(separatedBy: "\n---\n").filter { !$0.isEmpty }

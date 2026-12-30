@@ -5,6 +5,7 @@ struct ServerDraft {
     var icon: URL?
     var name: String
     var endpoint: String
+    var session: PluginSession?
     var token = ""
     var keepLogin: Bool
     var enabled: Bool

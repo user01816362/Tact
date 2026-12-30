@@ -37,6 +37,7 @@ struct ServerEditor: View {
                             signedIn = false
                             errorMessage = nil
                             draft.icon = nil
+                        draft.session = nil
                             draft.keepLogin = false
                             draft.token = ""
                             draft.invalidate()
@@ -45,6 +46,7 @@ struct ServerEditor: View {
                 if draft.keepLogin || signedIn {
                     Button("Replace access token") {
                         signedIn = false
+                        draft.session = nil
                         draft.keepLogin = false
                         draft.token = ""
                         draft.invalidate()
@@ -52,7 +54,8 @@ struct ServerEditor: View {
                 } else {
                     PluginSignIn(address: draft.address, signingIn: $signingIn) { token in
                         draft.invalidate()
-                        draft.token = token
+                        draft.session = token
+                        draft.token = token.access
                         signedIn = true
                         errorMessage = nil
                         loading = true

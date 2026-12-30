@@ -42,6 +42,8 @@ extension Archive {
         provider = values.first ?? Provider(namespace: namespace)
         savedProviders = Array(values.dropFirst())
         let endpoints = Set(values.map(\.endpoint))
+        favoriteModels = favoriteModels?.filter { endpoints.contains($0.key) }
+        recentModels = recentModels?.filter { endpoints.contains($0.key) }
         if let transcription, transcription.serviceID == nil, !endpoints.contains(transcription.endpoint) { self.transcription = nil }
         modelChoices = modelChoices?.filter { endpoints.contains($0.value.endpoint) }
     }

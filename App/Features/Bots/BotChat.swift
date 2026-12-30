@@ -23,6 +23,15 @@ struct BotChat: View {
                             VStack(spacing: 12) {
                                 AgentMark(agent: bot.identity, size: 56)
                                 Text(bot.identity.name).font(.title2.weight(.semibold))
+                                if current == nil, let origin = workspace.pendingAssignments[id],
+                                   let room = workspace.data.rooms?.first(where: { $0.id == origin.room }) {
+                                    Label(room.name, systemImage: "person.3")
+                                    Text("Private assignment. Review the reply before sharing it with the group.")
+                                        .font(.footnote).foregroundStyle(.secondary)
+                                        .multilineTextAlignment(.center)
+                                    Text(DisplayText.label((workspace.effectiveAgent(bot.identity).access ?? .off).rawValue))
+                                        .font(.subheadline.weight(.medium))
+                                }
                                 Text(verbatim: bot.identity.instructions)
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)

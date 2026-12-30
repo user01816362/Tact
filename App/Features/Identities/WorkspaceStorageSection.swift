@@ -19,6 +19,7 @@ struct WorkspaceStorageSection: View {
             } label: {
                 Label("Files, memory and browser", systemImage: "folder")
             }
+            NavigationLink("Export workspace") { WorkspaceExportView(owner: owner) }
             if failed {
                 Text("Storage unavailable").foregroundStyle(.secondary)
             } else {

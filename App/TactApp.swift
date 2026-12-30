@@ -7,6 +7,22 @@ struct TactApp: App {
     init() {
         let profiles = Profiles()
         _profiles = State(initialValue: profiles)
+        OpenReviewIntent.open = { [weak profiles] in
+            guard let workspace = profiles?.active, workspace.presentation == nil else { return }
+            workspace.tab = .activity
+            if let review = workspace.review { workspace.presentation = .toolReview(review) }
+        }
+        OpenRecentChatIntent.open = { [weak profiles] in
+            guard let workspace = profiles?.active, workspace.presentation == nil else { return }
+            let latest = workspace.data.chats.filter { !$0.isChannel && !$0.turns.isEmpty }.max {
+                ($0.turns.last?.date ?? .distantPast) < ($1.turns.last?.date ?? .distantPast)
+            }
+            guard let latest else { workspace.tab = .chat; return }
+            if let bot = latest.botID, workspace.data.bot(bot) != nil {
+                workspace.tab = .bots
+                workspace.botPath = [.chat(bot, session: latest.id)]
+            } else { workspace.openChat(latest.id) }
+        }
         OpenActivityIntent.open = { [weak profiles] in
             guard let workspace = profiles?.active else { return }
             if workspace.presentation == nil { workspace.tab = .activity }

@@ -10,6 +10,12 @@ struct ModelInfo: Codable, Equatable, Identifiable, Sendable {
     var allowsEffort: Bool?
     var catalogLevels: Bool?
     var nestedReasoning: Bool?
+    var chatCompatible: Bool?
+
+    static func suggestedChat(in models: [ModelInfo]) -> ModelInfo? {
+        let confirmed = models.filter { $0.chatCompatible == true }
+        return confirmed.first(where: { $0.allowsTools == true }) ?? confirmed.first
+    }
 }
 
 extension Provider {

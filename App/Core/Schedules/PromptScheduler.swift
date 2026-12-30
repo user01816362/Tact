@@ -1,16 +1,23 @@
 import Foundation
 
 extension Workspace {
-    func schedule(_ prompt: String, for owner: Identity, at date: Date) -> Bool {
+    func schedule(_ prompt: String, for owner: Identity, at date: Date, frequency: ScheduledPrompt.Frequency = .once,
+                  replacing id: UUID? = nil) -> Bool {
         let provider = data.provider(for: owner.id)
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let agent = owner.resolve(in: data), !provider.model.isEmpty, date > Date(),
               (1...8192).contains(text.utf8.count), data.bot(owner.id)?.paused != true else { return false }
         let item = ScheduledPrompt(owner: owner.id, bot: owner.isBot, instructions: agent.instructions,
-                                   endpoint: provider.endpoint, model: provider.model, prompt: text, date: date)
+                                   endpoint: provider.endpoint, model: provider.model, prompt: text, date: date, frequency: frequency)
         let previous = data.schedules
-        data.schedules = (previous ?? []) + [item]
-        if save() { updateReminder(item); return true }
+        let old = previous?.first { $0.id == id && $0.owner == owner.id }
+        guard id == nil || old != nil else { return false }
+        data.schedules = (previous ?? []).filter { $0.id != id } + [item]
+        if save() {
+            if let old { updateReminder(old) }
+            updateReminder(item)
+            return true
+        }
         data.schedules = previous
         return false
     }
@@ -23,6 +30,16 @@ extension Workspace {
     }
 
     func runDuePrompt() {
+        // Advance missed repeats without replaying them or sending a burst on launch.
+        let now = Date()
+        if let index = data.schedules?.firstIndex(where: {
+            !$0.blocked && $0.frequency != nil && $0.frequency != .once && now.timeIntervalSince($0.date) >= 300
+        }), let expired = data.schedules?[index], let next = expired.next(after: now) {
+            data.schedules?[index] = next
+            guard save() else { data.schedules?[index] = expired; return }
+            updateReminder(expired)
+            updateReminder(next)
+        }
         guard running == nil, presentation == nil, speech.playing == nil,
               let item = data.schedules?.filter({ $0.eligible(at: Date()) }).min(by: { $0.date < $1.date }),
               let index = data.schedules?.firstIndex(where: { $0.id == item.id }) else { return }
@@ -41,7 +58,10 @@ extension Workspace {
         // run() saves the queue removal and the new turn together before the first request.
         let previous = data.schedules
         data.schedules?.remove(at: index)
+        let next = item.next(after: Date())
+        if let next { data.schedules?.append(next) }
         guard run(item.prompt, in: chat, provider: provider) else { data.schedules = previous; return }
         updateReminder(item)
+        if let next { updateReminder(next) }
     }
 }

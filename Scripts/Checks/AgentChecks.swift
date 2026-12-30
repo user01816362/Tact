@@ -33,6 +33,7 @@ enum AgentChecks {
         precondition(!receipt.unconfirmed)
         receipt.finish(.completed)
         precondition(!receipt.unconfirmed)
+        precondition(ToolSpec.mandatoryReview.contains("browser_links"))
         let automatic = Agent(access: .automatic)
         var waiting = RunRecovery(endpoint: "https://test.invalid")
         waiting.proposal = .init(content: "Check", id: "call", operation: "list_files", input: "{}")

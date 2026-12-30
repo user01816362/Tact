@@ -79,3 +79,5 @@ The [registry catalog](../App/Core/Systems/OperatingSystemCatalog.swift), [OCI d
 ## Install on a server
 
 After fetching registry versions, choose a tag and **Install on server**. Pick a connected host and confirm its name and image. Docker pulls the host-compatible image directly and returns its image ID. This requires Docker on the SSH host. No manual archive transfer or container launch is required. **Run on server** separately pulls and starts a container. The local archive option saves files without starting a guest.
+
+**Managed containers** lists labeled remote containers for this profile and identity. Confirm the host and container name before starting or stopping one. Tact checks the full container ID, workspace label, state and offline network mode on the server. Older unlabeled containers remain under host administration. This requires a connected Docker host.

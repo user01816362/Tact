@@ -25,6 +25,11 @@ struct ProviderEditor: View {
         return value
     }
 
+    private var incompatible: Bool {
+        guard let model = normalized?.model else { return false }
+        return catalog?.first(where: { $0.id == model })?.chatCompatible == false
+    }
+
     var body: some View {
         Form {
             Section {
@@ -58,6 +63,10 @@ struct ProviderEditor: View {
                 if request != nil { ProgressView("Finding models…") }
                 if let catalog {
                     LabeledContent("Models found", value: catalog.count.formatted())
+                    if provider.model.isEmpty {
+                        Text("Catalog connected. Choose a model because this service does not identify chat models.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
                 if !errorMessage.isEmpty { Text(DisplayText.label(errorMessage)).foregroundStyle(.red) }
             } header: {
@@ -76,6 +85,10 @@ struct ProviderEditor: View {
                     Label("Choose model", systemImage: "list.bullet")
                 }
                 .disabled(normalized == nil || token.isEmpty || request != nil)
+                if incompatible {
+                    Text("This provider lists the selected model without chat support. Choose another model.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
                 ModelOptions(provider: $provider)
             } header: {
                 Text("Model")
@@ -108,7 +121,7 @@ struct ProviderEditor: View {
                         dismiss()
                     } catch { errorMessage = error.localizedDescription }
                 }
-                .disabled(workspace.running != nil || token.isEmpty || request != nil || normalized?.model.isEmpty != false)
+                .disabled(workspace.running != nil || token.isEmpty || request != nil || incompatible || normalized?.model.isEmpty != false)
             }
         }
         .task(id: request) {
@@ -145,7 +158,7 @@ struct ProviderEditor: View {
         do {
             let models = try await account.models(token: token)
             guard !Task.isCancelled, request == id, normalized?.endpoint == account.endpoint else { return }
-            guard let first = models.first else {
+            guard !models.isEmpty else {
                 errorMessage = String(localized: "No models returned. Enter a model ID.")
                 return
             }
@@ -155,7 +168,9 @@ struct ProviderEditor: View {
             if let match = models.first(where: { $0.id == current }) {
                 provider.select(match)
             } else if current.isEmpty {
-                provider.select(models.first(where: { $0.allowsTools == true }) ?? first)
+                if let suggestion = ModelInfo.suggestedChat(in: models) {
+                    provider.select(suggestion)
+                }
             } else {
                 errorMessage = String(localized: "This model ID is missing from the list. Choose another or keep the manual ID.")
             }

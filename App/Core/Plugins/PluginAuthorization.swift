@@ -9,6 +9,7 @@ struct PluginAuthorization: Sendable {
     let authorization: URL
     let registration: URL
     let token: URL
+    var supportsRefresh = false
 
     static func discover(_ address: String) async throws -> Self {
         guard let resource = PluginServer.url(address), let host = resource.host,
@@ -32,7 +33,8 @@ struct PluginAuthorization: Sendable {
             return url
         }
         return try Self(resource: resource, issuer: issuer, authorization: endpoint("authorization_endpoint"),
-                        registration: endpoint("registration_endpoint"), token: endpoint("token_endpoint"))
+                        registration: endpoint("registration_endpoint"), token: endpoint("token_endpoint"),
+                        supportsRefresh: (fields["grant_types_supported"] as? [String])?.contains("refresh_token") == true)
     }
 
     func register() async throws -> String {
@@ -41,7 +43,7 @@ struct PluginAuthorization: Sendable {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: [
             "client_name": "Tact", "redirect_uris": [Self.redirect], "token_endpoint_auth_method": "none",
-            "grant_types": ["authorization_code"], "response_types": ["code"]
+            "grant_types": supportsRefresh ? ["authorization_code", "refresh_token"] : ["authorization_code"], "response_types": ["code"]
         ] as [String: Any])
         let result = try await Self.json(request)
         guard let client = result["client_id"] as? String, !client.isEmpty, client.utf8.count <= 1024,

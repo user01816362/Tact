@@ -54,6 +54,7 @@ enum WorkspacePresentation: Identifiable {
     var groupDrafts: [UUID: GroupDraft] = [:]
     var images: [UUID: [ImageAttachment]] = [:]
     var compacting: UUID?
+    var pendingCompactions: [UUID: UUID] = [:]
     var imageProgress: [UUID: String] = [:]
     var parallelRetries: [UUID: RetryNotice] = [:]
     var filesRevision = 0
@@ -154,6 +155,7 @@ enum WorkspacePresentation: Identifiable {
         task = nil
         let saved = save()
         advanceQueues(after: status, saved: saved)
+        if saved { drainCompactions() }
     }
 
     func stop() {

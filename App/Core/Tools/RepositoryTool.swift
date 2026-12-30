@@ -9,6 +9,25 @@ extension Workspace {
               }) else { throw Provider.Failure.changed }
         let arguments = call.arguments
         switch step.operation {
+        case "github_file":
+            let text = try await repository.readFile(arguments)
+            try Task.checkCancellation()
+            guard repositories[agent.id]?.id == repository.id, effectiveAgent(agent).permits(call),
+                  data.provider(for: agent.id) == provider else { throw Provider.Failure.changed }
+            return .success(text)
+        case "github_update_file":
+            let request = try repository.updateFileRequest(arguments)
+            try Task.checkCancellation()
+            do {
+                let response = try await NetworkClient.createdData(request, status: 200)
+                struct Receipt: Decodable {
+                    struct Commit: Decodable { let sha: String }
+                    let commit: Commit
+                }
+                let sha = try JSONDecoder().decode(Receipt.self, from: response).commit.sha
+                guard sha.wholeMatch(of: #/[0-9a-f]{40}/#) != nil else { throw RepositoryPublicationError() }
+                return .success("Committed " + sha)
+            } catch { throw RepositoryPublicationError() }
         case "github_branch":
             guard let branch = arguments["branch"], let sha = arguments["sha"] else { throw Provider.Failure.changed }
             let request = try repository.createBranchRequest(branch, sha: sha)

@@ -5,12 +5,12 @@ struct PluginSignIn: View {
     @Environment(\.webAuthenticationSession) private var browser
     let address: String
     @Binding var signingIn: Bool
-    let connected: (String) -> Void
-    @State private var failed = false
+    let connected: (PluginSession) -> Void
+    @State private var failure: String?
 
     var body: some View {
         Button("Sign in with browser", systemImage: "person.badge.key") {
-            failed = false
+            failure = nil
             signingIn = true
         }
         .disabled(PluginServer.url(address) == nil || signingIn)
@@ -28,13 +28,19 @@ struct PluginSignIn: View {
                 let token = try await login.finish(callback)
                 try Task.checkCancellation()
                 connected(token)
+            } catch ASWebAuthenticationSessionError.canceledLogin {
+                failure = String(localized: "Sign-in cancelled")
+            } catch MCPProtocol.Failure.unsupported {
+                failure = String(localized: "This server does not offer compatible browser sign-in. Use an access token.")
             } catch {
-                if !Task.isCancelled { failed = true }
+                if !Task.isCancelled {
+                    failure = String(localized: "Browser sign-in didn’t finish. Retry or use a token if the service supports one.")
+                }
             }
         }
         if signingIn { ProgressView() }
-        if failed {
-            Text("Browser sign-in didn’t finish. Retry or use a token if the service supports one.")
+        if let failure {
+            Text(verbatim: failure)
                 .font(.footnote).foregroundStyle(.secondary)
         }
     }

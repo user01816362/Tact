@@ -1,6 +1,7 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Review approvals": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مراجعة طلبات الموافقة"}}}},
     "Terminals": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الطرفيات"}}}},
     "Group inbox": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"وارد المجموعات"}}}},
     "Scheduled": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"المجدولة"}}}},

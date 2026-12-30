@@ -3,6 +3,8 @@ import SwiftUI
 struct ScheduledPromptsView: View {
     @Environment(Workspace.self) private var workspace
     let owner: Identity
+    @State private var frequency = ScheduledPrompt.Frequency.once
+    @State private var editing: UUID?
     @State private var text = ""
     @State private var date = Date.now.addingTimeInterval(3600)
 
@@ -13,13 +15,25 @@ struct ScheduledPromptsView: View {
                 TextField("Message", text: $text, axis: .vertical).lineLimit(2...8)
                 DatePicker("Send at", selection: $date, in: Date.now...)
                 Text(verbatim: provider.displayName + " · " + provider.model)
-                Button("Schedule message") {
-                    if workspace.schedule(text, for: owner, at: date) { text = "" }
+                Picker("Repeat", selection: $frequency) {
+                    Text("Once").tag(ScheduledPrompt.Frequency.once)
+                    Text("Daily").tag(ScheduledPrompt.Frequency.daily)
+                    Text("Weekly").tag(ScheduledPrompt.Frequency.weekly)
+                }
+                Button(editing == nil ? String(localized: "Schedule message") : String(localized: "Reschedule")) {
+                    if workspace.schedule(text, for: owner, at: date, frequency: frequency, replacing: editing) {
+                        editing = nil
+                        frequency = .once
+                        text = ""
+                    }
                 }
                 .disabled(provider.model.isEmpty || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
                           text.utf8.count > 8192 || date <= Date.now || workspace.data.bot(owner.id)?.paused == true)
+                if editing != nil {
+                    Button("Cancel", role: .cancel) { editing = nil; text = ""; frequency = .once }
+                }
             } footer: {
-                Text("Sends once in a new chat without tools. Keep this profile open in the foreground and close Settings. After five minutes the message expires. Provider charges may apply.")
+                Text("Each occurrence starts a chat without tools. Keep this profile open and close Settings. Missed occurrences expire after five minutes. Repeats skip missed runs. Provider charges may apply.")
             }
             Section("Scheduled messages") {
                 ForEach((workspace.data.schedules ?? []).filter { $0.owner == owner.id }.sorted { $0.date < $1.date }) { item in
@@ -28,7 +42,19 @@ struct ScheduledPromptsView: View {
                         Text(item.date, format: .dateTime).foregroundStyle(.secondary)
                         if item.blocked { Text("Check the model, login and identity before scheduling again.") }
                         else if item.date.timeIntervalSinceNow <= -300 { Text("Expired") }
-                        Button("Remove", role: .destructive) { workspace.cancelSchedule(item.id) }
+                        if item.frequency == .daily { Text("Daily") }
+                        if item.frequency == .weekly { Text("Weekly") }
+                        Button("Reschedule") {
+                            editing = item.id
+                            text = item.prompt
+                            frequency = item.frequency ?? .once
+                            date = max(item.date, Date.now.addingTimeInterval(3600))
+                        }
+                        .buttonStyle(.borderless)
+                        Button("Remove", role: .destructive) {
+                            if editing == item.id { editing = nil; text = ""; frequency = .once }
+                            workspace.cancelSchedule(item.id)
+                        }
                             .buttonStyle(.borderless)
                     }
                 }

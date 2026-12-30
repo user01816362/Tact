@@ -3,21 +3,29 @@ import SwiftUI
 struct PluginsView: View {
     @Environment(Workspace.self) private var workspace
     let id: UUID
-    @State private var installed = false
+    private enum Page { case browse, installed, connections }
+    @State private var page = Page.browse
     @State private var query = ""
 
     var body: some View {
         if let owner = workspace.pluginOwner(id) {
             let servers = owner.pluginServers ?? []
             List {
-                Picker("Plugins", selection: $installed) {
-                    Text("Browse").tag(false)
-                    Text("Installed").tag(true)
+                HStack {
+                    AgentMark(agent: owner, size: 30)
+                    Text(verbatim: owner.name)
+                    Spacer()
+                    Text(DisplayText.label((owner.access ?? .off).rawValue)).font(.caption).foregroundStyle(.secondary)
+                }
+                Picker("Plugins", selection: $page) {
+                    Text("Browse").tag(Page.browse)
+                    Text("Installed").tag(Page.installed)
+                    Text("Connections").tag(Page.connections)
                 }
                 .pickerStyle(.segmented)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
-                if installed {
+                if page == .installed {
                     Section("Installed") {
                         if servers.isEmpty { Text("No plugins installed").foregroundStyle(.secondary) }
                         ForEach(servers) { server in
@@ -33,6 +41,7 @@ struct PluginsView: View {
                             }
                         }
                     }
+                } else if page == .connections {
                     Section {
                         NavigationLink { RepositoryView(owner: id) } label: {
                             Label("GitHub", systemImage: "point.3.connected.trianglepath.dotted")
@@ -66,7 +75,7 @@ struct PluginsView: View {
                 }
             }
             .onChange(of: servers.count) { before, after in
-                if after > before { installed = true; query = "" }
+                if after > before { page = .installed; query = "" }
             }
         }
     }

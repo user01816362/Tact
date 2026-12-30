@@ -17,8 +17,14 @@ struct ContainerLaunch: Sendable {
         "docker image pull --quiet " + image + " && docker image inspect --format '{{.Id}}' " + image
     }
 
-    var command: String {
-        "docker container run --detach --pull=always --name " + name
+    func command(profile: UUID, owner: UUID) -> String {
+        launch(options: " --label " + ManagedContainer.label(profile: profile, owner: owner))
+    }
+
+    var command: String { launch(options: "") }
+
+    private func launch(options: String) -> String {
+        "docker container run --detach" + options + " --pull=always --name " + name
             + " --network=none --cap-drop=ALL --security-opt=no-new-privileges"
             + " --memory=512m --cpus=1 --pids-limit=128 --entrypoint /bin/sh "
             + image + " -c 'while sleep 3600; do :; done'"

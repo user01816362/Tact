@@ -25,7 +25,11 @@ struct ActivityInbox: View {
                         NavigationLink {
                             ScheduledPromptsView(owner: owner)
                         } label: {
-                            LabeledContent(agent.name, value: item.date.formatted())
+                            VStack(alignment: .leading) {
+                                LabeledContent(agent.name, value: item.date.formatted())
+                                if item.blocked { Text("Needs attention").foregroundStyle(.secondary) }
+                                else if item.date.timeIntervalSinceNow <= -300 { Text("Expired").foregroundStyle(.secondary) }
+                            }
                         }
                     }
                 }

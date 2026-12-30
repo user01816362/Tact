@@ -55,7 +55,7 @@ private struct SpeechModelPicker: View {
     let select: (Transcription) -> Void
 
     var body: some View {
-        LiveModelList(provider: provider, token: (try? provider.key()) ?? "") { model in
+        LiveModelList(provider: provider, token: (try? provider.key()) ?? "", chatOnly: false) { model in
             select(Transcription(endpoint: provider.endpoint, model: model.id))
             dismiss()
         }

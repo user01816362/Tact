@@ -16,7 +16,22 @@ extension Workspace {
         let provider = data.provider(for: chat.agent.id)
         guard let limit = provider.contextLimit, let used = chat.lastContext(for: provider),
               used >= Conversation.trigger(limit: limit, percent: chat.threshold) else { return }
-        compact(id)
+        guard let last = chat.turns.last else { return }
+        pendingCompactions[id] = last.id
+        drainCompactions()
+    }
+
+    // Recheck the triggering turn and model after the foreground run releases its slot.
+    func drainCompactions() {
+        while running == nil, let (id, turn) = pendingCompactions.first {
+            pendingCompactions[id] = nil
+            guard let chat = data.chats.first(where: { $0.id == id }),
+                  chat.turns.last?.id == turn, chat.autoCompact == true else { continue }
+            let provider = data.provider(for: chat.agent.id)
+            guard let limit = provider.contextLimit, let used = chat.lastContext(for: provider),
+                  used >= Conversation.trigger(limit: limit, percent: chat.threshold) else { continue }
+            compact(id)
+        }
     }
 
     func compact(_ id: UUID?) {
@@ -44,6 +59,7 @@ extension Workspace {
                 compacting = nil
                 retry = nil
                 task = nil
+                drainCompactions()
             }
             do {
                 let body = try provider.payload(history: history)
@@ -55,6 +71,10 @@ extension Workspace {
                 else { throw Provider.Failure.incomplete }
                 let old = data.chats[i]
                 data.chats[i].summary = .init(through: through, at: last, text: text, model: provider.model)
+                var log = old.compactions ?? []
+                log.append(.init(date: Date(), model: provider.model, lastRequest: old.lastContext(for: provider),
+                                 summaryTokens: reply.usage?.output))
+                data.chats[i].compactions = Array(log.suffix(50))
                 if let usage = reply.usage { data.chats[i].compactionUsage = (old.compactionUsage ?? []) + [usage] }
                 if !save() { data.chats[i] = old }
             } catch {

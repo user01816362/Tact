@@ -10,6 +10,7 @@ struct ChatComposer: View {
     let agent: Agent
     var draftID: UUID?
     let send: () -> Void
+    @State private var remoteVoice: Transcription?
     @State private var transferring = false
     @State private var metrics = false
 
@@ -39,6 +40,15 @@ struct ChatComposer: View {
                 FollowUpBar(id: conversationID, text: $text, enabled: !transferring)
             }
             AttachmentPreviews(key: key)
+            if let service = workspace.data.transcription, canAutoSend, conversationID != nil,
+               (voice.active && voice.startedEmpty || remoteVoice != nil) {
+                Toggle("Voice conversation", isOn: Binding(
+                    get: { remoteVoice == service }, set: { remoteVoice = $0 ? service : nil }
+                ))
+                .font(.subheadline).padding(.horizontal)
+                Text("Review each upload and send the transcript yourself. Listening resumes after the spoken reply.")
+                    .font(.caption).foregroundStyle(.secondary).padding(.horizontal)
+            }
             if voice.active && voice.listening && voice.host == nil && voice.startedEmpty &&
                 canAutoSend && conversationID != nil {
                 Toggle("Voice conversation", isOn: Binding(get: { voice.handsFree }, set: {
@@ -80,18 +90,22 @@ struct ChatComposer: View {
             workspace.speech.read(turn.reply, id: turn.id, voice: workspace.data.replyVoice) {
                 guard resume, phase == .active, workspace.presentation == nil, !metrics,
                       !transferring, text.isEmpty, canAutoSend, !voice.active,
-                      workspace.data.transcription == nil, !workspace.activeRun(conversationID),
+                      workspace.data.transcription == remoteVoice, !workspace.activeRun(conversationID),
                       workspace.data.chats.first(where: { $0.id == conversationID })?.turns.last?.id == turn.id
                 else { return }
                 voice.begin(locale: locale, draft: $text, workspace: workspace)
                 voice.handsFree = true
-                voice.automatic = true
+                voice.automatic = remoteVoice == nil
             }
+        }
+        .onChange(of: workspace.data.transcription) { endVoice() }
+        .onChange(of: voice.active) {
+            if !voice.active && remoteVoice != nil && text.isEmpty && voice.awaitingReply == nil { remoteVoice = nil }
         }
         .onChange(of: workspace.tab) { endVoice() }
         .onChange(of: phase) { if phase != .active { endVoice() } }
         .onChange(of: workspace.presentation != nil || metrics) { if workspace.presentation != nil || metrics { endVoice() } }
-        .onChange(of: voice.automatic) { if !voice.automatic { voice.handsFree = false } }
+        .onChange(of: voice.automatic) { if !voice.automatic && remoteVoice == nil { voice.handsFree = false } }
         .onDisappear { endVoice() }
         .sheet(isPresented: $metrics) {
             NavigationStack { ChatContext(agentID: agent.id, conversationID: conversationID) }
@@ -100,6 +114,7 @@ struct ChatComposer: View {
     }
 
     private func endVoice() {
+        remoteVoice = nil
         voice.awaitingReply = nil
         if voice.handsFree { voice.stop() }
         workspace.speech.stop()
@@ -111,7 +126,11 @@ struct ChatComposer: View {
         } else if text.hasPrefix("@"), !commands.matches(text).isEmpty {
             workspace.issue = String(localized: "Choose a bot above the message to open a private draft.")
         } else {
+            let continueVoice = remoteVoice != nil && remoteVoice == workspace.data.transcription && canAutoSend
             send()
+            if continueVoice, let conversationID, workspace.running == conversationID {
+                voice.awaitingReply = workspace.data.chats.first { $0.id == conversationID }?.turns.last?.id
+            }
         }
     }
 }

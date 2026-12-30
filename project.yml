@@ -17,7 +17,7 @@ targets:
     type: application
     platform: iOS
     deploymentTarget: "27.0"
-    sources: [App, Shared/RunSummary.swift, Shared/OpenActivityIntent.swift]
+    sources: [App, Shared/RunSummary.swift, Shared/OpenActivityIntent.swift, Shared/OpenReviewIntent.swift]
     dependencies:
       - target: TactWidget
       - package: NIO
@@ -48,7 +48,7 @@ targets:
     type: app-extension
     platform: iOS
     deploymentTarget: "27.0"
-    sources: [Widget, Shared/RunSummary.swift, Shared/OpenActivityIntent.swift]
+    sources: [Widget, Shared/RunSummary.swift, Shared/OpenActivityIntent.swift, Shared/OpenReviewIntent.swift]
     info:
       path: Widget/Info.plist
       properties:

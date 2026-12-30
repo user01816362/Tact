@@ -31,6 +31,14 @@ struct QuickModelPicker: View {
             }
             .padding(.horizontal)
             .frame(minHeight: 48)
+            if workspace.data.connections.count > 1 && !search.isEmpty {
+                if expanded.count < workspace.data.connections.count {
+                    Button("Search all providers", systemImage: "magnifyingglass") {
+                        expanded = Set(workspace.data.connections.map(\.endpoint))
+                    }.frame(minHeight: 44)
+                    Text("Search covers expanded providers.").font(.caption).foregroundStyle(.secondary)
+                }
+            }
             Divider()
             ScrollView {
                 VStack(spacing: 0) {

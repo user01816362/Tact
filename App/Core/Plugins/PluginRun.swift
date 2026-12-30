@@ -6,7 +6,10 @@ extension Workspace {
         guard current.permits(call), let (server, tool) = current.pluginBinding(for: call.operation),
               let arguments = call.arguments["arguments"] else { throw Provider.Failure.changed }
         let credential = PluginCredential(profile: profile, owner: agent.id, server: server)
-        let token = try credential.read()
+        let token = try await credential.validToken()
+        guard effectiveAgent(agent).permits(call), data.bot(agent.id)?.paused != true else {
+            throw Provider.Failure.changed
+        }
         let client = MCPClient(endpoint: server.endpoint, token: token)
         try Task.checkCancellation()
         let payload: MCPProtocol.Payload

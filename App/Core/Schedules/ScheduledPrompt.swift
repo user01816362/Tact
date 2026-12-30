@@ -8,7 +8,21 @@ struct ScheduledPrompt: Identifiable, Codable {
     let endpoint: String
     let model: String
     let prompt: String
-    let date: Date
+    var date: Date
+    enum Frequency: String, Codable { case once, daily, weekly }
+    var frequency: Frequency?
+
+    func next(after now: Date, calendar: Calendar = .current) -> Self? {
+        guard let frequency, frequency != .once else { return nil }
+        var components = calendar.dateComponents([.hour, .minute, .second], from: date)
+        if frequency == .weekly { components.weekday = calendar.component(.weekday, from: date) }
+        guard let nextDate = calendar.nextDate(after: max(date, now), matching: components,
+                                               matchingPolicy: .nextTimePreservingSmallerComponents) else { return nil }
+        var copy = self
+        copy.id = UUID()
+        copy.date = nextDate
+        return copy
+    }
     var blocked = false
 
     func eligible(at now: Date) -> Bool {

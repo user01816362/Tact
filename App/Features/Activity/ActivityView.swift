@@ -8,7 +8,15 @@ struct ActivityView: View {
         @Bindable var workspace = workspace
         let items = workspace.data.activity(running: workspace.running, waiting: workspace.pendingReview(in: workspace.running) != nil)
         let parallel = items.filter { workspace.parallelReplies[$0.conversationID] != nil && $0.status == "Running" }
-        let recent = items.filter { !$0.isCurrent && $0.status != "Running" && (filter == nil || $0.kind == filter) }
+        let checkpoints = Set(workspace.data.chats.compactMap { chat -> UUID? in
+            guard !chat.isChannel, let turn = chat.turns.last, turn.recovery != nil,
+                  turn.status == "Failed" || turn.status == "Interrupted",
+                  turn.steps?.contains(where: \.unconfirmed) != true else { return nil }
+            return turn.id
+        })
+        let history = items.filter { !$0.isCurrent && $0.status != "Running" && (filter == nil || $0.kind == filter) }
+        let recoverable = history.filter { checkpoints.contains($0.id) }
+        let recent = history.filter { !checkpoints.contains($0.id) }
         let current = items.first(where: \.isCurrent)
 
         NavigationStack {
@@ -23,6 +31,11 @@ struct ActivityView: View {
                                 LabeledContent(review.agentName, value: DisplayText.label(review.step.title))
                             }
                         }
+                    }
+                }
+                if !recoverable.isEmpty {
+                    Section("Ready to resume") {
+                        ForEach(recoverable) { item in ActivityLink(item: item) }
                     }
                 }
                 let queues = workspace.data.chats.filter { $0.followUps?.isEmpty == false }
@@ -71,7 +84,7 @@ struct ActivityView: View {
             }
             .overlay {
                 if workspace.activityCounts.inbox == 0 && workspace.data.schedules?.isEmpty != false &&
-                    parallel.isEmpty && workspace.terminals.isEmpty && workspace.pages.isEmpty && current == nil && recent.isEmpty &&
+                    parallel.isEmpty && workspace.terminals.isEmpty && workspace.pages.isEmpty && current == nil && recent.isEmpty && recoverable.isEmpty &&
                     !workspace.data.chats.contains(where: { $0.followUps?.isEmpty == false }) {
                     if filter != nil {
                         ContentUnavailableView {

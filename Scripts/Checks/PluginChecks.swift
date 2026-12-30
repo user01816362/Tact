@@ -34,6 +34,16 @@ enum PluginChecks {
         for name in ["-force", "a//b", "a.lock", "a..b", "a b", "/tmp", "refs/heads/test"] {
             precondition((try? branches.createBranchRequest(name, sha: sha)) == nil)
         }
+        let editor = GitHubRepository(name: repo.name, token: "fixture", fileUpdates: true)!
+        var change = ["branch": "topic", "path": "src/a.swift", "message": "Update", "text": "let a = 1", "sha": sha]
+        let update = try editor.updateFileRequest(change)
+        precondition(update.httpMethod == "PUT" && update.url?.path == "/repos/example/project/contents/src/a.swift")
+        precondition(ToolSpec.mandatoryReview.isSuperset(of: ["github_update_file", "github_file"]))
+        precondition((try? branches.updateFileRequest(change)) == nil)
+        for path in ["../file", "/outside", "a//b", ".github/workflows/a.yml", "a?ref=wrong"] {
+            change["path"] = path
+            precondition((try? editor.updateFileRequest(change)) == nil)
+        }
         let branch = try branches.createBranchRequest("feature/new", sha: sha)
         precondition(branch.httpMethod == "POST" && branch.url?.path == "/repos/example/project/git/refs")
         let created = try JSONSerialization.data(withJSONObject: ["ref": "refs/heads/feature/new", "object": ["sha": sha]] as [String: Any])
@@ -107,6 +117,13 @@ enum PluginChecks {
         let server = PluginAuthorization(resource: base.appending(path: "mcp"), issuer: base.absoluteString,
                                          authorization: base.appending(path: "authorize"),
                                          registration: base.appending(path: "register"), token: base.appending(path: "token"))
+        let credentials = try PluginSession(fields: ["token_type": "Bearer", "access_token": "example",
+            "refresh_token": "abc+xyz", "expires_in": 60], client: "demo", endpoint: server.token, resource: server.resource)
+        let refresh = try credentials.renewalRequest()
+        precondition(refresh.url == server.token && refresh.httpMethod == "POST")
+        precondition(String(decoding: refresh.httpBody!, as: UTF8.self).contains("refresh_token=abc%2Bxyz"))
+        precondition((try? PluginSession(fields: ["token_type": "Bearer", "access_token": "test"], client: "demo",
+            endpoint: URL(string: "https://other.invalid/token")!, resource: server.resource)) == nil)
         let login = PluginLogin(server: server, client: "test")
         precondition(login.start.query?.contains("code_challenge_method=S256") == true)
         let callback = PluginAuthorization.redirect + "?state=" + login.state + "&code=abc%2Bxyz"

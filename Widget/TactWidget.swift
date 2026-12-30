@@ -49,7 +49,10 @@ private struct ActivityWidgetBody: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Open activity")
                 if let summary {
-                    if summary.waiting { Text("Approval needed") }
+                    if summary.waiting {
+                        Button(intent: OpenReviewIntent()) { Text("Approval needed") }
+                            .buttonStyle(.plain)
+                    }
                     else if summary.active { Text("Running") }
                     else { Text("Idle") }
                     if family != .accessoryRectangular {

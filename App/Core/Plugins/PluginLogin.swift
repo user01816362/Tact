@@ -41,23 +41,11 @@ struct PluginLogin {
         let fields = ["grant_type": "authorization_code", "code": code, "client_id": client,
                       "redirect_uri": PluginAuthorization.redirect, "resource": server.resource.absoluteString,
                       "code_verifier": verifier]
-        var request = URLRequest(url: server.token)
-        request.httpMethod = "POST"
-        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        let pairs = try fields.map { key, value -> String in
-            guard let escaped = value.addingPercentEncoding(withAllowedCharacters: .alphanumerics)
-            else { throw MCPProtocol.Failure.invalid }
-            return key + "=" + escaped
-        }
-        request.httpBody = Data(pairs.joined(separator: "&").utf8)
-        return request
+        return try PluginSession.form(server.token, fields)
     }
 
-    func finish(_ callback: URL) async throws -> String {
+    func finish(_ callback: URL) async throws -> PluginSession {
         let fields = try await PluginAuthorization.json(exchangeRequest(callback))
-        guard (fields["token_type"] as? String)?.lowercased() == "bearer",
-              let token = fields["access_token"] as? String, (1...8192).contains(token.utf8.count),
-              token.utf8.allSatisfy({ (33...126).contains($0) }) else { throw MCPProtocol.Failure.denied }
-        return token
+        return try PluginSession(fields: fields, client: client, endpoint: server.token, resource: server.resource)
     }
 }

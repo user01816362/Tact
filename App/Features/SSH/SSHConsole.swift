@@ -31,6 +31,8 @@ struct SSHConsole: View {
                 }
                 if case .host = login.shell {
                     Section {
+                        NavigationLink("Managed containers") { ManagedContainers(owner: owner.id, login: login) }
+                            .disabled(job != nil || workspace.running != nil)
                         NavigationLink("Docker containers") { ContainerPicker(owner: owner.id, login: login) }
                             .disabled(job != nil || workspace.running != nil)
                     }

@@ -67,6 +67,7 @@ extension Workspace {
             data.chats[i].turns[last].failure = Task.isCancelled ? nil : failure
             if status != "Interrupted" && !(status == "Failed" && recoverable) { data.chats[i].turns[last].recovery = nil }
             if save() {
+                if status == "Completed" { compactIfNeeded(id) }
                 notify("Task " + status.lowercased(), route: ActivityRoute(profile: profile, conversation: id, task: turn.id))
             }
         }

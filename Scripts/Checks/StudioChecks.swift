@@ -2,9 +2,17 @@ import Foundation
 
 @main
 enum StudioChecks {
-    static func main() throws {
+    static func main() async throws {
         let directory = URL(filePath: CommandLine.arguments[1])
         let sdk = URL(filePath: CommandLine.arguments[2])
+        let folder = directory.appending(path: "Export", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        try Data("example".utf8).write(to: folder.appending(path: "note.txt"))
+        try Data("private".utf8).write(to: folder.appending(path: "memory.md"))
+        try FileManager.default.createSymbolicLink(at: folder.appending(path: "link"), withDestinationURL: folder.appending(path: "memory.md"))
+        let archive = try await WorkspaceExport.build(root: folder, includeMemory: false)
+        precondition(archive.range(of: Data("example".utf8)) != nil && archive.range(of: Data("private".utf8)) == nil)
+        try archive.write(to: directory.appending(path: "Export.zip"))
         let project = StudioProject(sources: directory, sdk: sdk)
         try SwiftSource.save("func value() -> Int { 42 }", directory: directory, name: "Value", original: nil)
         try SwiftSource.save("public func answer() -> Int { value() }", directory: directory, name: "Answer", original: nil)

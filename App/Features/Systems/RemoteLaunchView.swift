@@ -63,7 +63,7 @@ struct RemoteLaunchView: View {
         Task {
             defer { busy = false }
             do {
-                let reply = try await SSHCommand.run(installOnly ? item.plan.installCommand : item.plan.command, login: item.login)
+                let reply = try await SSHCommand.run(installOnly ? item.plan.installCommand : item.plan.command(profile: workspace.profile, owner: item.id), login: item.login)
                 let id = reply.output.split(whereSeparator: { $0.isNewline }).last.map(String.init) ?? ""
                 if installOnly {
                     guard reply.status == 0, id.wholeMatch(of: #/sha256:[0-9a-f]{64}/#) != nil else { throw SSHFailure.invalid }

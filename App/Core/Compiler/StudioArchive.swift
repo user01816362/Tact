@@ -9,11 +9,16 @@ enum StudioArchive {
     }
 
     static func package(executable: Data, metadata: Data) throws -> Data {
+        try store([("Payload/TactProject.app/TactProject", executable, 0o100755),
+                   ("Payload/TactProject.app/Info.plist", metadata, 0o100644)])
+    }
+
+    static func store(_ entries: [(String, Data, Int)]) throws -> Data {
         var archive = Data()
         var directory = Data()
-        for (file, bytes, mode) in [("TactProject", executable, 0o100755), ("Info.plist", metadata, 0o100644)] {
+        for (file, bytes, mode) in entries {
             try Task.checkCancellation()
-            let name = Data("Payload/TactProject.app/\(file)".utf8)
+            let name = Data(file.utf8)
             let offset = archive.count
             let crc = bytes.reduce(UInt32.max) { value, byte in
                 checksums[Int((value ^ UInt32(byte)) & 255)] ^ (value >> 8)
@@ -36,7 +41,7 @@ enum StudioArchive {
         let start = archive.count
         archive.append(directory)
         archive.dwords(0x06054b50)
-        archive.words(0, 0, 2, 2)
+        archive.words(0, 0, entries.count, entries.count)
         archive.dwords(directory.count, start)
         archive.words(0)
         return archive

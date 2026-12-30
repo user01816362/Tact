@@ -4,6 +4,7 @@ struct LiveModelList: View {
     let provider: Provider
     let token: String
     var initialModels: [ModelInfo]? = nil
+    var chatOnly = true
     let select: (ModelInfo) -> Void
     @State private var models: [ModelInfo] = []
     private enum Capability { case all, tools, images, effort }
@@ -42,6 +43,7 @@ struct LiveModelList: View {
                 }
             }
             let filtered = models.filter { model in
+                guard !chatOnly || model.chatCompatible != false else { return false }
                 guard context.matches(model) else { return false }
                 guard search.isEmpty || model.id.localizedStandardContains(search)
                     || model.name?.localizedStandardContains(search) == true else { return false }

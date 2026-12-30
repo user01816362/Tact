@@ -21,7 +21,7 @@ extension ModelCatalog {
                 // The compatibility endpoint ignores reasoning_effort even for native effort models.
                 return ModelInfo(id: id, name: clean(row["display_name"]),
                                  contextLimit: limit(row["max_input_tokens"]),
-                                 allowsImages: image?["supported"] as? Bool, allowsEffort: false)
+                                 allowsImages: image?["supported"] as? Bool, allowsEffort: false, chatCompatible: true)
             }
             return compatible(id: id, row: row)
         }
@@ -35,14 +35,15 @@ extension ModelCatalog {
               methods.contains("generateContent") else { return nil }
         let thinking = row["thinking"] as? Bool
         return ModelInfo(id: id, name: clean(row["displayName"]), contextLimit: limit(row["inputTokenLimit"]),
-                         allowsEffort: thinking)
+                         allowsEffort: thinking, chatCompatible: true)
     }
 
     private func compatible(id: String, row: Fields) -> ModelInfo? {
         let architecture = row["architecture"] as? Fields
         if let outputs = architecture?["output_modalities"] as? [String], !outputs.contains("text") { return nil }
-        if service == .openRouter, let endpoints = row["endpoints"] as? [String],
-           !endpoints.contains("/api/v1/chat/completions") { return nil }
+        let endpoints = row["endpoints"] as? [String] ?? row["supported_endpoints"] as? [String]
+        let chat = endpoints?.contains { $0 == "chat/completions" || $0.hasSuffix("/chat/completions") }
+        if service == .openRouter && chat == false { return nil }
         let inputs = architecture?["input_modalities"] as? [String] ?? row["input_modalities"] as? [String]
         let parameters = row["supported_parameters"] as? [String]
         let thinking = row["reasoning"] as? Fields
@@ -68,7 +69,7 @@ extension ModelCatalog {
                          contextLimit: context, allowsImages: inputs?.contains("image"),
                          allowsTools: parameters?.contains("tools"), efforts: efforts,
                          allowsEffort: advertised == nil ? supports : !efforts.isEmpty, catalogLevels: true,
-                         nestedReasoning: nested)
+                         nestedReasoning: nested, chatCompatible: chat)
     }
 
     private func clean(_ input: Any?) -> String? {

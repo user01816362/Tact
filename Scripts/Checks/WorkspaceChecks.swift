@@ -34,6 +34,12 @@ enum WorkspaceChecks {
         let container = String(repeating: "a", count: 64)
         precondition(RemoteShell.docker(id: "invalid", offline: false) == nil)
         let row = container + "\tfixture\timage\tnone"
+        let managed = ManagedContainer(Substring(container + "\t" + launch.name + "\texited"))!
+        let label = ManagedContainer.label(profile: profile, owner: owner)
+        precondition(launch.command(profile: profile, owner: owner).contains(label))
+        let start = managed.change(profile: profile, owner: owner)
+        precondition(start.contains(label) && start.contains("NetworkMode") && start.hasSuffix("start " + container))
+        precondition(ManagedContainer("invalid\ttact-test\trunning") == nil)
         let matches = RemoteContainer.parse(row + "\n" + row + "\ninvalid\tname\timage\tnone")
         precondition(matches.count == 1 && matches.first?.networks == "none")
         let offline = RemoteShell.docker(id: container, offline: true)!

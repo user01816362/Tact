@@ -37,6 +37,15 @@ struct Conversation: Identifiable, Codable {
         max(1, Int((Double(limit) * Double(percent) / 100).rounded(.up)))
     }
 
+    struct CompactionRecord: Codable, Identifiable {
+        var id = UUID()
+        let date: Date
+        let model: String
+        let lastRequest: Int?
+        let summaryTokens: Int?
+    }
+
+    var compactions: [CompactionRecord]?
     var compactionUsage: [TokenUsage]?
 
     struct Summary: Codable {

@@ -23,7 +23,7 @@ extension Workspace {
                   pluginOwner(owner)?.pluginServers?.contains(saved) == true else {
                 throw MCPProtocol.Failure.secret
             }
-            token = try PluginCredential(profile: profile, owner: owner, server: saved).read()
+            token = try await PluginCredential(profile: profile, owner: owner, server: saved).validToken()
         } else {
             token = draft.token
         }
@@ -46,7 +46,7 @@ extension Workspace {
         }
         guard servers.count <= PluginServer.maximumServers else { throw MCPProtocol.Failure.limit }
         let credential = PluginCredential(profile: profile, owner: owner, server: server)
-        if !draft.sameAccount { try credential.insert(draft.token) }
+        if !draft.sameAccount { try credential.insert(draft.token, session: draft.session) }
         agent.pluginServers = servers
         do {
             try savePluginOwner(agent)

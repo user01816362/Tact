@@ -62,6 +62,7 @@ extension Workspace {
         choices[id] = selection.map(ModelChoice.init)
         data.modelChoices = choices
         data.recordUse(selection?.endpoint ?? data.provider.endpoint)
+        data.rememberModel(selection ?? data.provider)
         if let index = data.bots?.firstIndex(where: { $0.id == id }) {
             data.bots?[index].model = nil
             data.bots?[index].modelEndpoint = nil

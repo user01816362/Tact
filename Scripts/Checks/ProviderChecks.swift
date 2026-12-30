@@ -20,6 +20,22 @@ enum ProviderChecks {
         precondition(Conversation.trigger(limit: 16000, percent: chat.threshold) == 10400)
         chat.compactPercent = 110
         precondition(chat.threshold == 80)
+        let unconfirmed = ModelInfo(id: "first", allowsTools: true)
+        let supported = ModelInfo(id: "second", chatCompatible: true)
+        precondition(ModelInfo.suggestedChat(in: [unconfirmed]) == nil)
+        precondition(ModelInfo.suggestedChat(in: [unconfirmed, supported]) == supported)
+        let start = Date(timeIntervalSince1970: 100000)
+        var scheduled = ScheduledPrompt(owner: UUID(), bot: true, instructions: "", endpoint: "test",
+                                        model: "sample", prompt: "example", date: start)
+        precondition(scheduled.next(after: start) == nil && !scheduled.eligible(at: start.addingTimeInterval(300)))
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        scheduled.frequency = .daily
+        let tomorrow = scheduled.next(after: start.addingTimeInterval(60), calendar: calendar)
+        precondition(tomorrow?.date == start.addingTimeInterval(86400) && tomorrow?.id != scheduled.id)
+        scheduled.frequency = .weekly
+        let laterRun = scheduled.next(after: start.addingTimeInterval(8 * 86400), calendar: calendar)
+        precondition(laterRun?.date == start.addingTimeInterval(14 * 86400))
         try routing()
         try capabilities()
         let choices = [ModelInfo(id: "a", contextLimit: 8192), ModelInfo(id: "b", contextLimit: 128000),

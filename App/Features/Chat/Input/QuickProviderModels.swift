@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct QuickProviderModels: View {
+    @Environment(Workspace.self) private var workspace
     let account: Provider
     let current: Provider
     let query: String
@@ -46,6 +47,7 @@ struct QuickProviderModels: View {
                 if let models {
                     let words = query.split(whereSeparator: { $0.isWhitespace }).map(String.init)
                     let matches = models.filter { model in
+                        guard model.chatCompatible != false else { return false }
                         let fields = [account.displayName, account.url?.host ?? "", model.id, model.name ?? ""]
                         return words.allSatisfy { word in fields.contains { $0.localizedStandardContains(word) } }
                     }
@@ -53,11 +55,24 @@ struct QuickProviderModels: View {
                         Text("No matching models").font(.footnote).foregroundStyle(.secondary).padding(.vertical, 8)
                     }
                     LazyVStack(spacing: 0) {
-                        ForEach(matches) { model in
-                            Button { choose(model) } label: {
-                                LiveModelRow(model: model, current: active && model.id == current.model)
-                                    .frame(minHeight: 44)
-                                    .padding(.vertical, 4)
+                        ForEach(workspace.data.rankedModels(matches, account: account, current: current)) { model in
+                            let favorite = workspace.data.favoriteModels?[account.endpoint]?.contains(model.id) == true
+                            HStack {
+                                Button {
+                                    let before = workspace.data.favoriteModels
+                                    workspace.data.toggleFavorite(model.id, endpoint: account.endpoint)
+                                    if !workspace.save() { workspace.data.favoriteModels = before }
+                                } label: {
+                                    Image(systemName: favorite ? "star.fill" : "star")
+                                        .frame(width: 44, height: 44)
+                                }
+                                .accessibilityLabel(favorite ? Text("Remove favorite") : Text("Add favorite"))
+                                .accessibilityValue(Text(verbatim: model.id))
+                                Button { choose(model) } label: {
+                                    LiveModelRow(model: model, current: active && model.id == current.model)
+                                        .frame(minHeight: 44)
+                                        .padding(.vertical, 4)
+                                }
                             }
                         }
                     }
@@ -78,12 +93,8 @@ struct QuickProviderModels: View {
             do {
                 let token = try account.key()
                 guard !token.isEmpty else { throw Provider.Failure.credentials }
-                var result = try await account.models(token: token)
+                let result = try await account.models(token: token)
                 try Task.checkCancellation()
-                if active, let index = result.firstIndex(where: { $0.id == current.model }) {
-                    let selected = result.remove(at: index)
-                    result.insert(selected, at: 0)
-                }
                 models = result
             } catch {
                 if !Task.isCancelled { failed = true }
