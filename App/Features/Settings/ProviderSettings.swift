@@ -17,7 +17,7 @@ struct ProviderSettings: View {
         List {
             if !workspace.data.connections.isEmpty {
                 Section {
-                    ForEach(workspace.data.connections, id: \.endpoint) { connection in
+                    ForEach(workspace.data.orderedProviders(), id: \.endpoint) { connection in
                         HStack {
                             Button {
                                 workspace.setDefault(connection)
@@ -63,6 +63,9 @@ struct ProviderSettings: View {
         .navigationTitle("Providers")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if workspace.data.connections.count > 1 {
+                ToolbarItem(placement: .topBarTrailing) { ProviderOrderMenu() }
+            }
             if showsCancel {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }

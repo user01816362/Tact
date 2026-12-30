@@ -72,6 +72,7 @@ extension Workspace {
                                             parent: previous, retryOf: retry, body: "", state: "Running",
                                             model: provider.model, endpoint: provider.endpoint,
                                             spaceRevision: room.space?.current?.id)
+                    data.recordUse(provider.endpoint)
                     data.rooms?[index].messages.append(reply)
                     let row = transcript.count
                     do {

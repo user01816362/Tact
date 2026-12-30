@@ -22,6 +22,10 @@ audience: [users]
 
 ## Choose a model
 
+Tap the model above the message field to switch models for that agent or bot. The active provider opens first. Expand other providers to load their models. Search matches IDs and display names across open lists. **More** opens detailed model settings and filters. **Add provider** opens connection setup. Accessibility text sizes use a sheet to leave room for larger controls.
+
+In **Providers**, use **Sort providers** to order by recent use, newest, oldest or name. The setting belongs to the profile. The quick picker always pins the active provider. Existing connections without dates keep their relative order when tied. Changing sort order does not change the default provider.
+
 Filter the fetched list by tools, images or reasoning effort. Combine search and capability with **Minimum context**. Each number is an inclusive token threshold from the live catalog. **Unknown** shows models without a reported positive context size. **All** includes them alongside known sizes.
 
 Tact follows your iOS language preference. To switch between English and Arabic, open the Tact page under **Settings → Apps** and choose a language. Bot names, message content and model IDs stay as written.

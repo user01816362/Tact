@@ -18,6 +18,7 @@ extension Workspace {
         let previousKey = try value.key()
         try value.save(token)
         data.replaceProviders(connections)
+        data.recordConnection(value.endpoint, replacing: oldEndpoint)
         guard save() else {
             data = previous
             try value.save(previousKey)
@@ -41,6 +42,8 @@ extension Workspace {
         let previous = data
         let key = try provider.key()
         try provider.save("")
+        data.providerAdded?[provider.endpoint] = nil
+        data.providerUsed?[provider.endpoint] = nil
         data.replaceProviders(data.connections.filter { $0.endpoint != provider.endpoint })
         if !save() {
             data = previous
@@ -52,11 +55,13 @@ extension Workspace {
     @discardableResult
     func selectModel(_ selection: Provider?, for id: UUID) -> Bool {
         guard running == nil, data.participants.contains(where: { $0.id == id }) else { return false }
+        guard !activeSpeakers.contains(id), !data.chats.contains(where: { $0.agent.id == id && activeRun($0.id) }) else { return false }
         if let selection, !data.connections.contains(where: { $0.endpoint == selection.endpoint }) { return false }
         let previous = data
         var choices = data.modelChoices ?? [:]
         choices[id] = selection.map(ModelChoice.init)
         data.modelChoices = choices
+        data.recordUse(selection?.endpoint ?? data.provider.endpoint)
         if let index = data.bots?.firstIndex(where: { $0.id == id }) {
             data.bots?[index].model = nil
             data.bots?[index].modelEndpoint = nil

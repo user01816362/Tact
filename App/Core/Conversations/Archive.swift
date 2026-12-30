@@ -5,6 +5,9 @@ struct Archive: Codable {
     var bots: [ChatBot]?
     var chats: [Conversation] = []
     var provider = Provider()
+    var providerOrder: ProviderOrder?
+    var providerAdded: [String: Date]?
+    var providerUsed: [String: Date]?
     var savedProviders: [Provider]?
     var modelChoices: [UUID: ModelChoice]?
     var dictationLocale: String?

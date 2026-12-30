@@ -26,6 +26,7 @@ extension Workspace {
         let turn = Turn(prompt: prompt, model: provider.model,
                         recovery: initial,
                         endpoint: provider.endpoint, effort: provider.effort, contextLimit: provider.contextLimit)
+        data.recordUse(provider.endpoint)
         data.chats[index].turns.append(turn)
         guard save() else { data.chats[index].turns.removeLast(); return false }
         let history = conversationHistory(data.chats[index], prompt: prompt)

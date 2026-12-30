@@ -2,6 +2,18 @@ import Foundation
 
 enum ProviderChecks {
     static func verify() throws {
+        let first = Provider(endpoint: "https://one.invalid/v1/chat/completions", name: "B")
+        let second = Provider(endpoint: "https://two.invalid/v1/chat/completions", name: "A")
+        let earlier = Date(timeIntervalSince1970: 1)
+        let later = Date(timeIntervalSince1970: 2)
+        let added = [first.endpoint: earlier, second.endpoint: later]
+        let used = [first.endpoint: later, second.endpoint: earlier]
+        precondition(ProviderOrder.newest.arrange([first, second], active: nil, added: [:], used: [:]) == [first, second])
+        for order in ProviderOrder.allCases {
+            let list = order.arrange([first, second], active: nil, added: added, used: used)
+            precondition(list.first == (order == .recent || order == .oldest ? first : second))
+            precondition(order.arrange(list, active: second.endpoint, added: added, used: used).first == second)
+        }
         try routing()
         try capabilities()
         let choices = [ModelInfo(id: "a", contextLimit: 8192), ModelInfo(id: "b", contextLimit: 128000),

@@ -29,7 +29,7 @@ struct ModelPicker: View {
                     Text("This choice applies to all chats with this agent or bot, including groups.")
                 }
                 Section("Choose a provider") {
-                    ForEach(workspace.data.connections, id: \.endpoint) { item in
+                    ForEach(workspace.data.orderedProviders(active: selection.wrappedValue.endpoint), id: \.endpoint) { item in
                         Button {
                             do {
                                 key = try item.key()

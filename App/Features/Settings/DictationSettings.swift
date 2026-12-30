@@ -16,7 +16,7 @@ struct DictationSettings: View {
             }
             SpeechServicesSection { apply($0) }
             Section {
-                ForEach(workspace.data.connections, id: \.endpoint) { account in
+                ForEach(workspace.data.orderedProviders(active: workspace.data.transcription?.endpoint), id: \.endpoint) { account in
                     let active = workspace.data.transcription
                     NavigationLink(value: account.endpoint) {
                         VStack(alignment: .leading) {

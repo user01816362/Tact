@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Couldn’t load models. Check the connection or use More.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تعذر تحميل النماذج. تحقق من الاتصال أو اضغط على المزيد."}}}},
+    "Couldn’t switch models. Reopen the picker.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تعذر تبديل النموذج. أعد فتح قائمة النماذج."}}}},
+    "Collapsed": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مطوي"}}}},
+    "Expanded": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"موسّع"}}}},
+    "More": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"المزيد"}}}},
+    "Clear search": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مسح البحث"}}}},
+    "Oldest first": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الأقدم أولًا"}}}},
+    "Newest first": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الأحدث أولًا"}}}},
+    "Recently used": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"المستخدمة مؤخرًا"}}}},
+    "Sort providers": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"ترتيب المزوّدين"}}}},
     "Installation unconfirmed. Check Docker images on the server.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"لم يتأكد التثبيت. راجع صور Docker على الخادم."}}}},
     "Docker downloads the selected tag directly on the host. No container starts. The server chooses its compatible architecture.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"ينزّل Docker الإصدار المحدد مباشرة على المضيف دون تشغيل حاوية. يختار الخادم المعمارية المتوافقة معه."}}}},
     "Connect a host in the agent or bot SSH console first.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"اتصل بمضيف من وحدة SSH للوكيل أو البوت أولًا."}}}},

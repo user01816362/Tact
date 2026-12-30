@@ -3,6 +3,7 @@ import SwiftUI
 struct ComposerModelBar: View {
     @Environment(Workspace.self) private var workspace
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var picking = false
     let agent: Agent
     let conversationID: UUID?
     let showContext: () -> Void
@@ -16,7 +17,8 @@ struct ComposerModelBar: View {
             : AnyLayout(HStackLayout(spacing: 6))
         layout {
             Button {
-                workspace.presentation = provider.model.isEmpty ? .providerSettings : .modelPicker(agent.id)
+                if workspace.data.connections.isEmpty { workspace.presentation = .providerSettings }
+                else { picking = true }
             } label: {
                 HStack(spacing: 5) {
                     Text(verbatim: provider.model.isEmpty ? String(localized: "Choose model") : provider.model)
@@ -28,7 +30,10 @@ struct ComposerModelBar: View {
             }
             .foregroundStyle(.primary)
             .layoutPriority(1)
-            .disabled(workspace.running != nil)
+            .popover(isPresented: $picking) {
+                QuickModelPicker(agentID: agent.id, current: provider)
+            }
+            .disabled(workspace.running != nil || conversationID.flatMap { workspace.parallelReplies[$0] } != nil)
             HStack(spacing: 2) {
                 if !provider.availableEfforts.isEmpty {
                     Menu {
@@ -53,7 +58,7 @@ struct ComposerModelBar: View {
                         .frame(minWidth: 44, minHeight: 44)
                     }
                     .accessibilityHint("Reasoning effort")
-                    .disabled(workspace.running != nil)
+                    .disabled(workspace.running != nil || conversationID.flatMap { workspace.parallelReplies[$0] } != nil)
                 }
                 Spacer(minLength: 0)
                 if let page = workspace.pages[agent.id] {

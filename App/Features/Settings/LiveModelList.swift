@@ -101,7 +101,7 @@ struct LiveModelList: View {
     }
 }
 
-private struct LiveModelRow: View {
+struct LiveModelRow: View {
     let model: ModelInfo
     let current: Bool
 

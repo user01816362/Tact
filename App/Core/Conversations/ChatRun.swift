@@ -54,6 +54,7 @@ extension Workspace {
         let history = conversationHistory(current, prompt: turn.prompt)
         let id = current.id
         running = id
+        data.recordUse(provider.endpoint)
         let chatOnly = recovery?.chatOnly == true || agent.permittedTools.isEmpty || provider.selectedModel?.allowsTools == false
         if chatOnly && !current.isChannel,
            let i = data.chats.firstIndex(where: { $0.id == id }),
