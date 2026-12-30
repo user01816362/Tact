@@ -11,6 +11,7 @@ struct ChatContext: View {
         let chat = workspace.data.chats.first { $0.id == conversationID }
         Form {
             Section {
+                ContextDisplayPicker()
                 LabeledContent("Model", value: provider.model.isEmpty ? String(localized: "None") : provider.model)
                 LabeledContent("Context window", value: provider.contextLimit?.formatted() ?? String(localized: "Unknown"))
                 if let count = chat?.lastContext(for: provider) {

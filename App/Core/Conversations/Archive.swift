@@ -1,6 +1,11 @@
 import Foundation
 
+enum ContextDisplay: String, Codable {
+    case gauge, percentage, tokens
+}
+
 struct Archive: Codable {
+    var contextDisplay: ContextDisplay?
     var agents = [Agent()]
     var bots: [ChatBot]?
     var chats: [Conversation] = []

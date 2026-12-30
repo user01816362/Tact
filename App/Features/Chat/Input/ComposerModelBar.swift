@@ -69,25 +69,14 @@ struct ComposerModelBar: View {
                     }
                     .accessibilityLabel("View active page")
                 }
-                Button { workspace.presentation = .plugins(agent.id) } label: {
-                    Image(systemName: automatic ? "bolt.fill" : "puzzlepiece.extension")
-                        .foregroundStyle(automatic ? Color.orange : Color.secondary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+                if automatic {
+                    Image(systemName: "bolt.fill")
+                        .foregroundStyle(.orange)
+                        .accessibilityLabel("YOLO · tools")
                 }
-                .accessibilityLabel(automatic ? Text("YOLO · tools") : Text("Plugins"))
-                Button(action: showContext) {
-                    if let conversationID, workspace.compacting == conversationID {
-                        ProgressView()
-                    } else if let count = chat?.lastContext(for: provider), let limit = provider.contextLimit {
-                        Gauge(value: min(1, Double(count) / Double(limit))) { Text("Context window") }
-                            .gaugeStyle(.accessoryCircularCapacity)
-                    } else {
-                        Image(systemName: "chart.pie")
-                    }
-                }
-                .frame(width: 44, height: 44)
-                .accessibilityLabel("Context and usage")
+                ContextIndicator(count: chat?.lastContext(for: provider), limit: provider.contextLimit,
+                                 compacting: conversationID != nil && workspace.compacting == conversationID,
+                                 show: showContext)
             }
         }
         .buttonStyle(.plain)

@@ -1,6 +1,11 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Compacting": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"جارٍ اختصار السياق"}}}},
+    "Tokens": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الرموز"}}}},
+    "Percentage": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"نسبة مئوية"}}}},
+    "Gauge": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مؤشر"}}}},
+    "Context display": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"عرض السياق"}}}},
     "Couldn’t load models. Check the connection or use More.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تعذر تحميل النماذج. تحقق من الاتصال أو اضغط على المزيد."}}}},
     "Couldn’t switch models. Reopen the picker.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تعذر تبديل النموذج. أعد فتح قائمة النماذج."}}}},
     "Collapsed": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"مطوي"}}}},
