@@ -38,9 +38,9 @@ Download the [Studio IPA and checksum](https://github.com/user01816362/Tact/rele
 
 ## Compile a Swift library
 
-In Studio open **Settings → Developer tools → Compile Swift library**. Select a trusted source folder with 1–32 visible Swift files, each up to 64 KiB, and a matching iPhoneOS SDK folder from your Xcode installation. Include all dependencies in those files or use SDK modules. Subdirectories and package manifests receive no special processing.
+In Studio open **Settings → Developer tools → Build Swift project**. Select a trusted source folder with 1–32 visible Swift files, each up to 64 KiB, and a matching iPhoneOS SDK folder from your Xcode installation. Include all dependencies in those files or use SDK modules. Subdirectories and package manifests receive no special processing.
 
-Tap **Compile Swift library**, then **Export object file** before leaving the screen. The frontend compiles the files together as one module for ARM64 iOS 27. Tact checks the Mach-O header and removes temporary inputs. It does not link, sign or run the object. GitHub checks the frontend arguments with its installed Xcode. The embedded framework, memory use and Files access still need signed-device validation.
+Tap **Compile Swift library**, then **Export object file** before leaving the screen. The frontend compiles the files together as one module for ARM64 iOS 27. Tact checks the Mach-O header and removes temporary inputs. For a source-only app, enable **Build unsigned IPA**, enter a unique bundle identifier and supply one `@main` entry point. Studio calls the bundled linker, checks the ARM64 executable and packages it with a generated Info.plist. Resources, extensions and external packages are unsupported. Sign the exported IPA outside Tact before installing it. GitHub uses Xcode’s frontend and linker to build a fixture, then checks the ZIP, executable permissions, architecture and bundle ID. This does not exercise the embedded LLD binary. The embedded framework, memory use and Files access still need signed-device validation.
 
 ## Package a compiler
 
@@ -67,4 +67,4 @@ Enable **Allow manual workflow runs** in GitHub connections. Choose a trusted di
 
 For a private agent or bot, also grant **Run workflow** and start a new chat after connecting. Supply the workflow path, for example `.github/workflows/build.yml`, and the branch or tag. Tact checks the first 20 workflows and requires approval even in automatic mode. GitHub resolves the ref when the job starts. The workflow may use secrets, publish assets or incur charges.
 
-Once accepted, the job runs on GitHub independently of Tact. Expand the action in chat and tap **Open on GitHub** to check progress after reopening the app. Stopping the chat does not cancel the hosted job. If confirmation is missing, check the repository’s Actions history before retrying.
+Once accepted, the job runs on GitHub independently of Tact. Open **Activity → Run details → GitHub Actions** for the saved run. Reconnect the same repository for that identity after relaunch. The open screen refreshes status every 30 seconds while active until completion. Expand the action in chat and tap **Open on GitHub** to check progress after reopening the app. Stopping the chat does not cancel the hosted job. If confirmation is missing, check the repository’s Actions history before retrying.

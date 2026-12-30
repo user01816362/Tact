@@ -21,6 +21,7 @@ actor SwiftParser {
     private typealias Frontend = @convention(c) (Int32, UnsafePointer<UnsafePointer<CChar>?>) -> Int32
     private typealias Version = @convention(c) () -> Int32
     private var frontend: Frontend?
+    private var linker: Frontend?
 
     private func load() throws -> Frontend {
         if let frontend { return frontend }
@@ -34,6 +35,7 @@ actor SwiftParser {
             throw Failure.incompatible
         }
         let function = unsafeBitCast(entry, to: Frontend.self)
+        if let link = dlsym(handle, "otc_link") { linker = unsafeBitCast(link, to: Frontend.self) }
         frontend = function
         return function
     }
@@ -51,9 +53,14 @@ actor SwiftParser {
         return try invoke(arguments)
     }
 
-    private func invoke(_ arguments: [String]) throws -> Bool {
+    private func invoke(_ arguments: [String], linking: Bool = false) throws -> Bool {
         try Task.checkCancellation()
-        let run = try load()
+        let compiler = try load()
+        let run: Frontend
+        if linking {
+            guard let linker else { throw Failure.incompatible }
+            run = linker
+        } else { run = compiler }
         let storage = arguments.map { strdup($0) }
         defer { for pointer in storage { free(pointer) } }
         guard !storage.contains(where: { $0 == nil }) else { throw Failure.unavailable }
@@ -71,9 +78,10 @@ actor SwiftParser {
         }
     }
 
-    func compile(sources: URL, sdk: URL) throws -> URL {
+    func compile(sources: URL, sdk: URL, package: StudioPackage?) throws -> URL {
         let project = StudioProject(sources: sources, sdk: sdk)
-        return try project.build { try invoke($0) }
+        return try project.build(package: package, frontend: { try invoke($0) },
+                                 linker: { try invoke($0, linking: true) })
     }
 
     func test() throws {

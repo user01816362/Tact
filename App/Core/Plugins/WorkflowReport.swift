@@ -103,6 +103,14 @@ extension GitHubRepository {
         return try JSONDecoder().decode(T.self, from: data)
     }
 
+    func workflowRun(_ id: Int) async throws -> WorkflowReport.Run {
+        guard id > 0 else { throw Provider.Failure.configuration }
+        let bytes = try await fetch(repositoryRequest("actions/runs/\(id)", listing: false))
+        let run = try JSONDecoder().decode(WorkflowReport.Run.self, from: bytes)
+        guard run.id == id else { throw Provider.Failure.incomplete }
+        return run
+    }
+
     func diagnostics(run: Int) async throws -> String {
         guard run > 0 else { throw Provider.Failure.configuration }
         let result = try await report(.jobs(run), as: WorkflowReport.Jobs.self)

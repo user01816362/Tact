@@ -8,6 +8,8 @@ enum StudioChecks {
         let project = StudioProject(sources: directory, sdk: sdk)
         try SwiftSource.save("func value() -> Int { 42 }", directory: directory, name: "Value", original: nil)
         try SwiftSource.save("public func answer() -> Int { value() }", directory: directory, name: "Answer", original: nil)
+        try SwiftSource.save("@main struct Entry { static func main() { print(answer()) } }",
+                             directory: directory, name: "Entry", original: nil)
         let object = try project.compile { arguments in
             let process = Process()
             process.executableURL = URL(filePath: "/usr/bin/xcrun")
@@ -16,6 +18,17 @@ enum StudioChecks {
             process.waitUntilExit()
             return process.terminationStatus == 0
         }
+        let package = StudioPackage(identifier: "org.example.fixture")
+        precondition(!StudioPackage(identifier: "invalid/name").valid)
+        let ipa = try package.link(object: object, sdk: sdk) { arguments in
+            let process = Process()
+            process.executableURL = URL(filePath: "/usr/bin/xcrun")
+            process.arguments = ["ld"] + arguments.dropFirst()
+            try process.run()
+            process.waitUntilExit()
+            return process.terminationStatus == 0
+        }
+        try FileManager.default.moveItem(at: ipa, to: directory.appending(path: "Sample.ipa"))
         try FileManager.default.removeItem(at: object)
         do {
             _ = try project.compile { arguments in

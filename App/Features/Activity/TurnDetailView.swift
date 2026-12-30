@@ -19,6 +19,23 @@ struct TurnDetailView: View {
                         .textSelection(.enabled)
                         .font(.footnote)
                 }
+                ForEach(turn.steps ?? []) { step in
+                    if let run = step.workflowRun, let name = step.workflowRepository,
+                       let url = step.workflowURL {
+                        Section("GitHub Actions") {
+                            LabeledContent(name, value: String(run))
+                            if workspace.repositories[chat.agent.id]?.name == name {
+                                NavigationLink("Run details") {
+                                    HostedRunView(owner: chat.agent.id, name: name, runID: run)
+                                }
+                            } else {
+                                Text("Reconnect this repository for live status.")
+                                    .font(.footnote).foregroundStyle(.secondary)
+                            }
+                            Link("Open on GitHub", destination: url)
+                        }
+                    }
+                }
                 if turn.usage != nil {
                     Section("Reported tokens") { TokenRows(usage: turn.usage) }
                 }

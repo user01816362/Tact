@@ -22,13 +22,14 @@ struct WorkflowHistory: View {
     }
 }
 
-private struct WorkflowDetails: View {
+struct WorkflowDetails: View {
     let repository: GitHubRepository
     let run: WorkflowReport.Run
 
     var body: some View {
         List {
             Section {
+                LabeledContent("Status", value: run.conclusion ?? run.status)
                 LabeledContent("Run ID", value: String(run.id))
                 Text(verbatim: run.head_sha).font(.caption.monospaced()).textSelection(.enabled)
                 if let url = URL(string: "https://github.com/\(repository.name)/actions/runs/\(run.id)") {

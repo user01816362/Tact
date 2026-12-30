@@ -31,7 +31,7 @@ struct CompilerSettings: View {
             }
             if installation.isComplete {
                 Section {
-                    NavigationLink("Compile Swift library") { StudioProjectView() }
+                    NavigationLink("Build Swift project") { StudioProjectView() }
                     Button("Test compiler") { test() }.disabled(testing)
                     if testing {
                         ProgressView("Checking Swift syntax")

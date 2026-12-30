@@ -1,6 +1,13 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Reconnect this repository for live status.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أعد الاتصال بهذا المستودع لمتابعة الحالة المباشرة."}}}},
+    "Linking failed. Check the entry point and SDK libraries.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"فشل الربط. تحقق من نقطة الدخول ومكتبات حزمة التطوير."}}}},
+    "Include one @main entry point. This source-only app needs external signing before installation.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أضف نقطة دخول واحدة ‎@main. يحتاج هذا التطبيق المبني من المصدر فقط إلى توقيع خارجي قبل التثبيت."}}}},
+    "Bundle identifier": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"معرّف الحزمة"}}}},
+    "Build unsigned IPA": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"بناء ملف IPA غير موقّع"}}}},
+    "Export unsigned IPA": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تصدير ملف IPA غير موقّع"}}}},
+    "Build Swift project": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"بناء مشروع Swift"}}}},
     "Open a Swift file in Library to check syntax in Studio. Compiling a library requires a separate SDK.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"افتح ملف Swift في المكتبة لفحص الصياغة في Studio. تتطلب ترجمة المكتبة حزمة تطوير منفصلة."}}}},
     "Compilation failed. Check the sources and SDK compatibility.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"فشلت الترجمة. تحقق من الملفات المصدرية وتوافق حزمة التطوير."}}}},
     "Select a folder with 1–32 Swift files.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"اختر مجلدًا يحوي من ملف إلى ٣٢ ملف Swift."}}}},

@@ -4,15 +4,18 @@ struct StudioProject {
     let sources: URL
     let sdk: URL
 
-    enum Issue: Error { case sdk, sources, compiler }
+    enum Issue: Error { case sdk, sources, compiler, package }
 
-    func build(frontend: ([String]) throws -> Bool) throws -> URL {
+    func build(package: StudioPackage?, frontend: ([String]) throws -> Bool, linker: ([String]) throws -> Bool) throws -> URL {
         guard sources.startAccessingSecurityScopedResource() else { throw Issue.sources }
         defer { sources.stopAccessingSecurityScopedResource() }
         guard sdk.startAccessingSecurityScopedResource() else { throw Issue.sdk }
         defer { sdk.stopAccessingSecurityScopedResource() }
 
-        return try compile(frontend: frontend)
+        let object = try compile(frontend: frontend)
+        guard let package else { return object }
+        defer { try? FileManager.default.removeItem(at: object) }
+        return try package.link(object: object, sdk: sdk, linker: linker)
     }
 
     func compile(frontend: ([String]) throws -> Bool) throws -> URL {

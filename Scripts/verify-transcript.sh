@@ -13,6 +13,12 @@ xcrun swiftc -swift-version 6 -parse-as-library \
   Scripts/Checks/TranscriptChecks.swift -o "$RUNNER_TEMP/TranscriptChecks"
 "$RUNNER_TEMP/TranscriptChecks"
 
-xcrun swiftc -swift-version 6 -parse-as-library App/Core/Compiler/{SwiftSource,StudioProject}.swift \
+xcrun swiftc -swift-version 6 -parse-as-library App/Core/Compiler/{SwiftSource,StudioProject,StudioPackage,StudioArchive}.swift \
   Scripts/Checks/StudioChecks.swift -o "$RUNNER_TEMP/StudioChecks"
-"$RUNNER_TEMP/StudioChecks" "$(mktemp -d)" "$(xcrun --sdk iphoneos --show-sdk-path)"
+studio="$(mktemp -d)"
+"$RUNNER_TEMP/StudioChecks" "$studio" "$(xcrun --sdk iphoneos --show-sdk-path)"
+unzip -q "$studio/Sample.ipa" -d "$studio"
+bundle="$studio/Payload/TactProject.app"
+test -x "$bundle/TactProject"
+test "$(plutil -extract CFBundleIdentifier raw "$bundle/Info.plist")" = org.example.fixture
+test "$(xcrun lipo -archs "$bundle/TactProject")" = arm64
