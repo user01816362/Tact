@@ -76,6 +76,7 @@ private struct WorkflowSection<Value: Decodable & Sendable, Rows: View>: View {
     @ViewBuilder let rows: (Value) -> Rows
     private var heading: LocalizedStringKey {
         switch query {
+        case .workflows: "Workflow"
         case .runs: "Workflow runs"
         case .jobs: "Jobs"
         case .annotations: "Annotations"

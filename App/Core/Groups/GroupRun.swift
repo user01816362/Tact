@@ -43,7 +43,7 @@ extension Workspace {
         activeSpeakers = Set(speakers.map(\.id))
         running = roomID
         let firstParent = parent
-        task = Task {
+        task = Task { [self] in
             let window = BackgroundWindow { [weak self] in
                 guard let self, self.running == roomID else { return }
                 self.stop()

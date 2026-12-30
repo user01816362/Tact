@@ -65,7 +65,7 @@ extension Workspace {
             return
         }
         let started = Date()
-        task = Task {
+        task = Task { [self] in
             let window = BackgroundWindow { [weak self] in
                 guard let self, self.running == id else { return }
                 self.stop()

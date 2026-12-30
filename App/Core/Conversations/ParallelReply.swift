@@ -29,7 +29,7 @@ extension Workspace {
         data.chats[index].turns.append(turn)
         guard save() else { data.chats[index].turns.removeLast(); return false }
         let history = conversationHistory(data.chats[index], prompt: prompt)
-        parallelReplies[id] = Task {
+        parallelReplies[id] = Task { [self] in
             let window = BackgroundWindow { [weak self] in
                 self?.parallelReplies[id]?.cancel()
                 self?.save()
