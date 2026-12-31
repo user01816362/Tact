@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct FolderActions: View {
+struct ChatFolderActions: View {
     @Environment(Workspace.self) private var workspace
     let folder: String
     let names: [String]

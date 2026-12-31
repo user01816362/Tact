@@ -63,7 +63,7 @@ struct ConversationHistory: View {
                 }
                 if case .folder(let folder) = filter {
                     ToolbarItem(placement: .topBarTrailing) {
-                        FolderActions(folder: folder, names: names, chats: chats, filter: $filter)
+                        ChatFolderActions(folder: folder, names: names, chats: chats, filter: $filter)
                             .id(folder)
                     }
                 }

@@ -140,7 +140,7 @@ The [offline scenarios](../Scripts/Checks/Simulator/verify.sh) are optional test
 
 The [catalog check](../Scripts/check-localizations.py) validates plural branches, translated placeholders and selected literal UI labels. Archive checks read the translated resources from the app and extension bundles.
 
-Run [`Scripts/check.sh`](../Scripts/check.sh) for Swift parser, workflow YAML and whitespace checks. GitHub Actions type-checks and archives the app. Device rendering requires a separate review, and a parser pass does not verify visual spacing, Dynamic Type, VoiceOver order or runtime presentation behavior. Review those states on iPhone and iPad before release.
+Run [`Scripts/check.sh`](../Scripts/check.sh) for Swift parser, per-target filename, workflow YAML and whitespace checks. GitHub Actions type-checks and archives the app. Device rendering requires a separate review, and a parser pass does not verify visual spacing, Dynamic Type, VoiceOver order or runtime presentation behavior. Review those states on iPhone and iPad before release.
 
 ## Glossary
 

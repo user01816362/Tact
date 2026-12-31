@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+ruby Scripts/check-swift-filenames.rb
 find App Shared Widget Scripts/Checks Tools/Worker -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse
 ruby -ryaml -e 'ARGV.each { |path| YAML.load_file(path) }' project.yml .github/workflows/*.yml
 for script in Scripts/*.sh Scripts/Checks/Simulator/*.sh Tools/Compiler/*.sh Tools/Worker/*.sh; do
