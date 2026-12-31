@@ -3,6 +3,7 @@ import UserNotifications
 
 struct NotificationSettings: View {
     @Environment(Workspace.self) private var workspace
+    @AppStorage(ActivityCounts.scopeKey) private var allProfiles = false
     @State private var notice = ""
     @State private var requesting = false
 
@@ -10,9 +11,14 @@ struct NotificationSettings: View {
         Form {
             preferences
             Section {
+                Toggle("Include all profiles in the widget", isOn: $allProfiles)
+            } footer: {
+                Text("Applies on this device. The widget shares counts and update times only.")
+            }
+            Section {
                 Toggle("Live Activities", isOn: preference(\.liveActivities, default: false))
             } footer: {
-                Text("Show the main private task status on the Lock Screen without prompts or replies.")
+                Text("Show private task status on the Lock Screen, including parallel replies. Prompts and replies stay hidden.")
             }
             if workspace.data.notifications == true {
                 Section("Notify me about") {

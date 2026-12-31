@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Show private task status on the Lock Screen, including parallel replies. Prompts and replies stay hidden.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"عرض حالة المهام الخاصة على شاشة القفل بما فيها الردود المتزامنة. يظل نص الطلبات والردود مخفيًا."}}}},
+    "The chats will move to Unfiled. Their messages and files will stay intact.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"ستُنقل المحادثات إلى خارج المجلدات. ستبقى الرسائل والملفات كما هي."}}}},
+    "Use a unique name up to 64 characters.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"استخدم اسمًا فريدًا لا يتجاوز 64 حرفًا."}}}},
+    "Rename": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إعادة التسمية"}}}},
+    "Remove folder?": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إزالة المجلد؟"}}}},
+    "Remove folder": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إزالة المجلد"}}}},
+    "Rename folder": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إعادة تسمية المجلد"}}}},
+    "Manage folder": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إدارة المجلد"}}}},
+    "Applies on this device. The widget shares counts and update times only.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"ينطبق على هذا الجهاز. لا تشارك الأداة سوى الأعداد وأوقات التحديث."}}}},
+    "Include all profiles in the widget": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تضمين كل الملفات الشخصية في الأداة"}}}},
     "Favorites": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"المفضلة"}}}},
     "Profile": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الملف الشخصي"}}}},
     "Keep my draft": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الاحتفاظ بمسودتي"}}}},

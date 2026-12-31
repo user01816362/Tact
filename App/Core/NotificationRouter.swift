@@ -31,32 +31,38 @@ extension Workspace {
     }
 }
 
+extension Archive {
+    func containsDestination(_ route: ActivityRoute) -> Bool {
+        if route.conversation == route.task, schedules?.contains(where: { $0.id == route.task }) == true {
+            return true
+        }
+        if let room = rooms?.first(where: { $0.id == route.conversation }) {
+            return room.deliveries?.contains(where: { $0.id == route.task }) == true ||
+                room.messages.contains { $0.task == route.task }
+        }
+        return chats.first { $0.id == route.conversation }?.turns.contains {
+            $0.id == route.task && $0.copiedFrom == nil
+        } == true
+    }
+}
+
 extension Profiles {
     func open(_ route: ActivityRoute) {
-        guard entries.contains(where: { $0.id == route.profile }) else { return }
+        // A stale notification must not switch profiles or dismiss a draft editor.
+        guard let workspace = workspaces.first(where: { $0.profile == route.profile }),
+              workspace.data.containsDestination(route) else { return }
+        if route.approval != nil {
+            guard let pending = workspace.pendingReviews.first(where: { $0.route == route }),
+                  workspace.activeRun(route.conversation),
+                  workspace.data.chats.first(where: { $0.id == route.conversation })?.turns.last?.id == route.task
+            else { return }
+            select(route.profile)
+            workspace.presentation = .toolReview(pending.request)
+            return
+        }
         select(route.profile)
-        let workspace = active
         workspace.tab = .activity
         workspace.presentation = nil
-        workspace.activityRoute = nil
-        if route.conversation == route.task, workspace.data.schedules?.contains(where: { $0.id == route.task }) == true {
-            workspace.activityRoute = route
-            return
-        }
-        if workspace.data.rooms?.contains(where: { room in
-            room.id == route.conversation && room.deliveries?.contains(where: { $0.id == route.task }) == true
-        }) == true {
-            workspace.activityRoute = route
-            return
-        }
-        guard workspace.data.activity(running: workspace.running, waiting: workspace.pendingReview(in: workspace.running) != nil)
-            .contains(where: { $0.id == route.task && $0.conversationID == route.conversation }) else { return }
         workspace.activityRoute = route
-        // An old notification may point to a different step of the same turn.
-        if let approval = route.approval, let review = workspace.pendingReview(in: route.conversation),
-           review.id == approval, workspace.activeRun(route.conversation),
-           workspace.data.chats.first(where: { $0.id == route.conversation })?.turns.last?.id == route.task {
-            workspace.presentation = .toolReview(review)
-        }
     }
 }

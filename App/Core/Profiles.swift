@@ -17,9 +17,11 @@ import WebKit
     init() {
         let defaults = UserDefaults.standard
         let saved = defaults.data(forKey: "profiles").flatMap { try? JSONDecoder().decode([Entry].self, from: $0) }
-        let list = saved ?? [Entry(id: Self.original, name: String(localized: "Personal"))]
+        var ids = Set<UUID>()
+        var list = (saved ?? []).filter { ids.insert($0.id).inserted }
+        if list.isEmpty { list = [Entry(id: Self.original, name: String(localized: "Personal"))] }
         entries = list
-        current = list.first { $0.id.uuidString == defaults.string(forKey: "activeProfile") }?.id ?? Self.original
+        current = list.first { $0.id.uuidString == defaults.string(forKey: "activeProfile") }?.id ?? list[0].id
         for entry in list {
             let session = Workspace(profile: entry.id)
             session.noticeName = entry.name

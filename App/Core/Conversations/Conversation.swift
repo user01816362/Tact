@@ -63,6 +63,10 @@ struct Conversation: Identifiable, Codable {
 
 extension Conversation {
     // Earlier archives used bot=true exclusively for external messages.
+    var acceptsParallelReply: Bool {
+        !isChannel && followUps?.isEmpty != false && (turns.isEmpty || turns.last?.status == "Completed")
+    }
+
     var isChannel: Bool { route != nil || (bot == true && botID == nil) }
     var isBot: Bool { botID != nil || isChannel }
 

@@ -31,7 +31,7 @@ struct TactWidget: Widget {
                 .containerBackground(.background, for: .widget)
         }
         .configurationDisplayName("Activity")
-        .description("Last recorded activity for the selected profile.")
+        .description("Activity counts from your last update. Choose profiles in Tact’s notification settings.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
     }
 }
@@ -44,7 +44,11 @@ private struct ActivityWidgetBody: View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Button(intent: OpenActivityIntent()) {
-                    Label("Tact", systemImage: "clock").font(.headline)
+                    if summary?.allProfiles == true {
+                        Label("All profiles", systemImage: "person.2").font(.headline)
+                    } else {
+                        Label("Tact", systemImage: "clock").font(.headline)
+                    }
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Open activity")
@@ -59,7 +63,7 @@ private struct ActivityWidgetBody: View {
                         Text("\(summary.chats) chats").font(.caption)
                         Text("\(summary.groups) groups").font(.caption)
                     }
-                    Text(summary.updated, style: .time).font(.caption2).foregroundStyle(.secondary)
+                    Text(summary.updated, style: .relative).font(.caption2).foregroundStyle(.secondary)
                 } else {
                     Text("Open Tact to view activity.").font(.caption)
                 }

@@ -5,14 +5,14 @@ extension Workspace {
         let prompt = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         let key = selected ?? chatAgent.id
         let items = images[key] ?? []
-        guard !prompt.isEmpty || !items.isEmpty, running == nil else { return }
+        guard !prompt.isEmpty || !items.isEmpty else { return }
         let provider = data.provider(for: chatAgent.id)
         guard !provider.model.isEmpty, let token = try? provider.key(), !token.isEmpty else {
             presentation = .providerSettings
             return
         }
         let conversation = chat ?? Conversation(agent: chatAgent)
-        guard run(prompt, in: conversation, provider: provider, images: items) else { return }
+        guard submitPrivate(prompt, in: conversation, provider: provider, images: items) else { return }
         drafts[key] = nil
         images[key] = nil
         selected = conversation.id

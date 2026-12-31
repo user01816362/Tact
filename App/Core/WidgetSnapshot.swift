@@ -1,17 +1,6 @@
 import Foundation
 import WidgetKit
 
-struct ActivityCounts: Equatable {
-    let chats: Int
-    let groups: Int
-    let running: Int
-    let approvals: Int
-    let queued: Int
-    let scheduled: Int
-    let inbox: Int
-    let terminals: Int
-}
-
 extension Workspace {
     var activityCounts: ActivityCounts {
         let rooms = data.rooms ?? []
@@ -26,14 +15,17 @@ extension Workspace {
             terminals: terminals.count { !$0.ended }
         )
     }
+}
 
-    func publishSnapshot() {
+extension Profiles {
+    func widgetCounts(allProfiles: Bool) -> ActivityCounts {
+        if !allProfiles { return active.activityCounts }
+        return ActivityCounts.combined(workspaces.map(\.activityCounts))
+    }
+
+    func publishSnapshot(_ counts: ActivityCounts) {
         guard let url = RunSummary.url else { return }
-        let counts = activityCounts
-        let snapshot = RunSummary(chats: counts.chats, groups: counts.groups, active: counts.running > 0,
-                                  waiting: counts.approvals > 0, updated: .now, tasks: counts.running,
-                                  approvals: counts.approvals, queued: counts.queued, scheduled: counts.scheduled,
-                                  inbox: counts.inbox, terminals: counts.terminals)
+        let snapshot = counts.summary(at: .now)
         do {
             try JSONEncoder().encode(snapshot).write(to: url, options: [.atomic, .completeFileProtection])
             WidgetCenter.shared.reloadTimelines(ofKind: "TactActivity")

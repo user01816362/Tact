@@ -2,6 +2,7 @@ import SwiftUI
 
 struct WorkspaceView: View {
     @Environment(\.scenePhase) private var phase
+    @AppStorage(ActivityCounts.scopeKey) private var allProfiles = false
     let profiles: Profiles
 
     var body: some View {
@@ -69,10 +70,9 @@ struct WorkspaceView: View {
         } message: {
             Text(DisplayText.label(workspace.issue ?? ""))
         }
-        .onChange(of: workspace.activityCounts, initial: true) {
-            if profiles.current == workspace.profile { workspace.publishSnapshot() }
+        .onChange(of: profiles.widgetCounts(allProfiles: allProfiles), initial: true) { _, counts in
+            if profiles.active === workspace { profiles.publishSnapshot(counts) }
         }
-        .onChange(of: workspace.profile) { workspace.publishSnapshot() }
         .onChange(of: phase) { if phase != .active { workspace.speech.stop() } }
         .onChange(of: workspace.tab) { workspace.speech.stop() }
         .task(id: phase == .active && profiles.hasEligibleSchedules ? workspace.profile : nil) {

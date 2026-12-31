@@ -1,6 +1,8 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Activity counts from your last update. Choose profiles in Tact’s notification settings.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أعداد الأنشطة عند آخر تحديث. اختر الملفات الشخصية من إعدادات إشعارات Tact."}}}},
+    "All profiles": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"كل الملفات الشخصية"}}}},
     "Refresh needed": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يلزم التحديث"}}}},
     "Stopped": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"متوقفة"}}}},
     "Failed": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"فشلت"}}}},

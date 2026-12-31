@@ -12,9 +12,15 @@ struct TactApp: App {
         BackgroundPrompts.profiles = profiles
         _profiles = State(initialValue: profiles)
         OpenReviewIntent.open = { [weak profiles] in
-            guard let workspace = profiles?.active, workspace.presentation == nil else { return }
-            workspace.tab = .activity
-            if let review = workspace.review { workspace.presentation = .toolReview(review) }
+            guard let profiles, profiles.active.presentation == nil else { return }
+            let workspace = profiles.active
+            if profiles.approvalCount == 1, let review = workspace.review {
+                workspace.presentation = .toolReview(review)
+            } else if profiles.approvalCount > 0 {
+                workspace.presentation = .work
+            } else {
+                workspace.tab = .activity
+            }
         }
         OpenRecentChatIntent.open = { [weak profiles] in
             guard let workspace = profiles?.active, workspace.presentation == nil else { return }

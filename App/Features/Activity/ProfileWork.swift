@@ -14,7 +14,7 @@ extension Profiles {
     var otherWork: [Workspace] {
         workspaces.filter {
             $0.profile != current && ($0.running != nil || !$0.parallelReplies.isEmpty ||
-                !$0.pendingReviews.isEmpty || !$0.recentWork.isEmpty || !$0.hostSnapshots.isEmpty)
+                !$0.pendingReviews.isEmpty || !$0.recentWork.isEmpty || $0.hasHostActivity)
         }
     }
 }

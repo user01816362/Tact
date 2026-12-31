@@ -49,7 +49,7 @@ struct ConversationHistory: View {
                 }
             }
             .searchable(text: $search, prompt: "Search conversations")
-            .navigationTitle("History")
+            .navigationTitle(filter.title)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu("Filter chats", systemImage: filter == .all ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill") {
@@ -61,6 +61,12 @@ struct ConversationHistory: View {
                         }
                     }
                 }
+                if case .folder(let folder) = filter {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        FolderActions(folder: folder, names: names, chats: chats, filter: $filter)
+                            .id(folder)
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .onChange(of: names) {
@@ -70,11 +76,11 @@ struct ConversationHistory: View {
                 TextField("Folder name", text: $name)
                 Button("Cancel", role: .cancel) {}
                 Button("Move") {
-                    let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard let clean = ChatFolders.clean(name) else { return }
                     let target = names.first { $0.localizedCaseInsensitiveCompare(clean) == .orderedSame } ?? clean
                     workspace.organize(id) { $0.folder = target }
                 }
-                .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || name.count > 64)
+                .disabled(ChatFolders.clean(name) == nil)
             }
         }
     }

@@ -9,6 +9,7 @@ struct HostSnapshot {
     let queued: Int
     let failed: Int
     var unavailable = false
+    var needsAttention: Bool { unavailable || running > 0 || queued > 0 || failed > 0 }
 
     init(_ report: WorkerReport, login: UUID) {
         self.login = login
@@ -19,5 +20,22 @@ struct HostSnapshot {
             !$0.stopped && $0.last?.phase != .running && ($0.continuous || ($0.last?.run ?? 0) < $0.runs)
         }
         failed = report.jobs.count { $0.last?.phase == .failed || $0.last?.phase == .interrupted }
+    }
+}
+
+extension WorkerReport {
+    func matches(_ expected: WorkerScope) -> Bool {
+        version == 1 && scope == expected &&
+            Set(jobs.map(\.id)).count == jobs.count && Set(pages).count == pages.count &&
+            jobs.allSatisfy { job in
+                guard (1...24).contains(job.runs) else { return false }
+                guard let event = job.last else { return true }
+                return event.run > 0 && (job.continuous || event.run <= job.runs) && event.result == nil
+            }
+    }
+
+    func accepts(_ job: WorkerJob) -> Bool {
+        scope == job.scope && destination == job.destination && model == job.model &&
+            (job.page.map { pages.contains($0) } ?? true) && checked != nil
     }
 }

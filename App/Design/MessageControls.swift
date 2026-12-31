@@ -7,6 +7,7 @@ struct MessageBar<Leading: View>: View {
     var valid = true
     var hasAttachments = false
     var allowsAutomatic = false
+    var allowsParallel = false
     @Environment(Workspace.self) private var workspace
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var phase
@@ -45,7 +46,7 @@ struct MessageBar<Leading: View>: View {
                     .padding(.vertical, 11)
                     .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                     .glassEffect(.regular, in: .rect(cornerRadius: 24))
-                RunAction(conversationID: conversationID, valid: valid,
+                RunAction(conversationID: conversationID, valid: valid, allowsParallel: allowsParallel,
                           hasContent: hasAttachments || !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                           voice: voice, dictate: begin, send: send)
                     .labelStyle(.iconOnly)
@@ -69,6 +70,7 @@ private struct RunAction: View {
     @Environment(Workspace.self) private var workspace
     let conversationID: UUID?
     let valid: Bool
+    let allowsParallel: Bool
     let hasContent: Bool
     let voice: InlineDictation
     let dictate: () -> Void
@@ -97,8 +99,11 @@ private struct RunAction: View {
                 }
                 .buttonStyle(.glassProminent)
                 .tint(.red)
+            } else if allowsParallel && valid && hasContent {
+                Button("Send now", systemImage: "arrow.up", action: send)
+                    .tactPrimaryAction()
             } else {
-                Button("View activity", systemImage: "clock") { workspace.tab = .activity }
+                Button("View activity", systemImage: "clock") { workspace.presentation = .work }
                     .buttonStyle(.glass)
                     .accessibilityHint("Another conversation is running")
             }

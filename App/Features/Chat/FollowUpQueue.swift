@@ -31,11 +31,6 @@ struct FollowUpBar: View {
                 Spacer()
                 if eligible {
                     let chat = workspace.data.chats.first { $0.id == id }
-                    if workspace.canReplyAlongside(id), !draft.isEmpty, workspace.images[id]?.isEmpty != false {
-                        Button("Send now") {
-                            if workspace.replyAlongside(text, in: id) { text = "" }
-                        }
-                    }
                     if workspace.canSteer(id), workspace.images[id]?.isEmpty != false {
                         Button("Steer") {
                             if workspace.enqueue(text, in: id, steer: true) { text = "" }

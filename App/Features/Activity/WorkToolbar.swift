@@ -19,7 +19,7 @@ struct WorkToolbar: ToolbarContent {
             return (String(localized: "In progress"), "arrow.triangle.2.circlepath", .primary)
         }
         guard let latest = profiles.latestReceipt else {
-            if profiles.workspaces.contains(where: { !$0.hostSnapshots.isEmpty }) {
+            if profiles.workspaces.contains(where: { $0.hasHostActivity }) {
                 return (String(localized: "Host jobs"), "desktopcomputer", .primary)
             }
             return nil

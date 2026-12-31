@@ -40,6 +40,7 @@ enum WorkspacePresentation: Identifiable {
     var repositories: [UUID: GitHubRepository] = [:]
     var terminals: [TerminalSession] = []
     var watchedHosts: [UUID: UUID] = [:]
+    @ObservationIgnored var hostFeeds: [UUID: HostFeed] = [:]
     var hostRequests: [UUID: UUID] = [:]
     var hostSnapshots: [UUID: HostSnapshot] = [:]
     var ssh: [UUID: SSHLogin] = [:] {

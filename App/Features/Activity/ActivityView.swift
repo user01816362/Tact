@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ActivityView: View {
     @Environment(Workspace.self) private var workspace
+    @Environment(Profiles.self) private var profiles
     @State private var filter: ActivityItem.Kind?
 
     var body: some View {
@@ -99,7 +100,7 @@ struct ActivityView: View {
                 }
             }
             .overlay {
-                if !workspace.hasJobHosts && workspace.pendingReviews.isEmpty && workspace.data.savedPages?.isEmpty != false && workspace.data.watches?.isEmpty != false && workspace.activityCounts.inbox == 0 && workspace.data.schedules?.isEmpty != false &&
+                if profiles.otherWork.isEmpty && !workspace.hasJobHosts && workspace.pendingReviews.isEmpty && workspace.data.savedPages?.isEmpty != false && workspace.data.watches?.isEmpty != false && workspace.activityCounts.inbox == 0 && workspace.data.schedules?.isEmpty != false &&
                     parallel.isEmpty && workspace.terminals.isEmpty && workspace.pages.isEmpty && current == nil && recent.isEmpty && recoverable.isEmpty &&
                     !workspace.data.chats.contains(where: { $0.followUps?.isEmpty == false }) {
                     if filter != nil {

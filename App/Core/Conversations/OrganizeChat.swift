@@ -8,3 +8,13 @@ extension Workspace {
         if !save() { data.chats[index] = previous }
     }
 }
+
+extension Workspace {
+    func updateFolder(_ folder: String, to name: String?, within ids: Set<UUID>) -> Bool {
+        let previous = data.chats
+        ChatFolders.update(&data.chats, within: ids, folder: folder, to: name)
+        if save() { return true }
+        data.chats = previous
+        return false
+    }
+}

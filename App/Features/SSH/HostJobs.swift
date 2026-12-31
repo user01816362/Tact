@@ -4,6 +4,7 @@ struct HostJobs: View {
     @Environment(Workspace.self) private var workspace
     let owner: Identity
     let login: SSHLogin
+    @State private var feedID = UUID()
     @State private var report: WorkerReport?
     @State private var page: String?
     @State private var prompt = ""
@@ -16,6 +17,8 @@ struct HostJobs: View {
 
     private var scope: WorkerScope { WorkerScope(profile: workspace.profile, owner: owner.id) }
     private var connected: Bool { workspace.ssh[owner.id]?.id == login.id }
+
+    private var stale: Bool { workspace.hostSnapshots[owner.id]?.unavailable == true || failed }
 
     var body: some View {
         Form {
@@ -35,11 +38,11 @@ struct HostJobs: View {
                     ))
                 }
                 if busy { ProgressView() }
-                if failed { Text("Worker unavailable or request unconfirmed. Refresh before submitting again.") }
+                if stale { Text("Worker unavailable or request unconfirmed. Refresh before submitting again.") }
             } footer: {
                 Text("Requires the Tact worker on this Mac. The worker uses the host’s provider account.")
             }
-            if let report, report.scope == scope {
+            if connected, let report, report.scope == scope {
                 if let agent = owner.resolve(in: workspace.data), workspace.data.bot(owner.id)?.paused != true {
                     let job = WorkerJob(scope: scope, destination: report.destination, model: report.model,
                                         instructions: agent.instructions, prompt: prompt, runs: runs, page: page, continuous: continuous,
@@ -70,7 +73,7 @@ struct HostJobs: View {
                             Text("Shorten the task or the identity instructions.")
                         }
                         Button("Review task") { pending = job }
-                            .disabled(!job.valid || (try? WorkerCommand.submit(job).shell()) == nil || report.checked == nil)
+                            .disabled(stale || !job.valid || (try? WorkerCommand.submit(job).shell()) == nil || report.checked == nil)
                     } footer: {
                         Text("The first run starts on the next worker check. Stop future runs here before disconnecting. Pausing a bot on this device does not stop its host jobs.")
                     }
@@ -78,7 +81,7 @@ struct HostJobs: View {
                 ForEach(report.jobs.sorted { $0.id.uuidString < $1.id.uuidString }) { job in
                     Section {
                         WorkerHistory(job: job, scope: scope, login: login)
-                        if !job.stopped && (job.continuous || (job.last?.run ?? 0) < job.runs) {
+                        if !stale && !job.stopped && (job.continuous || (job.last?.run ?? 0) < job.runs) {
                             Button("Stop future runs", role: .destructive) {
                                 Task { await send(.stop(scope, job.id)) }
                             }
@@ -89,12 +92,19 @@ struct HostJobs: View {
         }
         .disabled(!connected || busy)
         .navigationTitle("Host jobs")
+        .onAppear {
+            workspace.hostFeeds[feedID] = HostFeed(login: login.id) { value in
+                guard value.scope == scope, connected else { return }
+                apply(value)
+            }
+        }
+        .onDisappear { workspace.hostFeeds[feedID] = nil }
         .task(id: login.id) { await send(.list(scope)) }
         .confirmationDialog("Submit to this host?", isPresented: Binding(
             get: { pending != nil }, set: { if !$0 { pending = nil } }
         ), titleVisibility: .visible, presenting: pending) { job in
             Button("Submit task") {
-                guard owner.resolve(in: workspace.data)?.instructions == job.instructions,
+                guard !stale, report?.accepts(job) == true, owner.resolve(in: workspace.data)?.instructions == job.instructions,
                       workspace.data.bot(owner.id)?.paused != true else { return }
                 Task { await send(.submit(job)) }
             }
@@ -112,17 +122,21 @@ struct HostJobs: View {
         defer { busy = false }
         do {
             let value = try await workspace.workerReport(command, scope: scope, login: login)
-            if case .submit(let job) = command {
-                guard value.jobs.contains(where: { $0.id == job.id }) else { throw SSHFailure.invalid }
+            if case .submit = command {
                 prompt = ""
                 continuous = false
                 carry = false
                 page = nil
                 runs = 1
             }
-            if let page, !value.pages.contains(page) { self.page = nil }
-            report = value
-            failed = false
-        } catch { failed = true; report = nil }
+            apply(value)
+        } catch { if !Task.isCancelled { failed = true } }
+    }
+
+    private func apply(_ value: WorkerReport) {
+        if let page, !value.pages.contains(page) { self.page = nil }
+        if let pending, !value.accepts(pending) { self.pending = nil }
+        report = value
+        failed = false
     }
 }

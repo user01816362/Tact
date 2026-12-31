@@ -27,7 +27,7 @@ extension Workspace {
     func sendToBot(_ id: UUID, session: UUID?) -> UUID? {
         let key = session ?? id
         let text = (drafts[key] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let bot = data.bot(id), !bot.paused, running == nil,
+        guard let bot = data.bot(id), !bot.paused,
               !text.isEmpty || images[key]?.isEmpty == false else { return nil }
         let provider = data.provider(for: id)
         guard !provider.model.isEmpty, let token = try? provider.key(), !token.isEmpty else {
@@ -49,7 +49,7 @@ extension Workspace {
                 conversation.assignment = origin
             }
         }
-        guard run(text, in: conversation, provider: provider, images: images[key] ?? []) else { return nil }
+        guard submitPrivate(text, in: conversation, provider: provider, images: images[key] ?? []) else { return nil }
         drafts[key] = nil
         images[key] = nil
         return conversation.id
