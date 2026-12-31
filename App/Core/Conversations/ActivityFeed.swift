@@ -18,10 +18,14 @@ struct ActivityItem: Identifiable {
 }
 
 extension Archive {
-    func activity(running: UUID?, waiting: Bool) -> [ActivityItem] {
+    func activity(running: UUID?, waiting: Bool,
+                  scope: WorkScope? = nil) -> [ActivityItem] {
         var items: [ActivityItem] = []
         for chat in chats {
-            for turn in chat.turns where turn.copiedFrom == nil {
+            if let scope, !scope.includes(chat.id) { continue }
+            let turns = scope?.latestOnly(chat.id) == true ? chat.turns.suffix(1) : chat.turns[...]
+            for turn in turns where turn.copiedFrom == nil {
+                if let scope, !scope.includes(chat.id, task: turn.id, latest: chat.turns.last?.id) { continue }
                 let current = chat.id == running && turn.id == chat.turns.last?.id
                 items.append(ActivityItem(
                     id: turn.id, conversationID: chat.id,
@@ -34,8 +38,12 @@ extension Archive {
         }
         for room in rooms ?? [] {
             // Each round and speaker belongs to the same submitted group task.
+            if let scope, !scope.includes(room.id) { continue }
+            let messages = scope?.latestOnly(room.id) == true ? room.messages.suffix(1) : room.messages[...]
             var seen: Set<UUID> = []
-            for message in room.messages.reversed() where seen.insert(message.task).inserted {
+            for message in messages.reversed() {
+                if let scope, !scope.includes(room.id, task: message.task, latest: room.messages.last?.task) { continue }
+                guard seen.insert(message.task).inserted else { continue }
                 let current = room.id == running && message.id == room.messages.last?.id
                 items.append(ActivityItem(
                     id: message.task, conversationID: room.id, kind: .group, title: room.name,

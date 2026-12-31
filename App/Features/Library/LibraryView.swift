@@ -20,10 +20,11 @@ struct LibraryView: View {
             .browserLauncher(storeID: workspace.profile)
             .navigationTitle("Library")
             .toolbar {
+                WorkToolbar()
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Settings", systemImage: "gearshape") { workspace.presentation = .profileSettings }
                 }
-                ToolbarItem(placement: .topBarPinnedTrailing) {
+                ToolbarItem(placement: workspace.primaryActionPlacement) {
                     Menu("Add file", systemImage: "plus") {
                         Button("Import file", systemImage: "square.and.arrow.down") { importing = true }
                         Button("New Swift file", systemImage: "swift") { creating = true }

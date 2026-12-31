@@ -1,7 +1,7 @@
 ---
 title: "Interface design"
 date: 2026-12-26
-last_updated: 2026-12-31
+last_updated: 2027-01-01
 version: 1.0.0
 status: development
 audience: [design, engineering]
@@ -13,7 +13,7 @@ Tact uses native SwiftUI navigation, focused chat controls, and profile-scoped w
 
 **Scope:** `App/Design/` and `App/Features/`
 **Platform:** iOS and iPadOS 27+
-**Review date:** 2026-12-28
+**Review date:** 2027-01-01
 
 **Contents**
 
@@ -78,7 +78,7 @@ flowchart TD
 
 ### Chat
 
-A new chat shows the current agent and model as controls. A saved chat uses the agent name as its title. History leads the toolbar. The title opens a searchable agent chooser. An info button opens the selected profile without starting a chat. New chat and the overflow menu sit at the trailing edge. This uses the iOS 27 toolbar APIs for pinned and secondary actions instead of placing every action beside the title.[^toolbar]
+A new chat shows the current agent and model as controls. A saved chat uses the agent name as its title. In Tabs, History leads the toolbar. In Focus, the Workspace menu contains History. The title opens a searchable agent chooser. An info button opens the selected profile without starting a chat. New chat and the overflow menu sit at the trailing edge. This uses the iOS 27 toolbar APIs for pinned and secondary actions instead of placing every action beside the title.[^toolbar]
 
 The transcript aligns prompts to the trailing side. Each answer identifies the agent. The shared renderer handles lists, quotes, tables, code and charts. The reader can scroll up during a reply and jump back to the latest text. New chat offers provider setup until a connection exists, then shows up to three recent agent conversations. The composer moves the model onto its own row at accessibility text sizes. During dictation, recording controls replace the model row.
 
@@ -108,7 +108,7 @@ Keep user names, original messages, file names, URLs and model IDs unchanged. St
 
 ### Profile, provider and storage settings
 
-Profile selection lives in Settings. Open Settings from Chat’s overflow menu or Library. Settings opens separate screens for profile management, provider and model, dictation, operating systems, developer tools, notifications, and storage and usage. The operating system row opens its own catalog screen with distribution, version, source and download controls. Provider settings separate endpoint credentials from model discovery. Tool approval displays the requesting identity, ID, action and arguments. Entering a reason replaces the normal decisions with **Deny with feedback**.
+Profile selection lives in Settings. Open Settings from Chat’s overflow menu, the Focus menu or Library. Settings opens separate screens for profile management, provider and model, dictation, operating systems, developer tools, notifications, and storage and usage. The operating system row opens its own catalog screen with distribution, version, source and download controls. Provider settings separate endpoint credentials from model discovery. Tool approval displays the requesting identity, ID, action and arguments. Entering a reason replaces the normal decisions with **Deny with feedback**.
 
 ## 3. Visual and interaction rules
 
@@ -172,3 +172,29 @@ Choose **Icon** in an agent or bot profile. Search by English SF Symbol name or 
 The [iPhone beta](https://github.com/krl-gr/upcomputer#phone-apps-beta) connects to a computer. Its [published phone screens](https://github.com/krl-gr/upcomputer/blob/654b614ba576930413c4f5c1fb67689e1e9fce93/assets/readme/phone-apps.webp) show project and thread grouping, compact inline rendering, counted task queues and separate cost, token and limit views. The [mobile source](https://github.com/krl-gr/upcomputer/tree/654b614ba576930413c4f5c1fb67689e1e9fce93/apps/mobile-nitro) combines React Native with platform modules.
 
 In Tact, retain the five native tabs. Group outstanding reviews, resumable tasks, inbox messages and expired schedules ahead of ordinary history. Limit history filters to recent entries. Open usage from Activity and keep provider credits separate from per-identity execution budgets. Never derive money or quota resets from token counts alone. Check these paths with VoiceOver, large text and Arabic layout on the next build. The comparison uses published screens and source code. It does not measure device performance.
+
+
+## Compact navigation and task review
+
+**Settings → Chat layout** saves a choice per profile. Existing profiles open in Tabs. A native [segmented control](https://developer.apple.com/design/human-interface-guidelines/segmented-controls) selects one of two layouts. The illustration previews the control positions and the footer explains the change for VoiceOver users.
+
+| Situation | Default route | Reason |
+|---|---|---|
+| Frequent switches between people, tools and files | Keep Tabs | Five destinations remain one tap away. |
+| Long conversation on a narrow screen | Choose Focus, then open the leading Workspace menu for History, destinations and Settings | The tab bar gives its space back to messages. The title still opens identity selection. Plugins stay under the composer’s Add menu. |
+| Private bot or group in Focus | Back returns to Bots | Preserves the navigation stack and the system back gesture. |
+| Wide screen | Keep adaptive navigation | The sidebar can stay visible. |
+| Another task needs approval | Tap the orange exclamation mark, choose a request and inspect its action | Review in place without replacing the active conversation or its draft. Review later leaves the request pending. |
+
+[ChatGPT mobile](https://help.openai.com/en/articles/20001723-using-the-new-experience-in-the-chatgpt-mobile-app) groups history and settings in navigation. Tact also needs stable access to Activity and Library. The optional menu costs an extra tap, which is why Tabs remains the default. The menu follows system leading placement in both reading directions. [SwiftUI toolbar visibility](https://developer.apple.com/documentation/swiftui/view/toolbarvisibility(_:for:)) applies only inside compact conversations.
+
+The previous automatic approval sheet could interrupt a different chat. [GitHub Copilot remote control](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/about-remote-control) illustrates why multiple review surfaces need a single decision per request. Tact resolves a request by ID once. A cancelled review closes. Explicit notification links still open review. The [Activity badge](https://developer.apple.com/design/human-interface-guidelines/tab-bars) counts only pending decisions. A pending request gets the pinned toolbar position because [high priority items can still overflow](https://nilcoalescing.com/blog/AdaptiveSwiftUIToolbarsInIOS27/).
+
+The indicator covers the selected profile’s local conversation runs on tab roots and chat screens. Approval takes priority over running work. Otherwise the latest result appears for 12 seconds. A green check indicates completion, a stop icon indicates interruption or cancellation and a warning indicates an unsuccessful or uncertain result. The sheet retains recent task IDs until dismissal. Detached server processes and other profiles have separate status surfaces.
+
+### Device review
+
+1. Open an existing profile, select Focus and relaunch. Switch profiles and confirm independent preferences. Rotate or resize, then check that leaving a chat restores navigation.
+2. Type a draft in Chat while two bots request approval. Confirm the draft stays visible. Decide one request, defer the second, then cancel it while review is open. Confirm the badge clears and the draft survives.
+3. Check Arabic, large Dynamic Type, VoiceOver and increased contrast. Confirm the leading menu mirrors, Back remains reachable and status is understandable without color.
+4. Finish a group round during a parallel reply. Open its details in the sheet, wait 12 seconds and return. Confirm the result stays accessible until dismissal and remains in Activity history.

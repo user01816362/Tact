@@ -20,6 +20,7 @@ struct WorkspaceView: View {
             Tab("Activity", systemImage: "clock", value: WorkspaceTab.activity) {
                 ActivityView()
             }
+            .badge(workspace.pendingReviews.count)
             Tab("Library", systemImage: "folder", value: WorkspaceTab.library) {
                 LibraryView()
             }
@@ -27,6 +28,9 @@ struct WorkspaceView: View {
         .tabViewStyle(.sidebarAdaptable)
         .sheet(item: $workspace.presentation) { presentation in
             switch presentation {
+            case .work:
+                WorkSummary()
+                    .presentationDetents([.medium, .large])
             case .chooseAgent:
                 NavigationStack { AgentChooser() }
             case .access(let owner):

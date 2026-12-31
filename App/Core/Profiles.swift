@@ -45,8 +45,7 @@ import WebKit
     func select(_ id: UUID) {
         guard let session = sessions[id] else { return }
         guard id != current else { return }
-        if active.review == nil { active.presentation = nil }
-        if let pending = session.review { session.presentation = .toolReview(pending) }
+        active.presentation = nil
         current = id
         session.lastResult = nil
         UserDefaults.standard.set(id.uuidString, forKey: "activeProfile")

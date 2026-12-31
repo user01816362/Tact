@@ -1,7 +1,23 @@
 import Foundation
 
 enum WorkspaceChecks {
+    private static func verifyWorkScope() {
+        let active = UUID(), parallel = UUID(), waiting = UUID(), other = UUID()
+        let latest = UUID(), previous = UUID()
+        let scope = WorkScope(running: [active, parallel], pending: [waiting],
+                              finished: [active: [previous], waiting: [latest, previous]])
+        precondition(scope.includes(active, task: latest, latest: latest))
+        precondition(scope.includes(active, task: previous, latest: latest))
+        precondition(scope.includes(parallel, task: latest, latest: latest))
+        precondition(scope.latestOnly(parallel) && !scope.latestOnly(active))
+        precondition(!scope.includes(parallel, task: previous, latest: latest))
+        precondition(!scope.includes(waiting, task: latest, latest: latest))
+        precondition(scope.includes(waiting, task: previous, latest: latest))
+        precondition(!scope.includes(other))
+    }
+
     static func verify() throws {
+        verifyWorkScope()
         let owner = UUID()
         let profile = UUID()
         let now = Date()

@@ -28,7 +28,7 @@ struct ActivityView: View {
                             Button {
                                 workspace.presentation = .toolReview(review)
                             } label: {
-                                LabeledContent(review.agentName, value: DisplayText.label(review.step.title))
+                                ReviewLabel(pending: pending)
                             }
                         }
                     } header: {
@@ -129,6 +129,7 @@ struct ActivityView: View {
             }
             .navigationTitle("Activity")
             .toolbar {
+                WorkToolbar()
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
                         ReplyUsageView()
@@ -155,7 +156,7 @@ struct ActivityView: View {
     }
 }
 
-private struct ActivityLink: View {
+struct ActivityLink: View {
     let item: ActivityItem
 
     private var symbol: String {

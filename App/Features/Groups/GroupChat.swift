@@ -77,7 +77,9 @@ struct GroupChat: View {
             }
             .navigationTitle(room.name)
             .navigationBarTitleDisplayMode(.inline)
+            .chatTabVisibility()
             .toolbar {
+                WorkToolbar()
                 ToolbarItem(placement: .principal) {
                     Button { editing = true } label: {
                         VStack(spacing: 1) {

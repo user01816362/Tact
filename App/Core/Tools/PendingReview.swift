@@ -30,7 +30,6 @@ extension Workspace {
                                                     continuation: continuation))
                 TaskIndicator.review(turn.id, waiting: true)
                 notify("Approval needed", route: route)
-                if presentation == nil { presentation = .toolReview(request) }
             }
         } onCancel: {
             Task { @MainActor [weak self] in self?.resolve(request.id, with: .deny("")) }

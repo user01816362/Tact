@@ -5,6 +5,7 @@ enum WorkspaceTab: Hashable {
 }
 
 enum WorkspacePresentation: Identifiable {
+    case work
     case chooseAgent
     case files(Identity)
     case identity(Identity)
@@ -17,6 +18,7 @@ enum WorkspacePresentation: Identifiable {
 
     var id: String {
         switch self {
+        case .work: return "work"
         case .chooseAgent: return "choose-agent"
         case .access(let owner): return "permissions-\(owner.id)"
         case .files(let owner): return "files-" + owner.id.uuidString
@@ -65,6 +67,7 @@ enum WorkspacePresentation: Identifiable {
     var queueAccess: [UUID: QueueAuthorization] = [:]
     var editingQueues: Set<UUID> = []
     var parallelReplies: [UUID: Task<Void, Never>] = [:]
+    var recentWork: [WorkReceipt] = []
     var running: UUID?
     var preparingTools: [UUID: Int] = [:]
     var retry: RetryNotice?
@@ -152,7 +155,10 @@ enum WorkspacePresentation: Identifiable {
             if awaitingDelivery { data.chats[i].turns[j].delivery = "Not sent" }
             if (status != "Failed" && status != "Interrupted") || data.chats[i].isChannel { data.chats[i].turns[j].recovery = nil }
         }
-        if !awaitingDelivery { notify("Task " + status.lowercased()) }
+        if !awaitingDelivery {
+            if let running { recordWork(in: running, status: status) }
+            notify("Task " + status.lowercased())
+        }
         if let running { preparingTools[running] = nil }
         retry = nil
         activeSpeakers.removeAll()

@@ -12,6 +12,7 @@ struct Archive: Codable {
     var favoriteModels: [String: Set<String>]?
     var recentModels: [String: [String]]?
     var skippedSetup: Bool?
+    var focusedChat: Bool?
     var contextDisplay: ContextDisplay?
     var agents = [Agent()]
     var bots: [ChatBot]?

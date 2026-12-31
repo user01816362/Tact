@@ -78,7 +78,9 @@ struct BotChat: View {
             }
             .navigationTitle(bot.identity.name)
             .navigationBarTitleDisplayMode(.inline)
+            .chatTabVisibility()
             .toolbar {
+                WorkToolbar()
                 ToolbarItem(placement: .principal) {
                     Button {
                         workspace.presentation = .identity(.bot(id))
@@ -92,7 +94,7 @@ struct BotChat: View {
                     }
                     .accessibilityHint("Bot settings")
                 }
-                ToolbarItem(placement: .topBarPinnedTrailing) {
+                ToolbarItem(placement: workspace.primaryActionPlacement) {
                     Button("New chat", systemImage: "square.and.pencil") { session = nil }
                         .disabled(current == nil)
                 }

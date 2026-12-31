@@ -22,6 +22,11 @@ struct ProfileSettings: View {
             }
             Section {
                 NavigationLink {
+                    ChatLayoutSettings()
+                } label: {
+                    Label("Chat layout", systemImage: "rectangle.bottomthird.inset.filled")
+                }
+                NavigationLink {
                     ProviderSettings()
                 } label: {
                     Label("Provider and model", systemImage: "cpu")

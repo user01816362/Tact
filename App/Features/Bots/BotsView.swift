@@ -63,10 +63,11 @@ struct BotsView: View {
                         prompt: "Bots, groups and messages")
             .navigationTitle("Bots")
             .toolbar {
+                WorkToolbar()
                 ToolbarItem(placement: .topBarLeading) {
                     Button("New group", systemImage: "person.2.badge.plus") { creatingGroup = true }
                 }
-                ToolbarItem(placement: .topBarPinnedTrailing) {
+                ToolbarItem(placement: workspace.primaryActionPlacement) {
                     Button("New bot", systemImage: "plus") { creating = true }
                 }
             }

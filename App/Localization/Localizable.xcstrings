@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Compacting context": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"جارٍ اختصار السياق"}}}},
+    "No active tasks": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"لا توجد مهام نشطة"}}}},
+    "Recently finished": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"انتهت مؤخرًا"}}}},
+    "Show task activity": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"عرض نشاط المهام"}}}},
+    "Task activity": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"نشاط المهام"}}}},
+    "Keep the tab bar visible while chatting. Wider layouts always use system navigation.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"أبقِ شريط التبويب ظاهرًا أثناء المحادثة. تستخدم التخطيطات الواسعة دائمًا تنقّل النظام."}}}},
+    "On narrow screens, chats hide the tab bar. Use the Chat menu to switch sections or go back from a bot or group.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تخفي المحادثات شريط التبويب على الشاشات الضيقة. استخدم قائمة المحادثة لتبديل الأقسام أو ارجع من محادثة الروبوت أو المجموعة."}}}},
+    "Tabs": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"علامات التبويب"}}}},
+    "Focus": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تركيز"}}}},
+    "Chat layout": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"تخطيط المحادثة"}}}},
     "Stage regular files up to 1 MiB each. Check earlier revisions for secrets before exporting or pushing.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"جهّز ملفات عادية بحجم لا يتجاوز 1 ميبي بايت لكل ملف. راجع الإصدارات السابقة بحثاً عن أسرار قبل التصدير أو الرفع."}}}},
     "Check out to a new workspace folder": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"استخراج الملفات في مجلد جديد بمساحة العمل"}}}},
     "Continue from the previous result": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"المتابعة من النتيجة السابقة"}}}},

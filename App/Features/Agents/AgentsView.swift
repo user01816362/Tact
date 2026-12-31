@@ -11,7 +11,8 @@ struct AgentsView: View {
                 .searchable(text: $query, prompt: "Search agents")
                 .navigationTitle("Agents")
                 .toolbar {
-                    ToolbarItem(placement: .topBarPinnedTrailing) {
+                    WorkToolbar()
+                    ToolbarItem(placement: workspace.primaryActionPlacement) {
                         Button("Add agent", systemImage: "plus") { creating = true }
                     }
                 }
