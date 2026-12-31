@@ -83,3 +83,7 @@ For an app-only refresh, choose **Reuse the published framework**. Follow the [S
 ## References
 
 [^python]: [Python documentation, using Python on iOS](https://docs.python.org/3/using/ios.html), accessed 2026-12-26.
+
+## Runtime checks
+
+The worker check verifies event pagination and WebKit text extraction. The guest check exercises timer wakeup, serial output and snapshot restoration, then requires a real shell response from a pinned kernel. A serial echo alone fails. Inspect the CPU registers and serial tail in the failed step before changing the interpreter. An archive can succeed while these checks block publication.

@@ -36,7 +36,17 @@ def assets():
 
 
 def rename(asset, name):
-    api(f"releases/assets/{asset['id']}", "PATCH", name=name)
+    path = f"releases/assets/{asset['id']}"
+    try:
+        updated = api(path, "PATCH", name=name)
+    except subprocess.CalledProcessError:
+        # An upload can already have the requested name after a failed response.
+        # Reconcile by ID before the rollback tries to restore the old name.
+        updated = api(path)
+        if updated.get("name") != name or updated.get("digest") != asset.get("digest"):
+            raise
+    if updated.get("id") != asset["id"] or updated.get("name") != name:
+        raise RuntimeError(f"Could not confirm asset rename for {name}")
 
 
 def delete(asset):

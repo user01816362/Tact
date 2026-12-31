@@ -83,7 +83,8 @@ struct WorkerStore: Sendable {
         case .events(let target, let id, let cursor):
             guard let job = try jobs(target).first(where: { $0.id == id }), cursor >= 0
             else { throw CocoaError(.fileNoSuchFile) }
-            return try JSONEncoder().encode(events(job).filter { $0.run > cursor }.prefix(1))
+            let next = try events(job).first { $0.run > cursor }
+            return try JSONEncoder().encode(next.map { [$0] } ?? [])
         }
         let status = try jobs(scope).map { job in
             let last = try events(job).last.map {

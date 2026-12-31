@@ -11,7 +11,17 @@ extension GuestCPU {
             }
         }
         switch address {
-        case 0x10000000: return input.isEmpty ? 0 : UInt32(input.removeFirst())
+        case 0x10000000:
+            if uart & 128 != 0 { return (divisor ?? 1) & 255 }
+            return input.isEmpty ? 0 : UInt32(input.removeFirst())
+        case 0x10000001: return uart & 128 != 0 ? (divisor ?? 1) >> 8 : serialEnable ?? 0
+        case 0x10000002:
+            let enabled = serialEnable ?? 0
+            if !input.isEmpty && enabled & 1 != 0 { return 4 }
+            return 1
+        case 0x10000004: return modemControl ?? 0
+        case 0x10000006: return 0xb0
+        case 0x10000007: return serialScratch ?? 0
         case 0x10000003: return uart
         case 0x10000005: return input.isEmpty ? 0x60 : 0x61
         case 0x10000001...0x100000ff: return 0
@@ -37,7 +47,13 @@ extension GuestCPU {
         }
         switch address {
         case 0x10000000:
-            if uart & 128 == 0 && output.count < 65536 { output.append(UInt8(truncatingIfNeeded: value)) }
+            if uart & 128 != 0 { divisor = ((divisor ?? 1) & 0xff00) | (value & 255) }
+            else if output.count < 65536 { output.append(UInt8(truncatingIfNeeded: value)) }
+        case 0x10000001:
+            if uart & 128 != 0 { divisor = ((divisor ?? 1) & 255) | ((value & 255) << 8) }
+            else { serialEnable = value & 15 }
+        case 0x10000004: modemControl = value & 31
+        case 0x10000007: serialScratch = value & 255
         case 0x10000003: uart = value
         case 0x10000001...0x100000ff, 0x11000000: break
         case 0x11004000: compare = (compare & 0xffffffff00000000) | UInt64(value)

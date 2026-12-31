@@ -21,6 +21,10 @@ struct GuestCPU: Codable, Sendable {
     var halted = false
     var reboot = false
     var uart: UInt32 = 0
+    var divisor: UInt32?
+    var serialEnable: UInt32?
+    var modemControl: UInt32?
+    var serialScratch: UInt32?
     var input = [UInt8]()
     var output = [UInt8]()
 

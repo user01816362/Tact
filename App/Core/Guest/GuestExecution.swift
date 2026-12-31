@@ -3,13 +3,14 @@ extension GuestCPU {
         for _ in 0..<count {
             if halted { return }
             if counter & 15 == 0 { ticks &+= 1 }
+            // Deliver the timer before retiring the instruction following WFI.
+            if waiting {
+                guard compare != .max, enable & 128 != 0 else { ticks &+= 1000; return }
+                ticks = max(ticks, compare)
+            }
             if ticks >= compare && enable & 128 != 0 {
                 waiting = false
                 if !privileged || status & 8 != 0 { trap(0x80000007, 0, at: pc) }
-            }
-            if waiting {
-                if compare != .max && compare > ticks { ticks = compare }
-                else { ticks &+= 1000; return }
             }
             let address = pc
             let offset = Int(pc &- Self.base)

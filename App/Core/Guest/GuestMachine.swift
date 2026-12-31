@@ -44,6 +44,13 @@ actor GuestMachine {
         return Frame(output: cpu.output, halted: cpu.halted, reboot: cpu.reboot, counter: cpu.counter)
     }
 
+    func diagnostic() -> String {
+        let registers = [cpu.pc, cpu.savedPC, cpu.cause, cpu.bad, cpu.vector, cpu.status, cpu.enable]
+        let values = registers.map { String($0, radix: 16) }.joined(separator: " ")
+        return "pc mepc cause mtval mtvec status mie = " + values +
+            " instructions=\(cpu.counter) ticks=\(cpu.ticks) compare=\(cpu.compare) halted=\(cpu.halted) waiting=\(cpu.waiting)"
+    }
+
     func send(_ line: String) {
         let available = 4096 - cpu.input.count
         cpu.input.append(contentsOf: (line + "\r").utf8.prefix(available))
