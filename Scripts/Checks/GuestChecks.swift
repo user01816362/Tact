@@ -13,6 +13,17 @@ enum GuestChecks {
         var timerCode: [UInt32] = [0x00100093, 0, 0x00200113]
         timerCode.withUnsafeMutableBytes { cpu.run(1, ram: $0) }
         precondition(cpu.savedPC == GuestCPU.base && cpu.x[1] == 0 && cpu.x[2] == 2)
+        timerCode.withUnsafeMutableBytes { ram in
+            let port: UInt32 = 0x10000000
+            precondition(cpu.store(port + 1, 3, width: 1, ram: ram))
+            precondition(cpu.load(port + 2, width: 1, ram: ram) == 2)
+            precondition(cpu.load(port + 2, width: 1, ram: ram) == 1)
+            precondition(cpu.store(port, 65, width: 1, ram: ram))
+            cpu.input = [66]
+            precondition(cpu.load(port + 2, width: 1, ram: ram) == 4)
+            precondition(cpu.load(port, width: 1, ram: ram) == 66)
+            precondition(cpu.load(port + 2, width: 1, ram: ram) == 2)
+        }
         let guest = GuestMachine()
         let program: [UInt32] = [0x100000b7, 0x04100113, 0x00208023, 0x111000b7, 0x00005137, 0x55510113, 0x0020a023]
         let data = program.withUnsafeBytes { Data($0) }

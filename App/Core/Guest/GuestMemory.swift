@@ -18,6 +18,11 @@ extension GuestCPU {
         case 0x10000002:
             let enabled = serialEnable ?? 0
             if !input.isEmpty && enabled & 1 != 0 { return 4 }
+            // The Linux 8250 polling driver reads IIR even on a board without IRQ wiring.
+            if enabled & 2 != 0 && transmitterReady != false {
+                transmitterReady = false
+                return 2
+            }
             return 1
         case 0x10000004: return modemControl ?? 0
         case 0x10000006: return 0xb0
@@ -48,10 +53,16 @@ extension GuestCPU {
         switch address {
         case 0x10000000:
             if uart & 128 != 0 { divisor = ((divisor ?? 1) & 0xff00) | (value & 255) }
-            else if output.count < 65536 { output.append(UInt8(truncatingIfNeeded: value)) }
+            else {
+                if output.count < 65536 { output.append(UInt8(truncatingIfNeeded: value)) }
+                transmitterReady = true
+            }
         case 0x10000001:
             if uart & 128 != 0 { divisor = ((divisor ?? 1) & 255) | ((value & 255) << 8) }
-            else { serialEnable = value & 15 }
+            else {
+                if (serialEnable ?? 0) & 2 == 0 && value & 2 != 0 { transmitterReady = true }
+                serialEnable = value & 15
+            }
         case 0x10000004: modemControl = value & 31
         case 0x10000007: serialScratch = value & 255
         case 0x10000003: uart = value
