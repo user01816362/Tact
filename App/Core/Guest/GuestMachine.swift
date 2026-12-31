@@ -13,9 +13,21 @@ actor GuestMachine {
     private var ram = Data()
     private var digest = Data()
 
+    #if GUEST_BOOT_TEST
+    private var testShell = false
+    func bootShellFixture(_ kernel: URL) throws {
+        testShell = true
+        defer { testShell = false }
+        try start(kernel)
+    }
+    #endif
+
     func boot(_ image: Data) throws {
         guard (4...(GuestCPU.size - 16384)).contains(image.count) else { throw CocoaError(.fileReadTooLarge) }
         var description = GuestDeviceTree()
+        #if GUEST_BOOT_TEST
+        description.testShell = testShell
+        #endif
         let tree = description.build()
         let offset = GuestCPU.size - 16384
         guard tree.count <= 16384 else { throw CocoaError(.fileReadTooLarge) }

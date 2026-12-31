@@ -43,19 +43,29 @@ enum GuestChecks {
         let kernel = folder.appending(path: "kernel")
         try await GuestInstall.copy(URL(filePath: CommandLine.arguments[1]), to: kernel, scoped: false)
         try await guest.start(kernel)
+        var testingShell = false
+        var sent = false
         var log = ""
         for index in 0..<18000 {
             let frame = await guest.step()
             if !frame.output.isEmpty {
                 let text = String(decoding: frame.output, as: UTF8.self)
                 log = String((log + text).suffix(65536))
-                if log.contains("TACT-GUEST-42") {
+                if !testingShell && log.contains("buildroot login:") {
+                    print("Default Linux boot reached the Buildroot login prompt")
+                    try await guest.bootShellFixture(kernel)
+                    testingShell = true
+                    log = ""
+                    continue
+                }
+                if sent && log.contains("TACT-GUEST-42") {
                     print("Linux accepted serial input at instruction", frame.counter)
                     return
                 }
             }
             if frame.halted { break }
-            if index % 500 == 499 {
+            if testingShell && !sent && log.contains("# ") {
+                sent = true
                 // Only a shell strips the quoting. A serial echo cannot satisfy the check.
                 await guest.send("echo TACT-GUEST-'42'")
             }

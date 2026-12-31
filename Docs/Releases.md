@@ -86,4 +86,4 @@ For an app-only refresh, choose **Reuse the published framework**. Follow the [S
 
 ## Runtime checks
 
-The worker check verifies event pagination and WebKit text extraction. The guest check exercises timer wakeup, serial output and snapshot restoration, then requires a real shell response from a pinned kernel. A serial echo alone fails. Inspect the CPU registers and serial tail in the failed step before changing the interpreter. An archive can succeed while these checks block publication.
+The worker check verifies event pagination and WebKit text extraction. The guest check exercises timer wakeup, serial output and snapshot restoration, then requires a default boot to the Buildroot login prompt. A second boot of that pinned fixture starts a test shell and must return the command result. Only the CI harness defines `GUEST_BOOT_TEST`. A serial echo alone fails. Inspect the CPU registers and serial tail in the failed step before changing the interpreter. An archive can succeed while these checks block publication.

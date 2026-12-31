@@ -2,6 +2,9 @@ import Foundation
 
 // Flattened Device Tree v17. Reserve the last 16 KiB for firmware data.
 struct GuestDeviceTree {
+    #if GUEST_BOOT_TEST
+    var testShell = false
+    #endif
     private var structure = Data()
     private var names = Data()
 
@@ -45,7 +48,11 @@ struct GuestDeviceTree {
         text("compatible", "riscv-minimal-nommu")
         text("model", "Tact RV32")
         begin("chosen")
-        text("bootargs", "earlycon=uart8250,mmio,0x10000000,1000000 console=ttyS0")
+        var arguments = "earlycon=uart8250,mmio,0x10000000,1000000 console=ttyS0"
+        #if GUEST_BOOT_TEST
+        if testShell { arguments += " rdinit=/bin/sh" }
+        #endif
+        text("bootargs", arguments)
         text("stdout-path", "/soc/serial@10000000")
         end()
         begin("memory@80000000")
