@@ -21,6 +21,19 @@ struct ProfileSettings: View {
                 }
             }
             Section {
+                if workspace.data.agents.count > 1 {
+                    Picker("Default agent", selection: Binding(
+                        get: { workspace.data.agents.first { $0.id == workspace.data.defaultAgent }?.id ?? workspace.data.agents[0].id },
+                        set: { id in
+                            let previous = workspace.data.defaultAgent
+                            workspace.data.defaultAgent = id
+                            if !workspace.save() { workspace.data.defaultAgent = previous }
+                            else { workspace.newAgentID = nil }
+                        }
+                    )) {
+                        ForEach(workspace.data.agents) { agent in Text(agent.name).tag(agent.id) }
+                    }
+                }
                 NavigationLink {
                     ChatLayoutSettings()
                 } label: {

@@ -2,6 +2,7 @@ import Foundation
 
 struct WorkReceipt: Identifiable {
     let id = UUID()
+    let date = Date()
     let conversation: UUID
     let task: UUID
     let status: String

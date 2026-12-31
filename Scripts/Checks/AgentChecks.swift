@@ -3,6 +3,7 @@ import Foundation
 enum AgentChecks {
     @MainActor
     static func verify() async throws {
+        try InterfaceChecks.verify()
         let download = "https://github.com/user01816362/Tact/releases/download/compiler/Tact%2BStudio.ipa"
         let ipa = StudioRelease.Asset(name: "Tact+Studio.ipa", state: "uploaded", size: 123, browser_download_url: download)
         let framework = StudioRelease.Asset(name: "TCToolchain.framework.zip", state: "uploaded", size: 42, browser_download_url: "")

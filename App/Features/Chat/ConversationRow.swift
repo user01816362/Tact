@@ -12,6 +12,14 @@ struct ConversationRow: View {
                 Text(chat.turns.isEmpty ? String(localized: "New chat") : chat.title)
                     .font(.headline)
                     .lineLimit(2)
+                if chat.favorite == true || chat.pinned == true || chat.folder != nil {
+                    HStack {
+                        if chat.pinned == true { Image(systemName: "pin.fill").accessibilityLabel("Pinned") }
+                        if chat.favorite == true { Image(systemName: "star.fill").accessibilityLabel("Favorite") }
+                        if let folder = chat.folder { Label(folder, systemImage: "folder").lineLimit(1) }
+                    }
+                    .font(.caption).foregroundStyle(.secondary)
+                }
                 if workspace.pendingReview(in: chat.id) != nil {
                     Label("Approval needed", systemImage: "exclamationmark.circle.fill")
                         .font(.subheadline).foregroundStyle(.orange)

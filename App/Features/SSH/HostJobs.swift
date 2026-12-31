@@ -28,6 +28,12 @@ struct HostJobs: View {
                     else { Text("Worker has not checked in.") }
                 }
                 Button("Refresh") { Task { await send(.list(scope)) } }
+                if report != nil || workspace.watchedHosts[owner.id] != nil {
+                    Toggle("Refresh Activity every minute while Tact is open", isOn: Binding(
+                        get: { workspace.watchedHosts[owner.id] == login.id },
+                        set: { workspace.watchedHosts[owner.id] = $0 ? login.id : nil }
+                    ))
+                }
                 if busy { ProgressView() }
                 if failed { Text("Worker unavailable or request unconfirmed. Refresh before submitting again.") }
             } footer: {
@@ -105,10 +111,7 @@ struct HostJobs: View {
         busy = true
         defer { busy = false }
         do {
-            let response = try await SSHCommand.run(command.shell(), login: login)
-            guard connected, response.status == 0 else { throw SSHFailure.disconnected }
-            let value = try JSONDecoder().decode(WorkerReport.self, from: Data(response.output.utf8))
-            guard value.version == 1, value.scope == scope else { throw SSHFailure.invalid }
+            let value = try await workspace.workerReport(command, scope: scope, login: login)
             if case .submit(let job) = command {
                 guard value.jobs.contains(where: { $0.id == job.id }) else { throw SSHFailure.invalid }
                 prompt = ""

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ToolApprovalView: View {
+    @Environment(Workspace.self) private var workspace
     let review: ToolReview
     let onDecision: (ToolDecision) -> Void
     @Environment(\.dismiss) private var dismiss
@@ -14,6 +15,7 @@ struct ToolApprovalView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
+                    LabeledContent("Profile", value: workspace.noticeName)
                     LabeledContent(review.owner.isBot ? String(localized: "Bot") : String(localized: "Agent"), value: review.agentName)
                     DisclosureGroup("Details") {
                         LabeledContent("ID", value: review.owner.id.uuidString)

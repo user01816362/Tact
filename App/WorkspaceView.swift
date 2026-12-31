@@ -20,7 +20,7 @@ struct WorkspaceView: View {
             Tab("Activity", systemImage: "clock", value: WorkspaceTab.activity) {
                 ActivityView()
             }
-            .badge(workspace.pendingReviews.count)
+            .badge(profiles.approvalCount)
             Tab("Library", systemImage: "folder", value: WorkspaceTab.library) {
                 LibraryView()
             }
@@ -97,6 +97,13 @@ struct WorkspaceView: View {
                   workspace.data.watches?.contains(where: { !$0.completed }) == true {
                 await workspace.checkWorkflows()
                 do { try await Task.sleep(for: .seconds(45)) } catch { return }
+            }
+        }
+        .task(id: phase == .active && profiles.workspaces.contains(where: { !$0.watchedHosts.isEmpty })) {
+            guard phase == .active, profiles.workspaces.contains(where: { !$0.watchedHosts.isEmpty }) else { return }
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(60)) } catch { return }
+                for session in profiles.workspaces { await session.refreshWatchedHosts() }
             }
         }
         .onDisappear { workspace.speech.stop() }

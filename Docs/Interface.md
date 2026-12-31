@@ -190,7 +190,7 @@ In Tact, retain the five native tabs. Group outstanding reviews, resumable tasks
 
 The previous automatic approval sheet could interrupt a different chat. [GitHub Copilot remote control](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/about-remote-control) illustrates why multiple review surfaces need a single decision per request. Tact resolves a request by ID once. A cancelled review closes. Explicit notification links still open review. The [Activity badge](https://developer.apple.com/design/human-interface-guidelines/tab-bars) counts only pending decisions. A pending request gets the pinned toolbar position because [high priority items can still overflow](https://nilcoalescing.com/blog/AdaptiveSwiftUIToolbarsInIOS27/).
 
-The indicator covers the selected profile’s local conversation runs on tab roots and chat screens. Approval takes priority over running work. Otherwise the latest result appears for 12 seconds. A green check indicates completion, a stop icon indicates interruption or cancellation and a warning indicates an unsuccessful or uncertain result. The sheet retains recent task IDs until dismissal. Detached server processes and other profiles have separate status surfaces.
+The indicator covers local conversation runs across profiles on tab roots and chat screens. Approval takes priority over running work. Otherwise the latest result appears for 12 seconds. A green check indicates completion, a stop icon indicates interruption or cancellation and a warning indicates an unsuccessful or uncertain result. The sheet retains recent task IDs until dismissal. Open Other profiles to inspect a different workspace or decide a request in place. Opening a conversation explicitly switches to its profile.
 
 Agent and bot history rows identify running conversations and pending approvals. Delete is unavailable during both primary and parallel runs. The model and effort controls lock for a working identity across all its conversations, including group participation. A different identity can still choose a model. Shared provider updates retain their separate restrictions.
 
@@ -200,3 +200,21 @@ Agent and bot history rows identify running conversations and pending approvals.
 2. Type a draft in Chat while two bots request approval. Confirm the draft stays visible. Decide one request, defer the second, then cancel it while review is open. Confirm the badge clears and the draft survives.
 3. Check Arabic, large Dynamic Type, VoiceOver and increased contrast. Confirm the leading menu mirrors, Back remains reachable and status is understandable without color.
 4. Finish a group round during a parallel reply. Open its details in the sheet, wait 12 seconds and return. Confirm the result stays accessible until dismissal and remains in Activity history.
+
+
+## First use, history and activity
+
+Follow the [identity guide](Brand.md) for the welcome screen and first draft. In Settings, Default agent appears when multiple agents exist. It applies to a fresh chat with no selected identity. Existing conversations keep their original agent.
+
+History and private bot sessions use the same row menu. Pin keeps a conversation at the top. Favorites and folders filter the list. A new folder appears when a conversation moves into it and disappears when empty. These are labels within the current history. They never move files. Branches keep the folder and start without a pin or favorite.
+
+Completed tool steps share a disclosure. Pending, failed and uncertain steps remain visible. Expand Details for the permission decision, action ID and timestamp.
+
+Open Host jobs for an SSH connection to load the first snapshot. Activity shows separate retrieval and worker check times. A host can report a queued retry after a failed attempt. The counts can overlap. Automatic refresh is optional per connection, runs about once a minute in the foreground and ends at disconnect. A failed refresh preserves the previous counts with a warning. The computer icon means a report is available. It makes no claim about current connectivity.
+
+### Acceptance checks
+
+- Run two profiles with identical agent names. Check the owning profile on each approval. Resolve only one and confirm the remaining badge and original draft.
+- Disconnect a host while refreshing. Verify the old response cannot populate the replacement connection.
+- File a chat with an Arabic folder name, pin it and favorite it. Relaunch, filter and branch. Confirm a different bot has an independent folder list.
+- Inspect a mixed tool run. A declined action must stay visible with completed actions collapsed.

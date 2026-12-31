@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct TurnDetailView: View {
+    @Environment(Profiles.self) private var profiles
     @Environment(Workspace.self) private var workspace
     @Environment(\.dismiss) private var dismiss
     let chatID: UUID
@@ -67,12 +68,16 @@ struct TurnDetailView: View {
                         NavigationLink("Open channel conversation") { ChannelTranscript(id: chatID) }
                     } else if let botID = chat.botID {
                         Button("Open bot chat", systemImage: "text.bubble") {
+                            profiles.select(workspace.profile)
+                            workspace.presentation = nil
                             dismiss()
                             workspace.botPath = [.chat(botID, session: chatID)]
                             workspace.tab = .bots
                         }
                     } else {
                         Button("Open chat", systemImage: "bubble.left") {
+                            profiles.select(workspace.profile)
+                            workspace.presentation = nil
                             dismiss()
                             workspace.openChat(chatID)
                         }

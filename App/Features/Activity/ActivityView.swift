@@ -87,6 +87,7 @@ struct ActivityView: View {
                     }
                 }
                 WorkflowWatches()
+                ProfileWork()
                 HostActivity()
                 ActivityInbox(attention: false)
                 BrowserActivity()
@@ -116,7 +117,7 @@ struct ActivityView: View {
             .navigationDestination(item: $workspace.activityRoute) { route in
                 if route.profile == workspace.profile,
                    let item = items.first(where: { $0.id == route.task && $0.conversationID == route.conversation }) {
-                    ActivityDestination(item: item)
+                    ActivityDestination(item: item).environment(workspace)
                 } else if route.profile == workspace.profile, route.conversation == route.task,
                           let prompt = workspace.data.schedules?.first(where: { $0.id == route.task }),
                           let owner = workspace.data.identity(for: prompt.owner) {
@@ -157,6 +158,7 @@ struct ActivityView: View {
 }
 
 struct ActivityLink: View {
+    @Environment(Workspace.self) private var workspace
     let item: ActivityItem
 
     private var symbol: String {
@@ -169,7 +171,7 @@ struct ActivityLink: View {
 
     var body: some View {
         NavigationLink {
-            ActivityDestination(item: item)
+            ActivityDestination(item: item).environment(workspace)
         } label: {
             Label {
                 VStack(alignment: .leading, spacing: 4) {

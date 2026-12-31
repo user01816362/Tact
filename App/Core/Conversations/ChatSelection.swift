@@ -15,7 +15,7 @@ extension Workspace {
 
     var chatAgent: Agent {
         if let agent = chat?.agent { return effectiveAgent(agent) }
-        return data.agents.first { $0.id == newAgentID } ?? data.agents[0]
+        return data.agents.first { $0.id == newAgentID } ?? data.agents.first { $0.id == data.defaultAgent } ?? data.agents[0]
     }
 
     // Unsent text stays in memory, keyed by thread or by agent for a new conversation.

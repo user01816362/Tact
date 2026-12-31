@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct BotsView: View {
+    @Environment(Profiles.self) private var profiles
     @Environment(Workspace.self) private var workspace
     @State private var creating = false
     @State private var creatingGroup = false
@@ -67,7 +68,7 @@ struct BotsView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("New group", systemImage: "person.2.badge.plus") { creatingGroup = true }
                 }
-                ToolbarItem(placement: workspace.primaryActionPlacement) {
+                ToolbarItem(placement: profiles.primaryActionPlacement) {
                     Button("New bot", systemImage: "plus") { creating = true }
                 }
             }

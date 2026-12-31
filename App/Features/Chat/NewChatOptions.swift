@@ -27,9 +27,9 @@ struct NewChatOptions: View {
             FirstChatGuide()
         } else if workspace.data.connections.isEmpty {
             ContentUnavailableView {
-                Label("Connect a provider", systemImage: "bubble.left.and.bubble.right")
+                TactBrand()
             } description: {
-                Text("Add your API key and choose a model. You can write a draft before connecting.")
+                Text("Choose a provider and a model. You can also write a draft now.")
             } actions: {
                 Button("Add provider") { workspace.presentation = .providerSettings }
                     .tactPrimaryAction()

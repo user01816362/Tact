@@ -39,8 +39,13 @@ enum WorkspacePresentation: Identifiable {
     let speech = ReplySpeech()
     var repositories: [UUID: GitHubRepository] = [:]
     var terminals: [TerminalSession] = []
+    var watchedHosts: [UUID: UUID] = [:]
+    var hostRequests: [UUID: UUID] = [:]
+    var hostSnapshots: [UUID: HostSnapshot] = [:]
     var ssh: [UUID: SSHLogin] = [:] {
         didSet {
+            watchedHosts = watchedHosts.filter { ssh[$0.key]?.id == $0.value }
+            hostSnapshots = hostSnapshots.filter { ssh[$0.key]?.id == $0.value.login }
             for shell in terminals where ssh[shell.owner]?.id != shell.loginID {
                 closeTerminal(shell)
             }

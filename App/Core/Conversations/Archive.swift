@@ -11,6 +11,7 @@ struct Archive: Codable {
     var liveActivities: Bool?
     var favoriteModels: [String: Set<String>]?
     var recentModels: [String: [String]]?
+    var defaultAgent: UUID?
     var skippedSetup: Bool?
     var focusedChat: Bool?
     var contextDisplay: ContextDisplay?

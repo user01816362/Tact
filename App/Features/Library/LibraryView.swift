@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct LibraryView: View {
+    @Environment(Profiles.self) private var profiles
     @Environment(Workspace.self) private var workspace
     @State private var importing = false
 
@@ -24,7 +25,7 @@ struct LibraryView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Settings", systemImage: "gearshape") { workspace.presentation = .profileSettings }
                 }
-                ToolbarItem(placement: workspace.primaryActionPlacement) {
+                ToolbarItem(placement: profiles.primaryActionPlacement) {
                     Menu("Add file", systemImage: "plus") {
                         Button("Import file", systemImage: "square.and.arrow.down") { importing = true }
                         Button("New Swift file", systemImage: "swift") { creating = true }

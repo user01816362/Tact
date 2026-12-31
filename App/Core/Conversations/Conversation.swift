@@ -2,6 +2,9 @@ import Foundation
 
 struct Conversation: Identifiable, Codable {
     var id = UUID()
+    var pinned: Bool?
+    var favorite: Bool?
+    var folder: String?
     var bot: Bool?
     var botID: UUID?
     var route: BotRoute?
@@ -66,6 +69,7 @@ extension Conversation {
     func branch(before id: UUID) -> Conversation? {
         guard !isChannel, let index = turns.firstIndex(where: { $0.id == id }) else { return nil }
         var branch = Conversation(bot: bot, botID: botID, agent: agent)
+        branch.folder = folder
         branch.sshSession = sshSession
         branch.repositorySession = repositorySession
         branch.turns = turns.prefix(index).map { original in

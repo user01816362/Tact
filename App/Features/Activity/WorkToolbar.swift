@@ -1,23 +1,29 @@
 import SwiftUI
 
-extension Workspace {
+extension Profiles {
     // Only one trailing item may be pinned. Pending decisions take precedence.
     var primaryActionPlacement: ToolbarItemPlacement {
-        pendingReviews.isEmpty ? .topBarPinnedTrailing : .topBarTrailing
+        approvalCount == 0 ? .topBarPinnedTrailing : .topBarTrailing
     }
 }
 
 struct WorkToolbar: ToolbarContent {
+    @Environment(Profiles.self) private var profiles
     @Environment(Workspace.self) private var workspace
 
     private var indicator: (title: String, icon: String, color: Color)? {
-        if !workspace.pendingReviews.isEmpty {
+        if profiles.approvalCount > 0 {
             return (String(localized: "Approval needed"), "exclamationmark.circle.fill", .orange)
         }
-        if workspace.running != nil || !workspace.parallelReplies.isEmpty {
+        if profiles.working {
             return (String(localized: "In progress"), "arrow.triangle.2.circlepath", .primary)
         }
-        guard let latest = workspace.recentWork.first else { return nil }
+        guard let latest = profiles.latestReceipt else {
+            if profiles.workspaces.contains(where: { !$0.hostSnapshots.isEmpty }) {
+                return (String(localized: "Host jobs"), "desktopcomputer", .primary)
+            }
+            return nil
+        }
         let title = DisplayText.label(latest.status)
         switch latest.status {
         case "Completed": return (title, "checkmark.circle.fill", .green)
@@ -28,7 +34,7 @@ struct WorkToolbar: ToolbarContent {
 
     var body: some ToolbarContent {
         if let indicator {
-            ToolbarItem(placement: workspace.pendingReviews.isEmpty ? .topBarTrailing : .topBarPinnedTrailing) {
+            ToolbarItem(placement: profiles.approvalCount == 0 ? .topBarTrailing : .topBarPinnedTrailing) {
                 Button {
                     workspace.presentation = .work
                 } label: {

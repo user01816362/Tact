@@ -68,7 +68,7 @@ struct ChatView: View {
                 ToolbarItem(placement: .principal) {
                     ChatTitle()
                 }
-                ToolbarItem(placement: workspace.primaryActionPlacement) {
+                ToolbarItem(placement: profiles.primaryActionPlacement) {
                     Button("New chat", systemImage: "square.and.pencil") {
                         let id = workspace.chatAgent.id
                         if let agent = workspace.data.agents.first(where: { $0.id == id }) {

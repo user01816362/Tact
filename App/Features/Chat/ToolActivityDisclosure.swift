@@ -4,10 +4,35 @@ struct ToolActivityDisclosure: View {
     @Environment(Workspace.self) private var workspace
     let steps: [ToolStep]
 
-    private var summary: String {
-        if let step = steps.last, step.state.active {
-            return step.state == .waiting ? "Waiting for approval" : step.title
+    var body: some View {
+        let routine = steps.filter(\.routine)
+        VStack(alignment: .leading, spacing: 8) {
+            if !routine.isEmpty {
+                CompletedActions(steps: routine)
+            }
+            ForEach(steps.filter { !$0.routine }) { step in
+                ActionDetail(step: step)
+                if let review = workspace.pendingReviews.first(where: { $0.id == step.id })?.request {
+                    Button("Review action") { workspace.presentation = .toolReview(review) }
+                        .frame(minHeight: 44)
+                }
+            }
         }
+        .tint(.primary)
+    }
+}
+
+private extension ToolStep {
+    var routine: Bool {
+        state == .completed && !unconfirmed && !expiredApproval &&
+            !(children ?? []).contains { $0.state != .completed }
+    }
+}
+
+private struct CompletedActions: View {
+    let steps: [ToolStep]
+
+    private var summary: String {
         if steps.count == 1, let step = steps.first, step.state == .completed {
             let file = step.filename ?? String(localized: "File")
             switch step.operation {
@@ -20,54 +45,54 @@ struct ToolActivityDisclosure: View {
             default: break
             }
         }
-        let issues = steps.count { $0.state != .completed }
-        let actions = String(localized: "\(steps.count) actions")
-        return issues == 0 ? actions : String(localized: "\(actions) · \(issues) incomplete")
+        return String(localized: "\(steps.count) actions")
     }
 
     var body: some View {
         DisclosureGroup {
-            VStack(alignment: .leading, spacing: 14) {
-                ForEach(steps) { step in
-                    VStack(alignment: .leading, spacing: 6) {
-                        StepLine(title: DisplayText.label(step.title), state: step.state)
-                        if let url = step.workflowURL {
-                            Link("Open on GitHub", destination: url)
-                        }
-                        if step.unconfirmed {
-                            Label("Check the destination before retrying. The action may have completed.", systemImage: "exclamationmark.triangle")
-                                .font(.footnote)
-                        } else if step.expiredApproval {
-                            Text("Approval expired").font(.footnote)
-                        }
-                        LabeledContent("Action ID", value: step.id.uuidString)
-                            .font(.caption2.monospaced()).textSelection(.enabled)
-                        if let file = step.filename {
-                            Text(verbatim: file).font(.caption.monospaced()).textSelection(.enabled)
-                        }
-                        Text("\(DisplayText.label(step.permission.rawValue.capitalized)) · \(step.started, style: .time)")
-                            .font(.caption).foregroundStyle(.secondary)
-                        ForEach(step.children ?? []) { child in
-                            VStack(alignment: .leading, spacing: 4) {
-                                StepLine(title: child.title, state: child.state)
-                                if let failure = child.failure {
-                                    Text(DisplayText.label(failure)).font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                            .padding(.leading, 16)
-                        }
-                        if let review = workspace.pendingReviews.first(where: { $0.id == step.id })?.request {
-                            Button("Review action") { workspace.presentation = .toolReview(review) }
-                        }
+            ForEach(steps) { step in ActionDetail(step: step) }
+        } label: {
+            Label(DisplayText.label(summary), systemImage: "checkmark.circle")
+                .font(.subheadline.weight(.medium))
+        }
+    }
+}
+
+private struct ActionDetail: View {
+    let step: ToolStep
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            StepLine(title: DisplayText.label(step.title), state: step.state)
+            if let url = step.workflowURL {
+                Link("Open on GitHub", destination: url)
+            }
+            if step.unconfirmed {
+                Label("Check the destination before retrying. The action may have completed.", systemImage: "exclamationmark.triangle")
+                    .font(.footnote)
+            } else if step.expiredApproval {
+                Text("Approval expired").font(.footnote)
+            }
+            if let file = step.filename {
+                Text(verbatim: file).font(.caption.monospaced()).textSelection(.enabled)
+            }
+            DisclosureGroup("Details") {
+                LabeledContent("Action ID", value: step.id.uuidString)
+                    .font(.caption2.monospaced()).textSelection(.enabled)
+                Text("\(DisplayText.label(step.permission.rawValue.capitalized)) · \(step.started, style: .time)")
+            }
+            .font(.caption).foregroundStyle(.secondary)
+            ForEach(step.children ?? []) { child in
+                VStack(alignment: .leading, spacing: 4) {
+                    StepLine(title: child.title, state: child.state)
+                    if let failure = child.failure {
+                        Text(DisplayText.label(failure)).font(.caption).foregroundStyle(.secondary)
                     }
                 }
+                .padding(.leading, 16)
             }
-            .padding(.vertical, 8)
-        } label: {
-            Label(DisplayText.label(summary), systemImage: "wrench.and.screwdriver")
-                .font(.subheadline.weight(.medium)).foregroundStyle(.primary)
         }
-        .tint(.primary)
+        .padding(.vertical, 4)
     }
 }
 

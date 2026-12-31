@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct BotChat: View {
+    @Environment(Profiles.self) private var profiles
     @Environment(Workspace.self) private var workspace
     let id: UUID
     @State var session: UUID?
@@ -94,7 +95,7 @@ struct BotChat: View {
                     }
                     .accessibilityHint("Bot settings")
                 }
-                ToolbarItem(placement: workspace.primaryActionPlacement) {
+                ToolbarItem(placement: profiles.primaryActionPlacement) {
                     Button("New chat", systemImage: "square.and.pencil") { session = nil }
                         .disabled(current == nil)
                 }

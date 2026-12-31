@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct AgentsView: View {
+    @Environment(Profiles.self) private var profiles
     @Environment(Workspace.self) private var workspace
     @State private var creating = false
     @State private var query = ""
@@ -12,7 +13,7 @@ struct AgentsView: View {
                 .navigationTitle("Agents")
                 .toolbar {
                     WorkToolbar()
-                    ToolbarItem(placement: workspace.primaryActionPlacement) {
+                    ToolbarItem(placement: profiles.primaryActionPlacement) {
                         Button("Add agent", systemImage: "plus") { creating = true }
                     }
                 }

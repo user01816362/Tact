@@ -1,8 +1,26 @@
 import SwiftUI
 
 struct WorkSummary: View {
-    @Environment(Workspace.self) private var workspace
     @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            WorkList(includeOthers: true)
+                .navigationTitle("Task activity")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }
+                    }
+                }
+        }
+    }
+}
+
+struct WorkList: View {
+    @Environment(Workspace.self) private var workspace
+    @Environment(Profiles.self) private var profiles
+    let includeOthers: Bool
     @State private var selected: ToolReview?
     @State private var seen: [UUID: Set<UUID>] = [:]
 
@@ -15,45 +33,38 @@ struct WorkSummary: View {
         let live = items.filter { running.contains($0.conversationID) && ($0.isCurrent || $0.status == "Running") }
         let activeIDs = Set(live.map(\.id))
         let finished = items.filter { !activeIDs.contains($0.id) && $0.status != "Running" }
-        NavigationStack {
-            List {
-                if !workspace.pendingReviews.isEmpty {
-                    Section("Needs attention") {
-                        ForEach(workspace.pendingReviews) { pending in
-                            Button { selected = pending.request } label: {
-                                ReviewLabel(pending: pending)
-                            }
+        List {
+            if !workspace.pendingReviews.isEmpty {
+                Section("Needs attention") {
+                    ForEach(workspace.pendingReviews) { pending in
+                        Button { selected = pending.request } label: {
+                            ReviewLabel(pending: pending)
                         }
                     }
                 }
-                if !live.isEmpty {
-                    Section("In progress") {
-                        ForEach(live) { item in
-                            if workspace.compacting == item.conversationID {
-                                LabeledContent("Compacting context", value: item.detail)
-                            } else {
-                                ActivityLink(item: item)
-                            }
+            }
+            if includeOthers { ProfileWork() }
+            if !live.isEmpty {
+                Section("In progress") {
+                    ForEach(live) { item in
+                        if workspace.compacting == item.conversationID {
+                            LabeledContent("Compacting context", value: item.detail)
+                        } else {
+                            ActivityLink(item: item)
                         }
                     }
                 }
-                if !finished.isEmpty {
-                    Section("Recently finished") {
-                        ForEach(finished) { item in ActivityLink(item: item) }
-                    }
+            }
+            if !finished.isEmpty {
+                Section("Recently finished") {
+                    ForEach(finished) { item in ActivityLink(item: item) }
                 }
             }
-            .overlay {
-                if items.isEmpty && pending.isEmpty {
-                    ContentUnavailableView("No active tasks", systemImage: "checkmark.circle")
-                }
-            }
-            .navigationTitle("Task activity")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
+            HostActivity()
+        }
+        .overlay {
+            if items.isEmpty && pending.isEmpty && !workspace.hasJobHosts && (!includeOthers || profiles.otherWork.isEmpty) {
+                ContentUnavailableView("No active tasks", systemImage: "checkmark.circle")
             }
         }
         .onChange(of: workspace.recentWork.map(\.id), initial: true) {
@@ -72,6 +83,7 @@ struct WorkSummary: View {
                     workspace.resolve(review.id, with: decision)
                     selected = nil
                 }
+                .environment(workspace)
             }
         }
     }
