@@ -27,7 +27,7 @@ struct HistoryView: View {
                     }
                     .buttonStyle(.plain)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        if workspace.running != chat.id {
+                        if !workspace.activeRun(chat.id) {
                             Button("Delete", systemImage: "trash", role: .destructive) {
                                 workspace.removeChat(chat.id)
                             }

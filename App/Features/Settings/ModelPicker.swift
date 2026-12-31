@@ -50,7 +50,7 @@ struct ModelPicker: View {
                 if let failure { Text(DisplayText.label(failure)).foregroundStyle(.red) }
             }
         }
-        .disabled(workspace.running != nil)
+        .disabled(!workspace.canSelectModel(for: agentID))
         .navigationTitle("Choose model")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -59,7 +59,7 @@ struct ModelPicker: View {
                 Button("Use model") {
                     if workspace.selectModel(selection.wrappedValue, for: agentID) { dismiss() }
                 }
-                .disabled(workspace.running != nil || selection.wrappedValue.model.isEmpty)
+                .disabled(!workspace.canSelectModel(for: agentID) || selection.wrappedValue.model.isEmpty)
             }
         }
         .task(id: agentID) {

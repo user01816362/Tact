@@ -88,7 +88,9 @@ struct QuickModelPicker: View {
         .onChange(of: workspace.data.connections) {
             if !adding && !more { dismiss() }
         }
-        .onChange(of: workspace.running) { if workspace.running != nil { dismiss() } }
+        .onChange(of: workspace.canSelectModel(for: agentID)) { _, available in
+            if !available { dismiss() }
+        }
     }
 
     @ViewBuilder private var actions: some View {

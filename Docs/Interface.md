@@ -192,6 +192,8 @@ The previous automatic approval sheet could interrupt a different chat. [GitHub 
 
 The indicator covers the selected profile’s local conversation runs on tab roots and chat screens. Approval takes priority over running work. Otherwise the latest result appears for 12 seconds. A green check indicates completion, a stop icon indicates interruption or cancellation and a warning indicates an unsuccessful or uncertain result. The sheet retains recent task IDs until dismissal. Detached server processes and other profiles have separate status surfaces.
 
+Agent and bot history rows identify running conversations and pending approvals. Delete is unavailable during both primary and parallel runs. The model and effort controls lock for a working identity across all its conversations, including group participation. A different identity can still choose a model. Shared provider updates retain their separate restrictions.
+
 ### Device review
 
 1. Open an existing profile, select Focus and relaunch. Switch profiles and confirm independent preferences. Rotate or resize, then check that leaving a chat restores navigation.

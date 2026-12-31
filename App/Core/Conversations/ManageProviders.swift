@@ -52,10 +52,15 @@ extension Workspace {
         }
     }
 
+    func canSelectModel(for id: UUID) -> Bool {
+        guard data.participants.contains(where: { $0.id == id }), !activeSpeakers.contains(id) else { return false }
+        if running == nil && parallelReplies.isEmpty { return true }
+        return !data.chats.contains { $0.agent.id == id && activeRun($0.id) }
+    }
+
     @discardableResult
     func selectModel(_ selection: Provider?, for id: UUID) -> Bool {
-        guard running == nil, data.participants.contains(where: { $0.id == id }) else { return false }
-        guard !activeSpeakers.contains(id), !data.chats.contains(where: { $0.agent.id == id && activeRun($0.id) }) else { return false }
+        guard canSelectModel(for: id) else { return false }
         if let selection, !data.connections.contains(where: { $0.endpoint == selection.endpoint }) { return false }
         let previous = data
         var choices = data.modelChoices ?? [:]

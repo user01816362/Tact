@@ -33,7 +33,7 @@ struct ComposerModelBar: View {
             .popover(isPresented: $picking) {
                 QuickModelPicker(agentID: agent.id, current: provider)
             }
-            .disabled(workspace.running != nil || conversationID.flatMap { workspace.parallelReplies[$0] } != nil)
+            .disabled(!workspace.canSelectModel(for: agent.id))
             HStack(spacing: 2) {
                 if !provider.availableEfforts.isEmpty {
                     Menu {
@@ -58,7 +58,7 @@ struct ComposerModelBar: View {
                         .frame(minWidth: 44, minHeight: 44)
                     }
                     .accessibilityHint("Reasoning effort")
-                    .disabled(workspace.running != nil || conversationID.flatMap { workspace.parallelReplies[$0] } != nil)
+                    .disabled(!workspace.canSelectModel(for: agent.id))
                 }
                 Spacer(minLength: 0)
                 if let page = workspace.pages[agent.id] {

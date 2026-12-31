@@ -24,10 +24,12 @@ struct BotSessions: View {
                     }
                     .buttonStyle(.plain)
                     .swipeActions(allowsFullSwipe: false) {
-                        if workspace.running != chat.id {
+                        if !workspace.activeRun(chat.id) {
                             Button("Delete", systemImage: "trash", role: .destructive) {
-                                if selection == chat.id { selection = nil }
                                 workspace.removeChat(chat.id)
+                                if selection == chat.id, !workspace.data.chats.contains(where: { $0.id == chat.id }) {
+                                    selection = nil
+                                }
                             }
                         }
                     }

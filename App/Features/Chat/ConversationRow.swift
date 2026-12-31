@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ConversationRow: View {
+    @Environment(Workspace.self) private var workspace
     let chat: Conversation
     var draft: String?
 
@@ -11,6 +12,13 @@ struct ConversationRow: View {
                 Text(chat.turns.isEmpty ? String(localized: "New chat") : chat.title)
                     .font(.headline)
                     .lineLimit(2)
+                if workspace.pendingReview(in: chat.id) != nil {
+                    Label("Approval needed", systemImage: "exclamationmark.circle.fill")
+                        .font(.subheadline).foregroundStyle(.orange)
+                } else if workspace.activeRun(chat.id) {
+                    Label("In progress", systemImage: "arrow.triangle.2.circlepath")
+                        .font(.subheadline)
+                }
                 if let draft {
                     Text("Draft · \(draft)")
                         .font(.subheadline)
