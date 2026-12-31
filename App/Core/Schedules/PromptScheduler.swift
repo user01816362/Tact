@@ -43,7 +43,7 @@ extension Workspace {
             updateReminder(next)
         }
         let busy = Set(data.chats.filter { activeRun($0.id) }.map { $0.agent.id }).union(activeSpeakers)
-        guard running == nil || (allowParallel && parallelReplies.count < 2),
+        guard running == nil || (allowParallel && parallelCapacity.available),
               presentation == nil, speech.playing == nil,
               let item = data.schedules?.filter({
                   (!background || $0.background == true) && $0.eligible(at: now) && !busy.contains($0.owner)

@@ -73,7 +73,10 @@ struct WorkspaceView: View {
         .onChange(of: profiles.widgetCounts(allProfiles: allProfiles), initial: true) { _, counts in
             if profiles.active === workspace { profiles.publishSnapshot(counts) }
         }
-        .onChange(of: phase) { if phase != .active { workspace.speech.stop() } }
+        .onChange(of: phase) {
+            if phase != .active { workspace.speech.stop() }
+            if phase == .background { BackgroundPrompts.refresh() }
+        }
         .onChange(of: workspace.tab) { workspace.speech.stop() }
         .task(id: phase == .active && profiles.hasEligibleSchedules ? workspace.profile : nil) {
             guard phase == .active, profiles.hasEligibleSchedules else { return }

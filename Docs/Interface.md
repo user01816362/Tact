@@ -210,7 +210,7 @@ History and private bot sessions use the same row menu. Pin keeps a conversation
 
 Completed tool steps share a disclosure. Pending, failed and uncertain steps remain visible. Expand Details for the permission decision, action ID and timestamp.
 
-Open Host jobs for an SSH connection to load the first snapshot. Activity shows separate retrieval and worker check times. A host can report a queued retry after a failed attempt. The counts can overlap. Automatic refresh is optional per connection, runs about once a minute in the foreground and ends at disconnect. A failed refresh preserves the previous counts with a warning. The computer icon indicates a report with active, queued or unsuccessful work, or a failed refresh. It makes no claim about current connectivity.
+Open Host jobs for an SSH connection to load the first snapshot. Activity shows separate retrieval and worker check times. A host can report a queued retry after a failed attempt. The counts can overlap. Each connection can use manual refresh, foreground refresh or [additional system-scheduled checks](HostJobs.md#refresh-and-alerts). A failed refresh preserves the previous counts with a warning. The computer icon indicates a report with active, queued or unsuccessful work, or a failed refresh. It makes no claim about current connectivity.
 
 ### Acceptance checks
 
@@ -222,7 +222,7 @@ Open Host jobs for an SSH connection to load the first snapshot. Activity shows 
 
 ## Concurrent conversations and review
 
-When another identity is working, the normal send arrow can start a text reply in a new or completed private conversation. A profile has two parallel slots in addition to its main run. Approvals and stops belong to the selected turn. Active group speakers, paused bots, existing queues, attachments and context compaction restrict parallel sending. The clock opens the task sheet in place when sending is unavailable.
+When another identity is working, the normal send arrow can start a text or photo reply in a new or completed private conversation. Use **Settings → Task execution** to allow zero to six additional replies per profile. Two is the default. Scheduled prompts share this capacity. Lowering the limit preserves current replies. Approvals and stops belong to the selected turn. Active group speakers, paused bots, existing queues and context compaction restrict parallel sending. The clock opens the task sheet in place when sending is unavailable.
 
 Use **Settings → Notifications → Include all profiles in the widget** to combine counts on this device. The default remains the current profile. The widget labels combined counts and shows the age of the stored snapshot. The Review approvals shortcut opens the exact request when only one is waiting in the current profile. Otherwise it opens the profile list in the task sheet for outstanding requests. Tapping an expired approval notification leaves the current workspace untouched.
 
@@ -230,6 +230,6 @@ In History, choose a folder in the filter menu. Its name becomes the screen titl
 
 ### Regression checks on device
 
-- Leave a bot working and start a new agent conversation. Send one text message, then stop only the parallel reply. Confirm both task indicators follow the right turns when Live Activities are enabled.
+- Leave a bot working and start a new agent conversation. Send text and a photo from separate eligible agents, then stop just one parallel reply. Confirm both task indicators follow the right turns when Live Activities are enabled.
 - Open Activity on an empty profile while a second profile needs approval. Verify the other profile is reachable. Check the widget before and after opting into combined counts.
 - Keep Host jobs open during a refresh. Confirm an idle host leaves the toolbar, a failed refresh preserves the last check time and a changed host model invalidates a pending submission.

@@ -70,7 +70,7 @@ struct ChatComposer: View {
             }
             MessageBar(prompt: "Message \(agent.name)", text: $text, conversationID: conversationID,
                        valid: !transferring, hasAttachments: hasImages, allowsAutomatic: canAutoSend,
-                       allowsParallel: !hasImages && !text.isEmpty &&
+                       allowsParallel: (hasImages || !text.isEmpty) &&
                            workspace.canSendAlongside(owner: agent.id, conversation: conversationID),
                        voice: voice, send: submit) { dictate in
                 ChatAttachmentMenu(text: $text, busy: $transferring, key: key, agent: agent, dictate: dictate)

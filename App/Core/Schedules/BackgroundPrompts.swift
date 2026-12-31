@@ -15,7 +15,10 @@ enum BackgroundPrompts {
             if now.timeIntervalSince(item.date) < item.window { return item.date }
             return item.next(after: now)?.date
         }
-        guard let date = dates.min() else {
+        let watching = profiles.workspaces.contains { workspace in
+            workspace.watchedHosts.values.contains { $0.mode == .background }
+        }
+        guard let date = HostWatch.nextRefresh(prompt: dates.min(), backgroundEnabled: watching, now: now) else {
             scheduler.cancel(taskRequestWithIdentifier: identifier)
             return
         }
@@ -24,7 +27,7 @@ enum BackgroundPrompts {
         scheduler.submitTaskRequest(request) { error in
             guard error != nil else { return }
             Task { @MainActor in
-                profiles.active.issue = String(localized: "Background refresh unavailable. Scheduled messages can still run while Tact is open.")
+                profiles.active.issue = String(localized: "Background refresh unavailable. Scheduled messages and host checks can still run while Tact is open.")
             }
         }
     }
@@ -39,8 +42,22 @@ enum BackgroundPrompts {
         }
         defer { refresh() }
         guard let profiles else { return }
+        // Both paths inherit expiration. Neither waits for the other to start a network request.
+        async let hosts: Void = checkHosts(profiles)
+        await runPrompts(profiles)
+        await hosts
+    }
+
+    private static func checkHosts(_ profiles: Profiles) async {
         for workspace in profiles.workspaces {
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, UIApplication.shared.isProtectedDataAvailable else { return }
+            await workspace.refreshWatchedHosts(background: true)
+        }
+    }
+
+    private static func runPrompts(_ profiles: Profiles) async {
+        for workspace in profiles.workspaces {
+            guard !Task.isCancelled, UIApplication.shared.isProtectedDataAvailable else { return }
             guard workspace.running == nil else { continue }
             workspace.runDuePrompt(background: true)
             guard let task = workspace.task else { continue }

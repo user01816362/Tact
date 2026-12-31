@@ -13,6 +13,7 @@ struct Archive: Codable {
     var recentModels: [String: [String]]?
     var defaultAgent: UUID?
     var skippedSetup: Bool?
+    var parallelLimit: Int?
     var focusedChat: Bool?
     var contextDisplay: ContextDisplay?
     var agents = [Agent()]

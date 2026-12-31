@@ -1,0 +1,51 @@
+import Foundation
+
+enum ExecutionChecks {
+    static func verify() throws {
+        precondition(ParallelCapacity(preference: nil, running: 0).limit == 2)
+        precondition(ParallelCapacity(preference: Int.max, running: 0).limit == 2)
+        precondition(!ParallelCapacity(preference: 0, running: 0).available)
+        precondition(!ParallelCapacity(preference: 1, running: 3).available)
+        for limit in ParallelCapacity.range where limit > 0 {
+            precondition(ParallelCapacity(preference: limit, running: limit - 1).available)
+            precondition(!ParallelCapacity(preference: limit, running: limit).available)
+        }
+        let photo = UUID()
+        let turn = Turn(prompt: "", model: "fixture", imageIDs: [photo])
+        let stored = try JSONDecoder().decode(Turn.self, from: JSONEncoder().encode(turn))
+        precondition(stored.imageIDs == [photo] && stored.prompt.isEmpty)
+
+        let now = Date()
+        let early = now.addingTimeInterval(100)
+        let late = now.addingTimeInterval(2000)
+        precondition(HostWatch.nextRefresh(prompt: nil, backgroundEnabled: false, now: now) == nil)
+        precondition(HostWatch.nextRefresh(prompt: late, backgroundEnabled: false, now: now) == late)
+        precondition(HostWatch.nextRefresh(prompt: early, backgroundEnabled: true, now: now) == early)
+        precondition(HostWatch.nextRefresh(prompt: late, backgroundEnabled: true, now: now) == now.addingTimeInterval(900))
+        let login = UUID()
+        let foreground = HostWatch(login: login, mode: .foreground)
+        let background = HostWatch(login: login, mode: .background)
+        precondition(!foreground.permits(login: login, background: true))
+        precondition(foreground.permits(login: login, background: false))
+        precondition(background.permits(login: login, background: true))
+        precondition(!background.permits(login: UUID(), background: true))
+        precondition(!HostWatch(login: login, mode: .manual).permits(login: login, background: false))
+
+        let scope = WorkerScope(profile: UUID(), owner: UUID())
+        let job = UUID(), event = UUID()
+        func snapshot(_ phase: WorkerEvent.Phase, run: Int = 1, session: UUID) -> HostSnapshot {
+            let status = WorkerEvent(id: event, run: run, date: now, phase: phase, result: nil)
+            let item = WorkerStatus(id: job, runs: 2, continuous: false, title: "", stopped: false, last: status)
+            let report = WorkerReport(version: 1, scope: scope, destination: "", model: "", pages: [], checked: now, jobs: [item])
+            return HostSnapshot(report, login: session)
+        }
+        let running = snapshot(.running, session: login)
+        let finished = snapshot(.completed, session: login)
+        precondition(finished.change(from: nil) == nil)
+        precondition(finished.change(from: running) == .completed)
+        precondition(finished.change(from: finished) == nil)
+        precondition(snapshot(.failed, session: login).change(from: running) == .failed)
+        precondition(snapshot(.interrupted, session: UUID()).change(from: running) == nil)
+        precondition(finished.change(from: snapshot(.completed, run: 2, session: login)) == nil)
+    }
+}

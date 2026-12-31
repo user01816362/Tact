@@ -40,6 +40,11 @@ struct ProfileSettings: View {
                     Label("Chat layout", systemImage: "rectangle.bottomthird.inset.filled")
                 }
                 NavigationLink {
+                    ExecutionSettings()
+                } label: {
+                    Label("Task execution", systemImage: "square.stack.3d.up")
+                }
+                NavigationLink {
                     ProviderSettings()
                 } label: {
                     Label("Provider and model", systemImage: "cpu")

@@ -134,7 +134,7 @@ extension Workspace {
         lastResult = status
         guard data.notifications == true else { return }
         let approvalNeeded = route?.approval != nil || approval != nil
-        let success = status == "Task completed" || status == "Channel reply sent"
+        let success = status == "Task completed" || status == "Host task completed" || status == "Channel reply sent"
         let enabled: Bool?
         if status == "New group delivery" { enabled = data.inboxAlerts == true }
         else { enabled = approvalNeeded ? data.approvalAlerts : (success ? data.resultAlerts : data.failureAlerts) }

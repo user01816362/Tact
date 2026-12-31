@@ -27,6 +27,20 @@ For a change trigger, select a host-approved public URL. The host fetches up to 
 
 Reconnect to the same host, profile and identity. Use **Refresh** and **Load results**. Each run has an ID and an ordinal. **Continue from the previous result** includes the most recent retained model result from this job in the next provider request. The option is off by default. The client fetches one record per cursor. The worker claims each ordinal before contacting the provider. A request still marked running after ten minutes becomes interrupted. Failed and interrupted jobs stop. Verify remote state before resubmission after a connection loss.
 
+## Refresh and alerts
+
+Choose **Host jobs → Refresh Activity** after a successful connection.
+
+| Choice | Behavior |
+| --- | --- |
+| Manual | Check when opening the screen or pressing Refresh. |
+| While open | Also check about once a minute in the foreground. |
+| Include background | Also request an iOS refresh using the existing scheduled prompt task. |
+
+Background checks only request the job list. A check requires the original login, an unlocked device and time granted by iOS. Tact requests a check in 15 minutes unless an earlier scheduled prompt is due. [Apple controls the actual launch time](https://developer.apple.com/documentation/backgroundtasks/bgtaskrequest/earliestbegindate). SSH credentials remain in memory. Quitting Tact or forgetting the login ends automatic checks. A Mac worker continues independently.
+
+The first report establishes a baseline. Subsequent automatic checks compare opaque job and run identifiers and phases. Enable task notifications in Settings for completion and failure alerts. A check coalesces changes per connection and gives failures priority. Tap the notification to open Host jobs while the same connection exists. Alerts omit commands, prompts and results. Reconnect and open Load results to inspect runs that finished between checks.
+
 ## Stop and remove
 
 **Stop future runs** blocks later requests. A request already sent can finish and incur charges. Changing the bot or deleting its chat on the phone does not revoke an independent host job. Stop jobs before deleting their owner. Run `bash install.sh stop` in the extracted directory to unload the worker and remove its launch agent. The binary, config and job records remain in `~/.tact-worker`. Review and archive completed records before removing them. Each scope supports 100 stored jobs.

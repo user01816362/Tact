@@ -32,10 +32,7 @@ struct HostJobs: View {
                 }
                 Button("Refresh") { Task { await send(.list(scope)) } }
                 if report != nil || workspace.watchedHosts[owner.id] != nil {
-                    Toggle("Refresh Activity every minute while Tact is open", isOn: Binding(
-                        get: { workspace.watchedHosts[owner.id] == login.id },
-                        set: { workspace.watchedHosts[owner.id] = $0 ? login.id : nil }
-                    ))
+                    HostRefreshPicker(owner: owner.id, login: login.id)
                 }
                 if busy { ProgressView() }
                 if stale { Text("Worker unavailable or request unconfirmed. Refresh before submitting again.") }

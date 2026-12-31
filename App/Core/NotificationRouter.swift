@@ -49,8 +49,10 @@ extension Archive {
 extension Profiles {
     func open(_ route: ActivityRoute) {
         // A stale notification must not switch profiles or dismiss a draft editor.
-        guard let workspace = workspaces.first(where: { $0.profile == route.profile }),
-              workspace.data.containsDestination(route) else { return }
+        guard let workspace = workspaces.first(where: { $0.profile == route.profile }) else { return }
+        let host = workspace.ssh[route.conversation]?.id == route.task &&
+            workspace.data.identity(for: route.conversation) != nil
+        guard host || workspace.data.containsDestination(route) else { return }
         if route.approval != nil {
             guard let pending = workspace.pendingReviews.first(where: { $0.route == route }),
                   workspace.activeRun(route.conversation),

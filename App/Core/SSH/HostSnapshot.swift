@@ -1,6 +1,6 @@
 import Foundation
 
-// Keep counts only. Job prompts, destinations and results stay in the host screen.
+// Keep counts and opaque event identities only. Job prompts, destinations and results stay in the host screen.
 struct HostSnapshot {
     let login: UUID
     let fetched: Date
@@ -8,6 +8,7 @@ struct HostSnapshot {
     let running: Int
     let queued: Int
     let failed: Int
+    let latest: [UUID: HostRunStamp]
     var unavailable = false
     var needsAttention: Bool { unavailable || running > 0 || queued > 0 || failed > 0 }
 
@@ -15,6 +16,11 @@ struct HostSnapshot {
         self.login = login
         fetched = Date()
         checked = report.checked
+        latest = report.jobs.reduce(into: [:]) { stamps, job in
+            if let last = job.last {
+                stamps[job.id] = HostRunStamp(event: last.id, run: last.run, phase: last.phase)
+            }
+        }
         running = report.jobs.count { $0.last?.phase == .running }
         queued = report.jobs.count {
             !$0.stopped && $0.last?.phase != .running && ($0.continuous || ($0.last?.run ?? 0) < $0.runs)

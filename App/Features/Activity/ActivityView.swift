@@ -116,7 +116,10 @@ struct ActivityView: View {
                 }
             }
             .navigationDestination(item: $workspace.activityRoute) { route in
-                if route.profile == workspace.profile,
+                if route.profile == workspace.profile, let login = workspace.ssh[route.conversation],
+                   login.id == route.task, let owner = workspace.data.identity(for: route.conversation) {
+                    HostJobs(owner: owner, login: login).id(login.id)
+                } else if route.profile == workspace.profile,
                    let item = items.first(where: { $0.id == route.task && $0.conversationID == route.conversation }) {
                     ActivityDestination(item: item).environment(workspace)
                 } else if route.profile == workspace.profile, route.conversation == route.task,
