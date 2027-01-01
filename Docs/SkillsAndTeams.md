@@ -14,15 +14,15 @@ Open **Skills** from an agent or bot profile or the Plugins screen. The current 
 ## Teach a procedure
 
 1. Choose **Create skill**, import a SKILL.md file or **Browse skills**. Browse reads a public GitHub repository. Replace the repository name with another owner/repository and tap **Load catalog** to switch sources.
-2. Review the instructions, intended identity, license and source before installing. Repository previews use the selected commit. A matching name replaces the current version only after you confirm.
+2. Review the instructions, intended identity, license and source before installing. Repository previews use the selected commit. The catalog compares the skill file’s Git blob ID so unrelated repository edits do not trigger update notices. A matching name replaces the current version only after you confirm.
 3. Type `/skill` in a private conversation, select an enabled skill and append the task. Only the selected procedure is included. Tool requests on that turn require approval even under automatic access.
 4. Open the installed skill to disable it, edit it, check its source or restore an earlier version. Tact retains up to five previous versions per installation. A local edit becomes a private copy. Restoring the sourced version restores its update link.
 
-Tact supports a text subset of the [Agent Skills format](https://agentskills.io/specification). Use a lowercase name with single hyphens, a description and a Markdown body of up to 32 KiB. Import accepts up to 64 KiB. The reader handles simple scalar fields and folded descriptions. Browse looks for directories named after their skill. Supporting files and scripts are excluded. Public API limits apply. The profile holds up to 128 installations.
+Tact supports a text subset of the [Agent Skills format](https://agentskills.io/specification). Use a lowercase name with single hyphens, a description and a Markdown body of up to 32 KiB. Import accepts up to 64 KiB. The reader handles simple scalar fields and folded descriptions. Browse looks for directories named after their skill. Supporting files and scripts are excluded. Public API limits apply. The profile holds up to 128 installations. Each installed skill and its history use a separate protected record. Routine chat saves reuse those records. Profile backups still include the full skill library.
 
 ## Automate a task
 
-**Scheduled messages** supports hourly, daily, weekly and one-time tasks. A scheduled skill pins its version and runs without tools. A different version requires rescheduling. A separate **Allow workspace reads** option is available for tool-capable models with automatic file access. It allows listing and reading workspace files only. The provider can receive their contents. Existing schedules keep tools off. Pausing skips missed repeats. Resuming a missed one-time task schedules it one minute ahead.
+**Scheduled messages** supports hourly, daily, weekly and one-time tasks. A scheduled skill pins its version and runs without tools. A different version requires rescheduling. A separate **Allow workspace reads** option is available for tool-capable models with automatic file access. It allows listing and reading workspace files only. The provider can receive their contents. Existing schedules keep tools off. Pausing removes the schedule from pending counts and skips missed repeats. If workspace access is revoked, the editor explains that rescheduling will disable reads. Resuming a missed one-time task schedules it one minute ahead.
 
 iOS controls background execution. For an independently running prompt or page monitor, use [Mac deployments](HostJobs.md). Host jobs have their own lifecycle and provider account. Pausing a local bot does not pause a remote job.
 

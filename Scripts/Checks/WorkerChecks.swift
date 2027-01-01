@@ -34,6 +34,27 @@ enum WorkerChecks {
         precondition(skipped.isEmpty)
         _ = try store.handle(.pause(scope, job.id, false), config: config)
         precondition(!store.paused(job))
+        var watch = job
+        watch.id = UUID()
+        let address = "https://example.invalid/watch"
+        watch.page = address
+        var pageConfig = config
+        pageConfig.pages = [address]
+        _ = try store.handle(.submit(watch), config: pageConfig)
+        try await store.advance(watch, config: pageConfig) { [watch] settings, _ in
+            _ = try store.handle(.pause(scope, watch.id, true), config: settings)
+            return WorkerConfig.Page(digest: Data([1]), text: "changed")
+        }
+        let afterPause = try store.events(watch)
+        precondition(afterPause.isEmpty && store.paused(watch))
+        _ = try store.handle(.pause(scope, watch.id, false), config: pageConfig)
+        try Data([1]).write(to: store.folder(scope, watch.id).appending(path: "digest"))
+        try await store.advance(watch, config: pageConfig) { _, _ in
+            WorkerConfig.Page(digest: Data([1]), text: "unchanged")
+        }
+        let resumed = try store.events(watch)
+        precondition(resumed.count == 1 && resumed.first?.phase == .completed && resumed.first?.run == 1)
+        _ = try store.handle(.stop(scope, watch.id), config: pageConfig)
         var invalid = job
         invalid.intervalMinutes = 0
         precondition(!invalid.valid)

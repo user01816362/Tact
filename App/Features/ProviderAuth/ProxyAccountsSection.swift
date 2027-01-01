@@ -68,11 +68,8 @@ private struct ProxyAccountRow: View {
             if let cooldowns = account.cooldowns {
                 ForEach(Array(cooldowns.enumerated()), id: \.offset) { _, item in
                     if let end = item.deadline(received: received) {
-                        TimelineView(.periodic(from: .now, by: 1)) { context in
-                            LabeledContent(item.model_key ?? String(localized: "Account cooldown")) {
-                                if end > context.date { Text(end, style: .timer).monospacedDigit() }
-                                else { Text("Refresh to check") }
-                            }
+                        LabeledContent(item.model_key ?? String(localized: "Account cooldown")) {
+                            CooldownTimer(deadline: end)
                         }
                         if let reason = item.reason { Text(verbatim: reason).font(.caption) }
                     }
@@ -110,6 +107,24 @@ private struct ProxyAccountRow: View {
             ForEach(values.keys.sorted(), id: \.self) { key in
                 LabeledContent(key, value: values[key] ?? "—").font(.subheadline.monospacedDigit())
             }
+        }
+    }
+}
+
+private struct CooldownTimer: View {
+    let deadline: Date
+    @State private var elapsed: Date?
+
+    var body: some View {
+        Group {
+            if elapsed == deadline || deadline <= .now { Text("Refresh to check") }
+            else { Text(deadline, style: .timer).monospacedDigit() }
+        }
+        .task(id: deadline) {
+            let delay = deadline.timeIntervalSinceNow
+            guard delay > 0 else { return }
+            do { try await Task.sleep(for: .seconds(delay)) } catch { return }
+            elapsed = deadline
         }
     }
 }

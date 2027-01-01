@@ -32,9 +32,7 @@ struct ManagedContainers: View {
         .navigationTitle("Managed containers")
         .task { await load() }
         .refreshable { await load() }
-        .confirmationDialog("Change container state?", isPresented: Binding(
-            get: { pending != nil }, set: { if !$0 { pending = nil } }
-        ), titleVisibility: .visible, presenting: pending) { item in
+        .confirmationDialog("Change container state?", item: $pending, titleVisibility: .visible) { item in
             Button(item.state == "running" ? String(localized: "Stop container") : String(localized: "Start container")) {
                 Task { await load(item) }
             }

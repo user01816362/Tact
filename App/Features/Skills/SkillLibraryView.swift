@@ -5,6 +5,7 @@ struct SkillLibraryView: View {
     @Environment(Workspace.self) private var workspace
     let owner: UUID
     @State private var importing = false
+    @State private var source: URL?
     @State private var preview: SkillDocument?
     @State private var failed = false
 
@@ -18,6 +19,8 @@ struct SkillLibraryView: View {
                     Label("Create skill", systemImage: "square.and.pencil")
                 }
                 Button("Import SKILL.md", systemImage: "square.and.arrow.down") { importing = true }
+                    .disabled(source != nil)
+                if source != nil { ProgressView() }
                 if failed { Text("Couldn’t read this skill. Check its name, description and size.") }
             } footer: {
                 Text("Review instructions before use. Only the selected text is sent with /skill. Scripts and linked files are excluded.")
@@ -39,13 +42,17 @@ struct SkillLibraryView: View {
         .navigationTitle("Skills")
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             guard case .success(let url) = result else { return }
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 65536,
-                  let text = try? String(contentsOf: url, encoding: .utf8),
-                  let doc = SkillDocument.parse(text) else { failed = true; return }
+            source = url
+        }
+        .task(id: source) {
+            guard let source else { return }
             failed = false
-            preview = doc
+            defer { if !Task.isCancelled { self.source = nil } }
+            do {
+                let doc = try await SkillDocument.readFile(source)
+                try Task.checkCancellation()
+                preview = doc
+            } catch { if !Task.isCancelled { failed = true } }
         }
         .sheet(item: $preview) { doc in NavigationStack { SkillPreview(owner: owner, doc: doc) } }
     }

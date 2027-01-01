@@ -5,6 +5,7 @@ enum ContextDisplay: String, Codable {
 }
 
 struct Archive: Codable {
+    var skillFiles: [UUID]?
     var skills: [InstalledSkill]?
     var savedPages: [SavedPage]?
     var watches: [WorkflowWatch]?

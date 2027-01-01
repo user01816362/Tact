@@ -35,6 +35,7 @@ enum WorkspacePresentation: Identifiable {
 }
 
 @MainActor @Observable final class Workspace {
+    @ObservationIgnored private var skillStorage = SkillStorage()
     var data = Archive()
     var selected: UUID?
     var newAgentID: UUID?
@@ -121,7 +122,11 @@ enum WorkspacePresentation: Identifiable {
         catch { issue = error.localizedDescription }
         guard FileManager.default.fileExists(atPath: file.path) else { return }
         do {
-            let opened = try JSONDecoder().decode(Archive.self, from: Data(contentsOf: file))
+            var opened = try JSONDecoder().decode(Archive.self, from: Data(contentsOf: file))
+            if let files = opened.skillFiles {
+                opened.skills = try skillStorage.load(files, root: root)
+                opened.skillFiles = nil
+            }
             try opened.validateIdentities()
             data = opened
             try migrateBotFolders()
@@ -155,11 +160,19 @@ enum WorkspacePresentation: Identifiable {
     }
 
     @discardableResult
-    func save() -> Bool {
+    func save() -> Bool { save(changedSkill: nil) }
+
+    func save(changedSkill: UUID?) -> Bool {
         guard canSave else { return false }
         do {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try JSONEncoder().encode(data).write(to: file, options: [.atomic, .completeFileProtection])
+            var archive = data
+            archive.skills = nil
+            let destination = file
+            try skillStorage.commit(data.skills ?? [], changed: changedSkill, root: root) { files in
+                archive.skillFiles = files.isEmpty ? nil : files
+                try JSONEncoder().encode(archive).write(to: destination, options: [.atomic, .completeFileProtection])
+            }
             if !pages.isEmpty { closeRevokedPages() }
             return true
         } catch {

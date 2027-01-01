@@ -4,13 +4,14 @@ import WidgetKit
 extension Workspace {
     var activityCounts: ActivityCounts {
         let rooms = data.rooms ?? []
+        let now = Date()
         return ActivityCounts(
             chats: data.chats.count { !$0.turns.isEmpty },
             groups: rooms.count,
             running: parallelReplies.count + (running == nil ? 0 : 1),
             approvals: pendingReviews.count,
             queued: data.chats.reduce(0) { $0 + ($1.followUps?.count ?? 0) },
-            scheduled: data.schedules?.count { !$0.blocked && $0.date.timeIntervalSinceNow > -300 } ?? 0,
+            scheduled: data.schedules?.count { $0.pending(at: now) } ?? 0,
             inbox: rooms.reduce(0) { $0 + ($1.deliveries?.count(where: { $0.pending }) ?? 0) },
             terminals: terminals.count { !$0.ended }
         )

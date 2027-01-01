@@ -115,9 +115,7 @@ struct HostJobs: View {
         }
         .onDisappear { workspace.hostFeeds[feedID] = nil }
         .task(id: login.id) { await send(.list(scope)) }
-        .confirmationDialog("Submit to this host?", isPresented: Binding(
-            get: { pending != nil }, set: { if !$0 { pending = nil } }
-        ), titleVisibility: .visible, presenting: pending) { job in
+        .confirmationDialog("Submit to this host?", item: $pending, titleVisibility: .visible) { job in
             Button("Submit task") {
                 guard !stale, report?.accepts(job) == true, owner.resolve(in: workspace.data)?.instructions == job.instructions,
                       workspace.data.bot(owner.id)?.paused != true else { return }

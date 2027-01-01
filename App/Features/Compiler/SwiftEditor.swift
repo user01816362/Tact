@@ -81,9 +81,11 @@ struct SwiftEditor: View {
                         .disabled(!changed || name.isEmpty || text.utf8.count > SwiftSource.limit)
                 }
             }
-            .alert("Couldn’t save", isPresented: Binding(
-                get: { issue != nil }, set: { if !$0 { issue = nil } }
-            )) { Button("OK") { issue = nil } } message: { Text(DisplayText.label(issue ?? "")) }
+            .alert("Couldn’t save", item: $issue) { _ in
+                Button("OK") {}
+            } message: { message in
+                Text(DisplayText.label(message))
+            }
         }
         .interactiveDismissDisabled(changed)
     }

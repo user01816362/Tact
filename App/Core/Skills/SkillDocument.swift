@@ -7,6 +7,12 @@ struct SkillDocument: Codable, Equatable, Identifiable, Sendable {
     let body: String
     var source: String?
     var revision: String?
+    var sourceBlob: String?
+
+    func matchesSource(commit: String, blob: String) -> Bool {
+        if let sourceBlob { return sourceBlob == blob }
+        return revision == commit
+    }
     var installed = Date()
 
     var valid: Bool {

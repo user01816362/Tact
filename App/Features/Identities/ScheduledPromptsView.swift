@@ -12,6 +12,9 @@ struct ScheduledPromptsView: View {
 
     var body: some View {
         let provider = workspace.data.provider(for: owner.id)
+        let readsAllowed = owner.resolve(in: workspace.data)?.supportsScheduledReads == true &&
+            provider.selectedModel?.allowsTools == true
+        let canRead = readsAllowed && SkillDocument.command(text) == nil
         Form {
             Section {
                 TextField("Message", text: $text, axis: .vertical).lineLimit(2...8)
@@ -24,16 +27,20 @@ struct ScheduledPromptsView: View {
                     Text("Weekly").tag(ScheduledPrompt.Frequency.weekly)
                 }
                 Toggle("Allow background refresh", isOn: $background)
-                if owner.resolve(in: workspace.data)?.supportsScheduledReads == true && provider.selectedModel?.allowsTools == true {
+                if canRead {
                     Toggle("Allow workspace reads", isOn: $reads)
-                        .disabled(SkillDocument.command(text) != nil)
                     if reads { Text("The provider may receive file names and contents on each run. No writes or plugins.") }
+                }
+                if !canRead, let editing, workspace.data.schedules?.contains(where: {
+                    $0.id == editing && $0.workspaceReads == true
+                }) == true {
+                    Text("Workspace reads are unavailable. Rescheduling will keep tools off.")
                 }
                 if let doc = workspace.skill(for: owner.id, prompt: text) {
                     LabeledContent("Skill", value: doc.name)
                 }
                 Button(editing == nil ? String(localized: "Schedule message") : String(localized: "Reschedule")) {
-                    if workspace.schedule(text, for: owner, at: date, frequency: frequency, background: background, reads: reads, replacing: editing) {
+                    if workspace.schedule(text, for: owner, at: date, frequency: frequency, background: background, reads: reads && canRead, replacing: editing) {
                         reads = false
                         background = false
                         editing = nil
@@ -68,12 +75,12 @@ struct ScheduledPromptsView: View {
                             }.buttonStyle(.borderless)
                         }
                         if item.blocked { Text("Check the model, login and identity before scheduling again.") }
-                        else if item.date.timeIntervalSinceNow <= -item.window { Text("Expired") }
+                        else if item.paused != true && !item.pending(at: .now) { Text("Expired") }
                         if item.background == true { Label("Background refresh", systemImage: "clock.arrow.circlepath") }
                         if item.frequency == .daily { Text("Daily") }
                         if item.frequency == .weekly { Text("Weekly") }
                         Button("Reschedule") {
-                            reads = item.workspaceReads == true
+                            reads = item.workspaceReads == true && readsAllowed && SkillDocument.command(item.prompt) == nil
                             editing = item.id
                             background = item.background == true
                             text = item.prompt
@@ -82,7 +89,7 @@ struct ScheduledPromptsView: View {
                         }
                         .buttonStyle(.borderless)
                         Button("Remove", role: .destructive) {
-                            if editing == item.id { editing = nil; text = ""; frequency = .once }
+                            if editing == item.id { reads = false; background = false; editing = nil; text = ""; frequency = .once }
                             workspace.cancelSchedule(item.id)
                         }
                             .buttonStyle(.borderless)
@@ -90,7 +97,7 @@ struct ScheduledPromptsView: View {
                 }
             }
         }
-        .onChange(of: text) { if SkillDocument.command(text) != nil { reads = false } }
+        .onChange(of: canRead) { if !canRead { reads = false } }
         .navigationTitle("Scheduled messages")
     }
 }

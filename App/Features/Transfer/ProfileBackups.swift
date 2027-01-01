@@ -38,9 +38,7 @@ struct ProfileBackups: View {
         .disabled(busy)
         .navigationTitle("Profile backups")
         .onAppear { reload() }
-        .confirmationDialog("Restore this profile?", isPresented: Binding(
-            get: { restoring != nil }, set: { if !$0 { restoring = nil } }
-        ), titleVisibility: .visible, presenting: restoring) { url in
+        .confirmationDialog("Restore this profile?", item: $restoring, titleVisibility: .visible) { url in
             Button("Restore", role: .destructive) { perform(url) }
         } message: { _ in
             Text("The current profile will be backed up first. Restored tools and schedules stay disabled until reviewed. Existing credentials remain on this device.")

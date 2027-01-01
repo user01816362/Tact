@@ -7,7 +7,7 @@ extension Workspace {
 
     func skill(for owner: UUID, prompt: String) -> SkillDocument? {
         guard let name = SkillDocument.command(prompt) else { return nil }
-        return skills(for: owner).first { $0.enabled && $0.current.valid && $0.current.name == name }?.current
+        return data.skills?.first { $0.owner == owner && $0.enabled && $0.current.name == name && $0.current.valid }?.current
     }
 
     func acceptSkill(_ doc: SkillDocument, owner: UUID) -> Bool {
@@ -30,7 +30,7 @@ extension Workspace {
             list.append(item)
         }
         data.skills = list
-        guard save() else { data.skills = before; return false }
+        guard save(changedSkill: item.id) else { data.skills = before; return false }
         return true
     }
 

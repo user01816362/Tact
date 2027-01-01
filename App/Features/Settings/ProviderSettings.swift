@@ -84,9 +84,7 @@ struct ProviderSettings: View {
         .sheet(item: $editor) { item in
             NavigationStack { ProviderEditor(provider: item.value, original: item.originalEndpoint) }
         }
-        .confirmationDialog("Remove provider?", isPresented: Binding(
-            get: { removing != nil }, set: { if !$0 { removing = nil } }
-        ), presenting: removing) { connection in
+        .confirmationDialog("Remove provider?", item: $removing) { connection in
             Button("Remove", role: .destructive) {
                 do { try workspace.removeConnection(connection) }
                 catch { workspace.issue = error.localizedDescription }

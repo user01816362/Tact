@@ -65,13 +65,10 @@ struct WorkspaceView: View {
                 .interactiveDismissDisabled()
             }
         }
-        .alert("Tact", isPresented: Binding(
-            get: { workspace.issue != nil },
-            set: { if !$0 { workspace.issue = nil } }
-        )) {
-            Button("OK") { workspace.issue = nil }
-        } message: {
-            Text(DisplayText.label(workspace.issue ?? ""))
+        .alert("Tact", item: $workspace.issue) { _ in
+            Button("OK") {}
+        } message: { message in
+            Text(DisplayText.label(message))
         }
         .onChange(of: profiles.widgetCounts(allProfiles: allProfiles), initial: true) { _, counts in
             if profiles.active === workspace { profiles.publishSnapshot(counts) }
@@ -81,13 +78,18 @@ struct WorkspaceView: View {
             if phase == .background { BackgroundPrompts.refresh() }
         }
         .onChange(of: workspace.tab) { workspace.speech.stop() }
-        .task(id: phase == .active && profiles.hasEligibleSchedules ? workspace.profile : nil) {
-            guard phase == .active, profiles.hasEligibleSchedules else { return }
+        .task(id: phase == .active ? profiles.scheduleWake : nil) {
             while !Task.isCancelled && profiles.current == workspace.profile && phase == .active {
-                for session in profiles.workspaces where session.data.schedules?.isEmpty == false {
-                    session.runDuePrompt(background: session.profile != workspace.profile, allowParallel: true)
+                guard let wake = profiles.scheduleWake else { return }
+                let delay = wake.date.timeIntervalSinceNow
+                if delay <= 0 {
+                    for session in profiles.workspaces where session.data.schedules?.isEmpty == false {
+                        session.runDuePrompt(background: session.profile != workspace.profile, allowParallel: true)
+                    }
                 }
-                do { try await Task.sleep(for: .seconds(15)) } catch { return }
+                // Retry only due work that is waiting for an available slot.
+                do { try await Task.sleep(for: .seconds(delay > 0 ? min(delay, 86400) : 15)) }
+                catch { return }
             }
         }
         .task(id: phase == .active ? workspace.pageWatchIDs : []) {

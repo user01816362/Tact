@@ -18,6 +18,19 @@ enum GroupChecks {
         timer.paused = true
         precondition(!timer.eligible(at: Date(timeIntervalSince1970: 5)))
         precondition(timer.next(after: Date(timeIntervalSince1970: 7300))?.date == Date(timeIntervalSince1970: 10800))
+        let woke = Date(timeIntervalSince1970: 7300)
+        precondition(!timer.pending(at: woke) && timer.occurrence(at: woke) == nil)
+        timer.paused = false
+        precondition(timer.occurrence(at: woke)?.date == Date(timeIntervalSince1970: 7200))
+        precondition(timer.occurrence(at: Date(timeIntervalSince1970: 7500))?.date == Date(timeIntervalSince1970: 10800))
+        timer.frequency = .once
+        let boundary = Date(timeIntervalSince1970: 300)
+        precondition(!timer.pending(at: boundary) && timer.occurrence(at: boundary) == nil)
+        timer.background = true
+        precondition(timer.pending(at: boundary) && timer.eligible(at: boundary))
+        precondition(!timer.pending(at: Date(timeIntervalSince1970: 3600)))
+        timer.blocked = true
+        precondition(!timer.pending(at: boundary) && timer.occurrence(at: boundary) == nil)
         var space = SharedSpace()
         precondition(space.publish("Initial", replacing: nil))
         precondition(!space.publish("Stale", replacing: nil))

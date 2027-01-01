@@ -11,7 +11,9 @@ mkdir Payload
 ditto "$RUNNER_TEMP/Tact.xcarchive/Products/Applications/Tact.app" Payload/Tact.app
 test -x Payload/Tact.app/Tact
 test -x Payload/Tact.app/PlugIns/TactWidget.appex/TactWidget
-test "$(plutil -extract MinimumOSVersion raw Payload/Tact.app/Info.plist)" = 27.0
+for bundle in Payload/Tact.app Payload/Tact.app/PlugIns/TactWidget.appex; do
+  test "$(plutil -extract MinimumOSVersion raw "$bundle/Info.plist")" = 27.0
+done
 python3 - <<'PY'
 import plistlib
 from pathlib import Path

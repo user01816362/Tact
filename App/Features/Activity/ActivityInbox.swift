@@ -20,7 +20,7 @@ struct ActivityInbox: View {
         }
         let now = Date()
         let scheduled = (workspace.data.schedules ?? []).filter {
-            ($0.blocked || now.timeIntervalSince($0.date) >= $0.window) == attention
+            ($0.blocked || ($0.paused != true && !$0.pending(at: now))) == attention
         }
         if !scheduled.isEmpty {
             Section {
@@ -33,14 +33,15 @@ struct ActivityInbox: View {
                             VStack(alignment: .leading) {
                                 LabeledContent(agent.name, value: item.date.formatted())
                                 if item.blocked { Text("Needs attention").foregroundStyle(.secondary) }
-                                else if item.date.timeIntervalSinceNow <= -item.window { Text("Expired").foregroundStyle(.secondary) }
+                                else if item.paused == true { Text("Paused").foregroundStyle(.secondary) }
+                                else if !item.pending(at: now) { Text("Expired").foregroundStyle(.secondary) }
                             }
                         }
                     }
                 }
             } header: {
                 if attention { LabeledContent("Review schedules", value: scheduled.count.formatted()) }
-                else { LabeledContent("Scheduled messages", value: scheduled.count.formatted()) }
+                else { LabeledContent("Scheduled messages", value: scheduled.count { $0.pending(at: now) }.formatted()) }
             }
         }
     }

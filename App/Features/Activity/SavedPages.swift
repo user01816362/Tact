@@ -36,17 +36,13 @@ struct SavedPages: View {
                     }
                 }
             }
-            .alert("Check this page every 15 minutes?", isPresented: Binding(
-                get: { approval != nil }, set: { if !$0 { approval = nil } }
-            ), presenting: approval) { item in
+            .alert("Check this page every 15 minutes?", item: $approval) { item in
                 Button("Start checking") { workspace.setWatch(PageWatch(), on: item) }
                 Button("Cancel", role: .cancel) {}
             } message: { item in
                 Text(verbatim: item.url.absoluteString + "\n" + String(localized: "While this profile is open, Tact loads this page with its saved cookies and stores the latest title. Site scripts can run."))
             }
-            .confirmationDialog("Reopen in the original conversation?", isPresented: Binding(
-                get: { selected != nil }, set: { if !$0 { selected = nil } }
-            ), titleVisibility: .visible, presenting: selected) { item in
+            .confirmationDialog("Reopen in the original conversation?", item: $selected, titleVisibility: .visible) { item in
                 if item.watch == nil { Button("Watch page title") { approval = item } }
                 Button("Open") { Task { await workspace.reopenPage(item) } }
             } message: { item in Text(verbatim: item.url.absoluteString) }

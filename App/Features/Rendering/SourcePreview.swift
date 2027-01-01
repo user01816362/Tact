@@ -6,41 +6,38 @@ struct SourcePreview: View {
     @State private var expanded = false
 
     var body: some View {
-        let lines = source.components(separatedBy: "\n")
-        let limit = expanded ? lines.count : min(16, lines.count)
+        let preview = SourceOutline(source, diff: diff, expanded: expanded)
         if diff {
-            let additions = lines.count { $0.hasPrefix("+") && !$0.hasPrefix("+++") }
-            let removals = lines.count { $0.hasPrefix("-") && !$0.hasPrefix("---") }
             HStack {
-                Text(verbatim: "+\(additions)").foregroundStyle(.green)
-                Text(verbatim: "−\(removals)").foregroundStyle(.red)
+                Text(verbatim: "+\(preview.additions)").foregroundStyle(.green)
+                Text(verbatim: "−\(preview.removals)").foregroundStyle(.red)
             }.font(.caption.monospacedDigit())
         }
         ScrollView(.horizontal) {
             if diff {
                 LazyVStack(alignment: .leading, spacing: 1) {
-                    ForEach(0..<limit, id: \.self) { index in
-                        let line = lines[index]
-                        Text(verbatim: line.isEmpty ? " " : line)
+                    ForEach(preview.lines.indices, id: \.self) { index in
+                        let line = preview.lines[index]
+                        Text(verbatim: line.isEmpty ? " " : String(line))
                             .foregroundStyle(color(line))
                             .fixedSize()
                     }
                 }
             } else {
-                Text(verbatim: expanded ? source : lines.prefix(limit).joined(separator: "\n"))
+                Text(verbatim: preview.truncated ? preview.lines.joined(separator: "\n") : source)
             }
         }
         .environment(\.layoutDirection, .leftToRight)
         .font(.callout.monospaced())
         .textSelection(.enabled)
-        if lines.count > 16 {
+        if preview.foldable {
             Button(expanded ? String(localized: "Show less") : String(localized: "Show all lines")) {
                 expanded.toggle()
             }.font(.subheadline).frame(minHeight: 44)
         }
     }
 
-    private func color(_ line: String) -> Color {
+    private func color(_ line: Substring) -> Color {
         if line.hasPrefix("+++") || line.hasPrefix("---") || line.hasPrefix("@@") { return .secondary }
         if line.hasPrefix("+") { return .green }
         if line.hasPrefix("-") { return .red }

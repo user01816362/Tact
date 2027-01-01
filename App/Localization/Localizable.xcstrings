@@ -1,6 +1,7 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Workspace reads are unavailable. Rescheduling will keep tools off.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"قراءة مساحة العمل غير متاحة. ستظل الأدوات معطّلة عند إعادة الجدولة."}}}},
     "The Mac reads the approved public URL at each check and sends the first 12 KB to the provider on the first check and when the content changes.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"يقرأ Mac الرابط العام المعتمد عند كل تحقق ويرسل أول ١٢ كيلوبايت إلى المزود عند التحقق الأول وعند تغير المحتوى."}}}},
     "Pause deployment": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"إيقاف النشر مؤقتًا"}}}},
     "Resume deployment": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"استئناف النشر"}}}},

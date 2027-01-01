@@ -5,6 +5,7 @@ struct GroupMessageRow: View {
     let agent: Agent?
     let roomID: UUID
     let message: RoomMessage
+    let lastInTask: Bool
     let parent: RoomMessage?
     let onReply: () -> Void
     let onRetry: () -> Void
@@ -58,7 +59,7 @@ struct GroupMessageRow: View {
                 .accessibilityLabel("Actions for message from \(message.displaySpeaker)")
             }
 
-            TeamReceipt(room: roomID, message: message, open: onOpenParent)
+            TeamReceipt(room: roomID, message: message, lastInTask: lastInTask, open: onOpenParent)
             if let parent {
                 Button {
                     onOpenParent(parent.id)

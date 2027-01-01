@@ -11,12 +11,13 @@ struct GroupChat: View {
     @State private var inbox = false
     @State private var editing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var positions = GroupPositions()
     @State private var taskID: UUID?
     @State private var detail: RoomMessage?
 
     var body: some View {
         if let room = workspace.data.rooms?.first(where: { $0.id == id }) {
-            let lookup = Dictionary(room.messages.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let lookup = positions.index(for: room.messages)
             ScrollViewReader { reader in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 22) {
@@ -36,8 +37,9 @@ struct GroupChat: View {
                             GroupMessageRow(
                                 agent: message.author.flatMap { author in workspace.data.bot(author)?.identity },
                                 roomID: id, message: message,
+                                lastInTask: lookup.latest[message.task] == message.id,
                                 parent: message.quoted == true || message.retryOf != nil
-                                    ? message.parent.flatMap { lookup[$0] } : nil,
+                                    ? message.parent.flatMap { lookup.offsets[$0] }.map { room.messages[$0] } : nil,
                                 onReply: { reply(to: message) },
                                 onRetry: {
                                     workspace.discuss(
@@ -143,5 +145,32 @@ struct GroupChat: View {
         }
         draft.replyingTo = message.id
         workspace.groupDrafts[id] = draft
+    }
+}
+
+// Retain only structural keys. Each rendering reads current message values,
+// including edits, progress, acceptance and new fragments, from the room.
+private final class GroupPositions {
+    struct Index {
+        var offsets: [UUID: Int] = [:]
+        var latest: [UUID: UUID] = [:]
+    }
+
+    private var keys: [(id: UUID, task: UUID)] = []
+    private var cached = Index()
+
+    func index(for messages: [RoomMessage]) -> Index {
+        if keys.count == messages.count && messages.indices.allSatisfy({ i in
+            keys[i].id == messages[i].id && keys[i].task == messages[i].task
+        }) { return cached }
+
+        keys.removeAll(keepingCapacity: true)
+        cached = Index()
+        for (offset, message) in messages.enumerated() {
+            keys.append((message.id, message.task))
+            cached.offsets[message.id] = offset
+            cached.latest[message.task] = message.id
+        }
+        return cached
     }
 }

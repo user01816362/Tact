@@ -27,6 +27,9 @@ struct SkillMarketplace: View {
             if loading { ProgressView() }
             else if failed { Button("Try again") { request = UUID() } }
             else {
+                let installed = workspace.skills(for: owner).reduce(into: [String: SkillDocument]()) { entries, item in
+                    if let source = item.current.source { entries[source] = item.current }
+                }
                 let visible = rows.filter { query.isEmpty || $0.path.localizedCaseInsensitiveContains(query) }
                 if visible.isEmpty { Text("No matching skills") }
                 ForEach(visible) { row in
@@ -36,8 +39,8 @@ struct SkillMarketplace: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(verbatim: row.name).font(.headline)
                             Text(verbatim: row.id).font(.caption).foregroundStyle(.secondary)
-                            if let current = workspace.skills(for: owner).first(where: { $0.current.source == row.id }) {
-                                if current.current.revision == row.commit { Text("Installed") }
+                            if let current = installed[row.id] {
+                                if current.matchesSource(commit: row.commit, blob: row.blob) { Text("Installed") }
                                 else { Text("Review changes") }
                             }
                         }
@@ -105,7 +108,7 @@ struct SkillPreview: View {
             if let old { DisclosureGroup("Current instructions") { SkillContent(doc: old) } }
             SkillContent(doc: doc)
             Section {
-                if old?.body == doc.body && old?.summary == doc.summary && old?.source == doc.source && !restoring {
+                if old?.body == doc.body && old?.summary == doc.summary && old?.source == doc.source && old?.sourceBlob == doc.sourceBlob && !restoring {
                     Text("Already up to date")
                 } else {
                     Button(restoring ? String(localized: "Restore version") :

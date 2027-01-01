@@ -47,9 +47,7 @@ struct RemoteLaunchView: View {
             if let result { Text(verbatim: result).textSelection(.enabled) }
         }
         .navigationTitle(installOnly ? String(localized: "Install on server") : String(localized: "Run on server"))
-        .confirmationDialog(installOnly ? String(localized: "Install image?") : String(localized: "Start container?"), isPresented: Binding(
-            get: { selection != nil }, set: { if !$0 { selection = nil } }
-        ), titleVisibility: .visible, presenting: selection) { item in
+        .confirmationDialog(installOnly ? String(localized: "Install image?") : String(localized: "Start container?"), item: $selection, titleVisibility: .visible) { item in
             Button(installOnly ? String(localized: "Install") : String(localized: "Start container")) { launch(item) }
         } message: { item in
             Text(verbatim: [item.login.label, item.plan.image, installOnly ? nil : item.plan.name].compactMap { $0 }.joined(separator: "\n"))

@@ -4,6 +4,7 @@ struct SkillCatalog {
     struct Listing: Identifiable, Sendable {
         let repository: String
         let commit: String
+        let blob: String
         let path: String
         var id: String { repository + "/" + path }
         var name: String { String(path.split(separator: "/").dropLast().last ?? "") }
@@ -11,7 +12,7 @@ struct SkillCatalog {
 
     static func browse(_ repository: String) async throws -> [Listing] {
         struct Tree: Decodable {
-            struct Item: Decodable { let path: String; let type: String; let size: Int? }
+            struct Item: Decodable { let sha: String; let path: String; let type: String; let size: Int? }
             let tree: [Item]
             let truncated: Bool
         }
@@ -32,7 +33,7 @@ struct SkillCatalog {
                   row.path.utf8.count <= 512, row.path.split(separator: "/").allSatisfy({
                       $0 != "." && $0 != ".." && $0.wholeMatch(of: #/[A-Za-z0-9._-]+/#) != nil
                   }) else { return nil }
-            return Listing(repository: repository, commit: commit, path: row.path)
+            return Listing(repository: repository, commit: commit, blob: row.sha, path: row.path)
         }
     }
 
@@ -44,6 +45,7 @@ struct SkillCatalog {
               doc.name == item.name else { throw Provider.Failure.incomplete }
         doc.source = item.id
         doc.revision = item.commit
+        doc.sourceBlob = item.blob
         return doc
     }
 }

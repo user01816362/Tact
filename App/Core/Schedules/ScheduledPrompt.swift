@@ -37,7 +37,24 @@ struct ScheduledPrompt: Identifiable, Codable {
     var background: Bool?
     var window: TimeInterval { background == true ? 3600 : 300 }
 
+    var enabled: Bool { !blocked && paused != true }
+    var repeating: Bool { frequency != nil && frequency != .once }
+
+    func expired(at now: Date) -> Bool {
+        now.timeIntervalSince(date) >= window
+    }
+
     func eligible(at now: Date) -> Bool {
-        !blocked && paused != true && date <= now && now.timeIntervalSince(date) < window
+        enabled && date <= now && !expired(at: now)
+    }
+
+    func pending(at now: Date) -> Bool {
+        enabled && (repeating || !expired(at: now))
+    }
+
+    // Preserve a repeat still in its delivery window when waking after a long absence.
+    func occurrence(at now: Date) -> Self? {
+        guard enabled else { return nil }
+        return expired(at: now) ? next(after: now.addingTimeInterval(-window)) : self
     }
 }

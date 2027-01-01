@@ -3,9 +3,10 @@ import SwiftUI
 struct ReplyView: View {
     let text: String
     let storeID: UUID
+    @State private var stream = ReplyBlock.Stream()
 
     var body: some View {
-        let blocks = ReplyBlock.parse(text)
+        let blocks = stream.blocks(for: text)
         VStack(alignment: .leading, spacing: 10) {
             ForEach(blocks) { block in
                 switch block.content {

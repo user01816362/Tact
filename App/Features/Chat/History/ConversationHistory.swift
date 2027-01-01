@@ -72,7 +72,7 @@ struct ConversationHistory: View {
             .onChange(of: names) {
                 if case .folder(let selected) = filter, !names.contains(selected) { filter = .all }
             }
-            .alert("New folder", isPresented: Binding(get: { filing != nil }, set: { if !$0 { filing = nil } }), presenting: filing) { id in
+            .alert("New folder", item: $filing) { id in
                 TextField("Folder name", text: $name)
                 Button("Cancel", role: .cancel) {}
                 Button("Move") {

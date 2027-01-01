@@ -52,6 +52,7 @@ struct TeamReceipt: View {
     @Environment(Workspace.self) private var workspace
     let room: UUID
     let message: RoomMessage
+    let lastInTask: Bool
     let open: (UUID) -> Void
     @State private var confirming = false
 
@@ -69,10 +70,7 @@ struct TeamReceipt: View {
             if stage.reviewing, message.state == "Completed", let parent = message.parent {
                 if message.acceptedDraft == parent {
                     Button("View accepted draft", systemImage: "checkmark.seal") { open(parent) }
-                } else if workspace.running != room,
-                          workspace.data.rooms?.first(where: { $0.id == room })?.messages.last(where: {
-                              $0.task == message.task
-                          })?.id == message.id {
+                } else if lastInTask && workspace.running != room {
                     Button("Accept draft") { confirming = true }
                         .confirmationDialog("Accept the reviewed draft?", isPresented: $confirming, titleVisibility: .visible) {
                             Button("Accept draft") { workspace.acceptDraft(message, roomID: room) }

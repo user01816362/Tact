@@ -1,7 +1,7 @@
 import Foundation
 
-struct ReplyTable {
-    enum Alignment { case leading, center, trailing }
+struct ReplyTable: Equatable {
+    enum Alignment: Equatable { case leading, center, trailing }
     let headings: [String]
     let alignment: [Alignment]
     let rows: [[String]]

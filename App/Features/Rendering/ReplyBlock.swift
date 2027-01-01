@@ -1,11 +1,11 @@
 import Foundation
 
-struct ReplyBlock: Identifiable {
+struct ReplyBlock: Identifiable, Equatable {
     // Streaming appends text, so the start line stays stable as the final block grows.
     let id: Int
     let content: Content
 
-    enum Content {
+    enum Content: Equatable {
         case prose(String)
         case quote(String)
         case rule
@@ -16,13 +16,61 @@ struct ReplyBlock: Identifiable {
     }
 
     static func parse(_ source: String) -> [ReplyBlock] {
+        var parser = Parser()
+        for line in source.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
+            parser.append(String(line))
+        }
+        parser.flush()
+        return parser.blocks
+    }
+
+    // The last line can change category while typing, including an incomplete fence or table.
+    // Only commit terminated lines. A trailing CR may still become the first half of CRLF.
+    final class Stream {
+        private var parser = Parser()
+        private var committed = Substring()
+
+        func blocks(for source: String) -> [ReplyBlock] {
+            if !source.utf8.starts(with: committed.utf8) {
+                parser = Parser()
+                committed = Substring()
+            }
+            let index = source.utf8.index(source.utf8.startIndex, offsetBy: committed.utf8.count)
+            // An edit can turn an already committed CR into the first byte of CRLF.
+            if index.samePosition(in: source) == nil {
+                parser = Parser()
+                committed = Substring()
+                return blocks(for: source)
+            }
+            var tail = source[index...]
+            while let end = tail.firstIndex(where: \.isNewline) {
+                let next = source.index(after: end)
+                if next == source.endIndex && source[end] == "\r" { break }
+                parser.append(String(tail[..<end]))
+                tail = source[next...]
+            }
+            committed = source[..<tail.startIndex]
+            var snapshot = parser
+            if tail.last == "\r" {
+                snapshot.append(String(tail.dropLast()))
+                snapshot.append("")
+            } else {
+                snapshot.append(String(tail))
+            }
+            snapshot.flush()
+            return snapshot.blocks
+        }
+    }
+
+    private struct Parser {
         var blocks: [ReplyBlock] = []
+        var number = 0
         var lines: [String] = []
         var quoting = false
         var start = 0
         var fence: (marker: String, language: String)?
 
-        func flush() {
+        mutating func flush() {
             guard !lines.isEmpty else { return }
             let text = lines.joined(separator: "\n")
             if let fence {
@@ -35,11 +83,11 @@ struct ReplyBlock: Identifiable {
                 blocks.append(ReplyBlock(id: start, content: .prose(text)))
             }
             quoting = false
-            lines.removeAll(keepingCapacity: true)
+            lines.removeAll()
         }
 
-        for (number, raw) in source.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).enumerated() {
-            let line = String(raw)
+        mutating func append(_ line: String) {
+            defer { number += 1 }
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if let open = fence {
                 if trimmed.hasPrefix(open.marker) && trimmed.allSatisfy({ $0 == open.marker.first }) {
@@ -48,7 +96,7 @@ struct ReplyBlock: Identifiable {
                 } else {
                     lines.append(line)
                 }
-                continue
+                return
             }
 
             if let first = trimmed.first, first == "`" || first == "~" {
@@ -58,7 +106,7 @@ struct ReplyBlock: Identifiable {
                     flush()
                     fence = (String(marker), String(info.split(whereSeparator: \.isWhitespace).first ?? ""))
                     start = number
-                    continue
+                    return
                 }
             }
 
@@ -67,7 +115,7 @@ struct ReplyBlock: Identifiable {
                 if lines.isEmpty { start = number }
                 quoting = true
                 lines.append(String(trimmed.dropFirst()).trimmingCharacters(in: .whitespaces))
-                continue
+                return
             }
             if quoting { flush() }
 
@@ -96,7 +144,34 @@ struct ReplyBlock: Identifiable {
                 lines.append(line)
             }
         }
-        flush()
-        return blocks
+    }
+}
+
+// Only diff totals need the offscreen lines of a folded source block.
+struct SourceOutline {
+    private(set) var lines: [Substring] = []
+    private(set) var additions = 0
+    private(set) var removals = 0
+    private(set) var truncated = false
+    private(set) var foldable = false
+
+    init(_ source: String, diff: Bool, expanded: Bool) {
+        var tail = source[...]
+        while true {
+            if lines.count == 16 {
+                foldable = true
+                truncated = !expanded
+                if !diff { break }
+            }
+            let end = tail.firstIndex(of: "\n") ?? tail.endIndex
+            let line = tail[..<end]
+            if !truncated { lines.append(line) }
+            if diff {
+                if line.hasPrefix("+") && !line.hasPrefix("+++") { additions += 1 }
+                if line.hasPrefix("-") && !line.hasPrefix("---") { removals += 1 }
+            }
+            guard end != tail.endIndex else { break }
+            tail = tail[tail.index(after: end)...]
+        }
     }
 }

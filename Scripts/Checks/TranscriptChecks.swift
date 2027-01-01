@@ -5,7 +5,7 @@ enum TranscriptChecks {
     static func main() async throws {
         try await NetworkChecks.verify()
         try await AgentChecks.verify()
-        try SkillChecks.verify()
+        try await SkillChecks.verify()
         try BotChecks.verify()
         try ProviderChecks.verify()
         try PluginChecks.verify()
@@ -25,6 +25,7 @@ enum TranscriptChecks {
         ~~~swift
         # Outside the prose parser
         """
+        verifyStreaming(input)
         let blocks = ReplyBlock.parse(input)
         guard blocks.count == 6, case .heading(2, "Title") = blocks[0].content,
               case .list("checked", "Review", 0) = blocks[1].content,
@@ -53,6 +54,29 @@ enum TranscriptChecks {
         precondition(delegation.children?.map(\.state) == [.completed, .interrupted])
         try verifyEditor()
         print("Transcript, tool history, legacy decoding and Swift file checks passed")
+    }
+
+    private static func verifyStreaming(_ input: String) {
+        let stream = ReplyBlock.Stream()
+        let sample = input + "\n~~~\n\nRésumé\n\n> مرحبا\n> 👩🏽‍💻\n\n---\n"
+        var growing = ""
+        for scalar in sample.unicodeScalars {
+            growing.unicodeScalars.append(scalar)
+            precondition(stream.blocks(for: growing) == ReplyBlock.parse(growing))
+        }
+        for text in ["a\rb", "a\r\nb", "a\r", "a\r\n", "", "# Other\nbody", "# Other\n> quote",
+                     "x\n\n~~~diff\n+hi\n---\n", "x\n\n~~~diff\n+hi\n---\n~~~", input] {
+            precondition(stream.blocks(for: text) == ReplyBlock.parse(text))
+        }
+        let patch = ["--- old", "+++ new"] + Array(repeating: "+added", count: 15) + ["-removed", ""]
+        let code = patch.joined(separator: "\n")
+        let folded = SourceOutline(code, diff: true, expanded: false)
+        precondition(folded.truncated && folded.lines.count == 16)
+        precondition(folded.additions == 15 && folded.removals == 1)
+        let full = SourceOutline(code, diff: true, expanded: true)
+        precondition(!full.truncated && full.lines.joined(separator: "\n") == code)
+        let plain = SourceOutline(code, diff: false, expanded: false)
+        precondition(plain.truncated && plain.lines == folded.lines && plain.additions == 0)
     }
 
     private static func verifyEditor() throws {

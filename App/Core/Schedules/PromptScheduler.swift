@@ -55,8 +55,8 @@ extension Workspace {
         // Advance missed repeats without replaying them or sending a burst on launch.
         let now = Date()
         if let index = data.schedules?.firstIndex(where: {
-            (!background || $0.background == true) && !$0.blocked && $0.paused != true && $0.frequency != nil && $0.frequency != .once && now.timeIntervalSince($0.date) >= $0.window
-        }), let expired = data.schedules?[index], let next = expired.next(after: now) {
+            (!background || $0.background == true) && $0.enabled && $0.repeating && $0.expired(at: now)
+        }), let expired = data.schedules?[index], let next = expired.occurrence(at: now) {
             data.schedules?[index] = next
             guard save() else { data.schedules?[index] = expired; return }
             updateReminder(expired)
@@ -112,12 +112,21 @@ extension Workspace {
 }
 
 extension Profiles {
-    var hasEligibleSchedules: Bool {
-        workspaces.contains { workspace in
-            workspace.data.schedules?.contains { item in
-                !item.blocked && (workspace.profile == current || item.background == true)
-            } == true
+    struct ScheduleWake: Equatable {
+        let profile: UUID
+        let date: Date
+    }
+
+    var scheduleWake: ScheduleWake? {
+        let now = Date()
+        var earliest: Date?
+        for session in workspaces {
+            for item in session.data.schedules ?? [] where session.profile == current || item.background == true {
+                guard item.pending(at: now) else { continue }
+                earliest = min(earliest ?? item.date, item.date)
+            }
         }
+        return earliest.map { ScheduleWake(profile: current, date: $0) }
     }
 }
 

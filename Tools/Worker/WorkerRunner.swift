@@ -80,7 +80,8 @@ extension WorkerStore {
         }
     }
 
-    func advance(_ job: WorkerJob, config: WorkerConfig) async throws {
+    func advance(_ job: WorkerJob, config: WorkerConfig,
+                 fetch: @Sendable (WorkerConfig, String) async throws -> WorkerConfig.Page = { try await $0.page($1) }) async throws {
         guard !stopped(job), job.model == config.model, job.destination == config.endpoint.absoluteString else { return }
         let prior = try events(job)
         if let last = prior.last {
@@ -97,17 +98,33 @@ extension WorkerStore {
         let event = WorkerEvent(id: UUID(), run: run, date: Date(), phase: .running, result: nil)
         let url = eventFile(job, run)
         try Self.write(event, to: url, exclusive: true)
+        // A pause before inference must leave the ordinal available for resume.
+        // Never release a claim once the provider could have received the request.
+        func releaseIfPaused() throws -> Bool {
+            guard paused(job), !stopped(job) else { return false }
+            let claim = try Self.read(WorkerEvent.self, url)
+            guard claim.id == event.id, claim.phase == .running else { return true }
+            try FileManager.default.removeItem(at: url)
+            return true
+        }
+        if try releaseIfPaused() { return }
         let previous = prior.last(where: { $0.phase == .completed && $0.result != "No change." })?.result
         let reply: String?
         do {
-            if stopped(job) || paused(job) { throw CancellationError() }
+            if stopped(job) { throw CancellationError() }
             if let address = job.page {
-                let fetched = try await config.page(address)
+                let fetched: WorkerConfig.Page
+                do { fetched = try await fetch(config, address) }
+                catch {
+                    if try releaseIfPaused() { return }
+                    throw error
+                }
+                if try releaseIfPaused() { return }
                 let file = folder(job.scope, job.id).appending(path: "digest")
                 if (try? Data(contentsOf: file)) == fetched.digest {
                     reply = "No change."
                 } else {
-                    guard !stopped(job), !paused(job) else { throw CancellationError() }
+                    guard !stopped(job) else { throw CancellationError() }
                     reply = try await config.reply(job, page: fetched, previous: previous)
                     try? fetched.digest.write(to: file, options: .atomic)
                 }
