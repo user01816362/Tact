@@ -16,8 +16,8 @@ enum ExecutionChecks {
             history = PerformanceSample(interval: interval, build: String(day), multipleVersions: false)
                 .replacing(in: history)
         }
-        precondition(history.map(\.build) == ["8", "7", "6", "5", "4", "3", "2"])
-        var corrected = history[0]
+        precondition(history.compactMap(\.build) == ["8", "7", "6", "5", "4", "3", "2"])
+        var corrected = PerformanceSample(interval: history[0].interval, build: nil, multipleVersions: false)
         corrected.hitchSeconds = 0.25
         corrected.animationSeconds = 0
         precondition(corrected.hitchMillisecondsPerSecond == nil)

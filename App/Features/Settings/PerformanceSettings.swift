@@ -40,8 +40,8 @@ private struct PerformanceDetails: View {
         LabeledContent("Report period", value: (sample.interval.start..<sample.interval.end).formatted(date: .abbreviated, time: .shortened))
         if sample.multipleVersions {
             Text("Includes multiple app versions")
-        } else {
-            LabeledContent("Build", value: sample.build)
+        } else if let build = sample.build {
+            LabeledContent("Build", value: build)
         }
         seconds("Foreground time", sample.foregroundSeconds)
         seconds("CPU time", sample.cpuSeconds)

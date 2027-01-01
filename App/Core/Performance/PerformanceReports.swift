@@ -48,8 +48,8 @@ final class PerformanceReports {
 
 private extension PerformanceSample {
     init(report: MetricReport) {
-        self.init(interval: report.timeRange, build: report.environment.applicationBuildVersion,
-                  multipleVersions: report.environment.includesMultipleApplicationVersions)
+        self.init(interval: report.timeRange, build: report.environment?.applicationBuildVersion,
+                  multipleVersions: report.environment?.includesMultipleApplicationVersions == true)
         // Shorter intervals overlap the daily entry. Summing them would double-count work.
         for result in report.intervalEntries.fullDayEntry.values {
             switch result {

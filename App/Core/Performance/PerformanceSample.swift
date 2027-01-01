@@ -2,7 +2,7 @@ import Foundation
 
 struct PerformanceSample: Codable, Identifiable, Equatable, Sendable {
     let interval: DateInterval
-    let build: String
+    let build: String?
     let multipleVersions: Bool
     var foregroundSeconds: Double?
     var cpuSeconds: Double?
