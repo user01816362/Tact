@@ -5,6 +5,7 @@ enum WorkspaceTab: Hashable {
 }
 
 enum WorkspacePresentation: Identifiable {
+    case proxySignIn
     case work
     case chooseAgent
     case files(Identity)
@@ -18,6 +19,7 @@ enum WorkspacePresentation: Identifiable {
 
     var id: String {
         switch self {
+        case .proxySignIn: return "proxy-sign-in"
         case .work: return "work"
         case .chooseAgent: return "choose-agent"
         case .access(let owner): return "permissions-\(owner.id)"
@@ -37,6 +39,7 @@ enum WorkspacePresentation: Identifiable {
     var selected: UUID?
     var newAgentID: UUID?
     let speech = ReplySpeech()
+    let proxyAccess = ProxyAccess()
     var repositories: [UUID: GitHubRepository] = [:]
     var terminals: [TerminalSession] = []
     var watchedHosts: [UUID: HostWatch] = [:]

@@ -5,6 +5,7 @@ struct ProviderSettings: View {
     @Environment(\.dismiss) private var dismiss
     var showsCancel = false
     @State private var editor: ConnectionEditor?
+    @State private var proxy = false
     @State private var removing: Provider?
 
     private struct ConnectionEditor: Identifiable {
@@ -25,6 +26,7 @@ struct ProviderSettings: View {
                                 ProviderLabel(provider: connection, selected: connection.endpoint == workspace.data.provider.endpoint)
                             }
                             .buttonStyle(.plain)
+                            .disabled(!workspace.canChangeConnections)
                             Button("Edit provider", systemImage: "info.circle") {
                                 editor = ConnectionEditor(value: connection, originalEndpoint: connection.endpoint)
                             }
@@ -33,7 +35,9 @@ struct ProviderSettings: View {
                             .frame(minWidth: 44, minHeight: 44)
                         }
                         .swipeActions(allowsFullSwipe: false) {
-                            Button("Delete", systemImage: "trash", role: .destructive) { removing = connection }
+                            if workspace.canChangeConnections {
+                                Button("Delete", systemImage: "trash", role: .destructive) { removing = connection }
+                            }
                         }
                     }
                 } header: {
@@ -53,13 +57,14 @@ struct ProviderSettings: View {
                     }
                 }
                 Button("Custom provider", systemImage: "server.rack") { add("") }
+                Button(workspace.proxyAccess.client == nil ? String(localized: "CLIProxyAPI sign-in") : String(localized: "Resume sign-in"),
+                       systemImage: "person.badge.key") { proxy = true }
             } header: {
                 Text("Add provider")
             } footer: {
                 Text("Use a compatible HTTPS chat endpoint. Credentials are kept in Keychain for this profile and endpoint.")
             }
         }
-        .disabled(workspace.running != nil)
         .navigationTitle("Providers")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -70,6 +75,12 @@ struct ProviderSettings: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
+        .sheet(isPresented: $proxy, onDismiss: {
+            if workspace.proxyAccess.minimized {
+                if workspace.presentation != nil { workspace.presentation = nil }
+                else if showsCancel { dismiss() }
+            }
+        }) { ProxySignIn() }
         .sheet(item: $editor) { item in
             NavigationStack { ProviderEditor(provider: item.value, original: item.originalEndpoint) }
         }

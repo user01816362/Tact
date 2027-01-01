@@ -15,7 +15,10 @@ struct ProviderEditor: View {
     @State private var catalog: [ModelInfo]?
     @State private var request: UUID?
 
-    private var token: String { key.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var token: String {
+        let value = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        return workspace.proxyAccess.client?.isManagementKey(value) == true ? "" : value
+    }
 
     private var normalized: Provider? {
         guard let url = Provider.chatEndpoint(provider.endpoint) else { return nil }
@@ -69,6 +72,9 @@ struct ProviderEditor: View {
                         if verifyLogin && (normalized?.service == .openRouter || normalized?.service == .huggingFace) { request = UUID() }
                         verifyLogin = false
                     }
+                if !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && token.isEmpty {
+                    Text("Use the chat API key here. Management keys cannot be used for chat.").foregroundStyle(.red)
+                }
                 Button("Verify") {
                     resetDiscovery()
                     request = UUID()
@@ -112,6 +118,9 @@ struct ProviderEditor: View {
             if normalized?.endpoint == ProviderService.openRouter.endpoint && !token.isEmpty {
                 ProviderCredits(token: token)
             }
+            if !workspace.canChangeConnections {
+                Text("Finish active replies before saving provider changes.").font(.footnote)
+            }
             Section("Requests") {
                 Toggle("Stream agent responses", isOn: Binding(
                     get: { provider.streamTools ?? true }, set: { provider.streamTools = $0 }
@@ -138,7 +147,7 @@ struct ProviderEditor: View {
                         dismiss()
                     } catch { errorMessage = error.localizedDescription }
                 }
-                .disabled(workspace.running != nil || token.isEmpty || request != nil || incompatible || normalized?.model.isEmpty != false)
+                .disabled(!workspace.canChangeConnections || token.isEmpty || request != nil || incompatible || normalized?.model.isEmpty != false)
             }
         }
         .sheet(isPresented: $hubLogin) {

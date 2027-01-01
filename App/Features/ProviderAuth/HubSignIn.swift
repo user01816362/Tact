@@ -3,6 +3,7 @@ import SwiftUI
 struct HubSignIn: View {
     @Environment(\.dismiss) private var dismiss
     @State private var client = ""
+    @State private var browser = false
     @State private var working = false
     @State private var code: HubLogin.Code?
     @State private var failed = false
@@ -16,7 +17,8 @@ struct HubSignIn: View {
                         .textInputAutocapitalization(.never).autocorrectionDisabled().disabled(working)
                     if let code {
                         Text(verbatim: code.user_code).font(.title2.monospaced()).textSelection(.enabled)
-                        Link("Authorize in browser", destination: code.verification_uri)
+                        Button("Authorize in browser", systemImage: "safari") { browser = true }
+                        Link("Open in default browser", destination: code.verification_uri)
                     }
                     if working { ProgressView() }
                     else { Button("Connect") { working = true }.disabled(client.isEmpty) }
@@ -24,6 +26,9 @@ struct HubSignIn: View {
                 } footer: {
                     Text("Use your own Hugging Face public OAuth client with device flow and inference-api access. Check the requested permissions in your browser. Sign in again when the token expires.")
                 }
+            }
+            .sheet(isPresented: $browser) {
+                if let code { AuthorizationBrowser(url: code.verification_uri).ignoresSafeArea() }
             }
             .navigationTitle("Hugging Face")
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
@@ -36,9 +41,11 @@ struct HubSignIn: View {
                     code = challenge
                     let key = try await HubLogin.exchange(challenge, client: client)
                     try Task.checkCancellation()
+                    browser = false
                     accept(key)
                     dismiss()
                 } catch {
+                    browser = false
                     code = nil
                     working = false
                     failed = true

@@ -27,8 +27,11 @@ struct WorkspaceView: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        .overlay { SignInDock() }
         .sheet(item: $workspace.presentation) { presentation in
             switch presentation {
+            case .proxySignIn:
+                ProxySignIn()
             case .work:
                 WorkSummary()
                     .presentationDetents([.medium, .large])

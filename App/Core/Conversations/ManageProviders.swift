@@ -1,9 +1,11 @@
 import Foundation
 
 extension Workspace {
+    var canChangeConnections: Bool { running == nil && parallelReplies.isEmpty }
+
     func saveConnection(_ value: Provider, token: String, replacing oldEndpoint: String?) throws {
-        guard running == nil, value.url != nil, !value.model.isEmpty,
-              !token.isEmpty, value.namespace == data.provider.namespace else { throw Provider.Failure.configuration }
+        guard canChangeConnections, value.url != nil, !value.model.isEmpty,
+              !token.isEmpty, proxyAccess.client?.isManagementKey(token) != true, value.namespace == data.provider.namespace else { throw Provider.Failure.configuration }
         var connections = data.connections
         guard !connections.contains(where: { $0.endpoint == value.endpoint && $0.endpoint != oldEndpoint }) else {
             throw ConnectionError.duplicate
@@ -31,14 +33,14 @@ extension Workspace {
     }
 
     func setDefault(_ provider: Provider) {
-        guard running == nil, data.connections.contains(provider) else { return }
+        guard canChangeConnections, data.connections.contains(provider) else { return }
         let previous = data
         data.replaceProviders([provider] + data.connections.filter { $0.endpoint != provider.endpoint })
         if !save() { data = previous }
     }
 
     func removeConnection(_ provider: Provider) throws {
-        guard running == nil, data.connections.contains(provider) else { throw Provider.Failure.changed }
+        guard canChangeConnections, data.connections.contains(provider) else { throw Provider.Failure.changed }
         let previous = data
         let key = try provider.key()
         try provider.save("")

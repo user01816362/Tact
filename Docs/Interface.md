@@ -108,7 +108,7 @@ Keep user names, original messages, file names, URLs and model IDs unchanged. St
 
 ### Profile, provider and storage settings
 
-Profile selection lives in Settings. Open Settings from Chat’s overflow menu, the Focus menu or Library. Settings opens separate screens for profile management, provider and model, dictation, operating systems, developer tools, notifications, and storage and usage. The operating system row opens its own catalog screen with distribution, version, source and download controls. Provider settings separate endpoint credentials from model discovery. Tool approval displays the requesting identity, ID, action and arguments. Entering a reason replaces the normal decisions with **Deny with feedback**.
+Profile selection lives in Settings. Open Settings from Chat’s overflow menu, the Focus menu or Library. Settings opens separate screens for profile management, provider and model, dictation, operating systems, developer tools, notifications, and storage and usage. The operating system row opens its own catalog screen with distribution, version, source and download controls. Provider settings separate endpoint credentials from model discovery. See [provider sign-in](ProviderAuth.md) for browser return, device codes and proxy account controls. Tool approval displays the requesting identity, ID, action and arguments. Entering a reason replaces the normal decisions with **Deny with feedback**.
 
 ## 3. Visual and interaction rules
 

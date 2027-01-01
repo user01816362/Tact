@@ -69,6 +69,20 @@ enum NetworkClient {
         return bytes
     }
 
+    // Keep the management key on the original HTTPS origin. Never retry a state change.
+    static func management(_ request: URLRequest) async throws -> Data {
+        let (stream, response) = try await session.bytes(for: request)
+        defer { stream.task.cancel() }
+        guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        guard (200...299).contains(http.statusCode) else { throw HTTPFailure(http) }
+        var data = Data()
+        for try await byte in stream {
+            guard data.count < 2_097_152 else { throw URLError(.dataLengthExceedsMaximum) }
+            data.append(byte)
+        }
+        return data
+    }
+
     // Device authorization reports pending and slow_down as OAuth errors on HTTP 400.
     static func deviceResponse(_ request: URLRequest) async throws -> Data {
         guard request.url?.absoluteString == "https://huggingface.co/oauth/token" else { throw URLError(.badURL) }

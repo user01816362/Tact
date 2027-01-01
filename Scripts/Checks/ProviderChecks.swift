@@ -2,6 +2,7 @@ import Foundation
 
 enum ProviderChecks {
     static func verify() throws {
+        try ProviderAuthChecks.verify()
         var ctc = CTCDecoder(vocabulary: ["", "a", "ب"])
         for index in [0, 1, 1, 0, 1, 2, 2, 0] { try ctc.append(index) }
         precondition(ctc.text == "aaب")

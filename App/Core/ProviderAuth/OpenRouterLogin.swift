@@ -4,7 +4,22 @@ import Foundation
 struct OpenRouterLogin: Sendable {
     private let verifier = UUID().uuidString + UUID().uuidString
 
-    // OpenRouter's manual-code flow avoids depending on a signed associated domain.
+    // The unguessable callback path binds the browser reply to this PKCE transaction.
+    let callback = URL(string: "http://127.0.0.1:\(Int.random(in: 49152...65535))/oauth/\(UUID().uuidString)")!
+
+    var browserURL: URL {
+        start.appending(queryItems: [.init(name: "callback_url", value: callback.absoluteString)])
+    }
+
+    func returnedCode(_ input: String) -> String? {
+        guard input.hasPrefix(callback.absoluteString + "?"), input.utf8.count < 8192,
+              let parts = URLComponents(string: input, encodingInvalidCharacters: false), parts.fragment == nil,
+              let items = parts.queryItems, !items.contains(where: { $0.name == "error" }) else { return nil }
+        let codes = items.filter { $0.name == "code" }
+        guard codes.count == 1, let code = codes[0].value, (try? request(code: code)) != nil else { return nil }
+        return code
+    }
+
     var start: URL {
         let challenge = Data(SHA256.hash(data: Data(verifier.utf8))).base64EncodedString()
             .replacingOccurrences(of: "+", with: "-")
