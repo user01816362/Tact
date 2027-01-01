@@ -11,6 +11,8 @@ import Observation
     private(set) var refreshed: Date?
     private(set) var deadline: Date?
     private(set) var retryAt: Date?
+    private(set) var awaitingAdoption = false
+    private(set) var quotaBlocked = false
     private(set) var completed = false
     private(set) var busy = false
     private(set) var submitted = false
@@ -92,6 +94,7 @@ import Observation
         let id = generation
         busy = true
         completed = false
+        quotaBlocked = false
         submitted = false
         message = nil
         defer { if generation == id { busy = false } }
@@ -144,6 +147,11 @@ import Observation
             let status = try await client.read(.status(state), as: ProxyStatus.self)
             guard generation == id, challenge?.state == state else { return }
             if status.status == "wait" { return }
+            if status.awaitingAdoption {
+                submitted = true
+                awaitingAdoption = true
+                return
+            }
             guard let end = self.deadline, end > .now else {
                 cancel()
                 message = String(localized: "Sign-in expired. Start again.")
@@ -151,7 +159,9 @@ import Observation
             }
             challenge = nil
             self.deadline = nil
+            awaitingAdoption = false
             completed = status.ready
+            quotaBlocked = completed && status.quota_blocked == true
             if completed { readings.removeAll(); await refresh() }
             else { message = String(localized: "The proxy did not confirm an active account.") }
         } catch {
@@ -177,6 +187,7 @@ import Observation
 
     func cancel() {
         let state = challenge?.state
+        awaitingAdoption = false
         polling?.cancel()
         polling = nil
         challenge = nil
@@ -199,6 +210,7 @@ import Observation
         minimized = false
         completed = false
         busy = false
+        quotaBlocked = false
         provider = ""
     }
 }

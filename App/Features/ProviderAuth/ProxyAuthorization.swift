@@ -17,7 +17,7 @@ struct ProxyAuthorization: View {
             }
             if !access.submitted {
                 Button("Open sign-in page", systemImage: "safari", action: launch)
-                    .disabled(opening || access.busy)
+                    .disabled(opening || !access.available)
                 Text(verbatim: challenge.url.host ?? "").font(.caption).foregroundStyle(.secondary)
                 Link("Open in default browser", destination: challenge.url)
                 if challenge.redirect != nil && challenge.flow != "device" {
@@ -29,10 +29,11 @@ struct ProxyAuthorization: View {
                             pasted = ""
                             Task { await access.submit(input) }
                         }
-                        .disabled(pasted.isEmpty || access.busy)
+                        .disabled(pasted.isEmpty || !access.available)
                     }
                 }
             }
+            if access.awaitingAdoption { Text("Account saved. Waiting for the proxy to activate it.") }
             if let date = access.deadline {
                 LabeledContent("Waiting for confirmation") { Text(date, style: .timer).monospacedDigit() }
             }
@@ -54,7 +55,7 @@ struct ProxyAuthorization: View {
             manual = !ready
             showing = ready
         } accept: { input in
-            guard access.challenge?.state == challenge.state, challenge.code(from: input) != nil else { return false }
+            guard access.available, !access.submitted, access.challenge?.state == challenge.state, challenge.code(from: input) != nil else { return false }
             showing = false
             receiver.stop()
             Task { await access.submit(input) }

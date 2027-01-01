@@ -1,6 +1,8 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Account saved. Waiting for the proxy to activate it.": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"حُفظ الحساب. بانتظار تفعيله من الخادم الوسيط."}}}},
+    "Connected with a quota limit": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"متصل مع وجود قيد على الحصة"}}}},
     "Resets": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"موعد التجديد"}}}},
     "Remaining": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"المتبقي"}}}},
     "Subscription": {"extractionState":"manual","localizations":{"ar":{"stringUnit":{"state":"translated","value":"الاشتراك"}}}},

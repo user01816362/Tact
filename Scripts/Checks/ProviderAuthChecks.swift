@@ -61,6 +61,10 @@ enum ProviderAuthChecks {
         let received = Date()
         precondition(report.files.first?.cooldowns?.first?.deadline(received: received) == received.addingTimeInterval(45))
         precondition(report.files.first?.quota?.signals?["remaining"] == "10")
+        let adopting = try decoder.decode(ProxyStatus.self, from: Data(#"{"status":"ok","saved":true,"adopted":false}"#.utf8))
+        precondition(adopting.awaitingAdoption && !adopting.ready)
+        let blocked = try decoder.decode(ProxyStatus.self, from: Data(#"{"status":"ok","saved":true,"adopted":true,"quota_blocked":true}"#.utf8))
+        precondition(!blocked.awaitingAdoption && blocked.ready && blocked.quota_blocked == true)
         for value in [#"{"status":"wait"}"#, #"{"status":"ok","saved":false}"#, #"{"status":"ok","adopted":false}"#] {
             let status = try JSONDecoder().decode(ProxyStatus.self, from: Data(value.utf8))
             precondition(!status.ready)

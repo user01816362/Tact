@@ -59,5 +59,12 @@ struct ProxyStatus: Decodable {
     let saved: Bool?
     let adopted: Bool?
     let requires_sign_in: Bool?
+    let quota_blocked: Bool?
+    let adoption_error: String?
+
+    // The server can persist a grant before its running process adopts it.
+    var awaitingAdoption: Bool {
+        status == "ok" && saved == true && adopted == false && adoption_error == nil && requires_sign_in != true
+    }
     var ready: Bool { status == "ok" && saved != false && adopted != false && requires_sign_in != true }
 }

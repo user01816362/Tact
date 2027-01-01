@@ -13,7 +13,7 @@ struct SignInDock: View {
                     workspace.presentation = .proxySignIn
                 } label: {
                     Label(access.completed ? String(localized: "Account connected") : String(localized: "Resume sign-in"),
-                          systemImage: access.completed ? "checkmark.circle.fill" : "person.badge.key")
+                          systemImage: access.quotaBlocked ? "clock" : (access.completed ? "checkmark.circle.fill" : "person.badge.key"))
                         .labelStyle(.iconOnly)
                         .frame(width: 44, height: 44)
                 }

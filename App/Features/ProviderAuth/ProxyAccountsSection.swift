@@ -95,6 +95,7 @@ private struct ProxyAccountRow: View {
                 Text(verbatim: account.provider ?? "—").font(.caption).foregroundStyle(.secondary)
                 if account.disabled == true { Text("Disabled") }
                 else if account.requires_sign_in == true { Text("Sign in again") }
+                else if account.recovery_stage == "quota_blocked" { Text("Connected with a quota limit") }
                 else if account.unavailable == true { Text("Unavailable") }
             }
         }

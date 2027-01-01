@@ -18,7 +18,11 @@ struct ProxySignIn: View {
                 if let client = access.client {
                     Section {
                         Text(verbatim: client.origin.absoluteString).font(.callout.monospaced())
-                        if access.completed { Label("Account connected", systemImage: "checkmark.circle") }
+                        if access.quotaBlocked {
+                            Label("Connected with a quota limit", systemImage: "clock.badge.exclamationmark")
+                        } else if access.completed {
+                            Label("Account connected", systemImage: "checkmark.circle")
+                        }
                         Button("Configure chat provider", systemImage: "bubble.left") { editor = true }
                             .disabled(access.refreshed == nil || access.challenge != nil || !workspace.canChangeConnections)
                     } footer: {
