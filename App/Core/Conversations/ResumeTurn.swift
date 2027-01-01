@@ -20,7 +20,7 @@ extension Workspace {
         guard data.bot(agent.id)?.paused != true else { return }
         guard !data.chats.contains(where: { parallelReplies[$0.id] != nil && $0.agent.id == agent.id }) else { return }
         let provider = data.provider(for: agent.id)
-        guard provider.endpoint == state.endpoint, provider.model == turn.model, provider.effort == turn.effort,
+        guard turn.skillVersion == skill(for: agent.id, prompt: turn.prompt)?.id, provider.endpoint == state.endpoint, provider.model == turn.model, provider.effort == turn.effort,
               turn.imageIDs == nil || provider.selectedModel?.allowsImages != false,
               state.canResume(with: agent) else {
             issue = Provider.Failure.changed.localizedDescription

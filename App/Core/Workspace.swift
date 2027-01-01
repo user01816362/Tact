@@ -80,6 +80,18 @@ enum WorkspacePresentation: Identifiable {
     var parallelReplies: [UUID: Task<Void, Never>] = [:]
     var recentWork: [WorkReceipt] = []
     var running: UUID?
+    var reasoningSince: [UUID: Date] = [:]
+
+    func reasoningObserver(_ id: UUID) -> @Sendable (Bool) async -> Void {
+        { [weak self] active in
+            await self?.setReasoning(active, id: id)
+        }
+    }
+
+    private func setReasoning(_ active: Bool, id: UUID) {
+        reasoningSince[id] = active ? .now : nil
+    }
+
     var preparingTools: [UUID: Int] = [:]
     var retry: RetryNotice?
     var pendingReviews: [PendingReview] = []
@@ -170,7 +182,7 @@ enum WorkspacePresentation: Identifiable {
             if let running { recordWork(in: running, status: status) }
             notify("Task " + status.lowercased())
         }
-        if let running { preparingTools[running] = nil }
+        if let running { preparingTools[running] = nil; reasoningSince[running] = nil }
         retry = nil
         activeSpeakers.removeAll()
         running = nil

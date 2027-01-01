@@ -1,5 +1,19 @@
 import SwiftUI
 
+struct ReasoningProgress: View {
+    let since: Date
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ProgressView().controlSize(.small)
+            Text("Thinking")
+            Text(since, style: .timer).monospacedDigit()
+        }
+        .font(.subheadline).foregroundStyle(.secondary)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct RetryStatus: View {
     let notice: RetryNotice
 
@@ -26,6 +40,8 @@ struct TurnProgressView: View {
             let retry = chat.flatMap { $0 == workspace.running ? workspace.retry : workspace.parallelRetries[$0] }
             if let retry {
                 RetryStatus(notice: retry)
+            } else if let chat, let since = workspace.reasoningSince[chat] {
+                ReasoningProgress(since: since)
             } else if let chat, let count = workspace.preparingTools[chat], count > 0 {
                 ProgressView {
                     LabeledContent("Preparing tools", value: count.formatted())

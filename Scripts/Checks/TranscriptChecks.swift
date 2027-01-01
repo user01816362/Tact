@@ -5,6 +5,7 @@ enum TranscriptChecks {
     static func main() async throws {
         try await NetworkChecks.verify()
         try await AgentChecks.verify()
+        try SkillChecks.verify()
         try BotChecks.verify()
         try ProviderChecks.verify()
         try PluginChecks.verify()

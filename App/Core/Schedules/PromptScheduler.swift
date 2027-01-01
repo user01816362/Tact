@@ -2,13 +2,19 @@ import Foundation
 
 extension Workspace {
     func schedule(_ prompt: String, for owner: Identity, at date: Date, frequency: ScheduledPrompt.Frequency = .once,
-                  background: Bool = false, replacing id: UUID? = nil) -> Bool {
+                  background: Bool = false, reads: Bool = false, replacing id: UUID? = nil) -> Bool {
         let provider = data.provider(for: owner.id)
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let agent = owner.resolve(in: data), !provider.model.isEmpty, date > Date(),
               (1...8192).contains(text.utf8.count), data.bot(owner.id)?.paused != true else { return false }
+        let selected = skill(for: owner.id, prompt: text)
+        guard SkillDocument.command(text) == nil || selected != nil else {
+            issue = String(localized: "Choose an enabled skill for this identity.")
+            return false
+        }
+        guard !reads || (selected == nil && agent.supportsScheduledReads && provider.selectedModel?.allowsTools == true) else { return false }
         let item = ScheduledPrompt(owner: owner.id, bot: owner.isBot, instructions: agent.instructions,
-                                   endpoint: provider.endpoint, model: provider.model, prompt: text, date: date, frequency: frequency, background: background)
+                                   endpoint: provider.endpoint, model: provider.model, prompt: text, date: date, frequency: frequency, skillVersion: selected?.id, workspaceReads: reads, background: background)
         let previous = data.schedules
         let old = previous?.first { $0.id == id && $0.owner == owner.id }
         guard id == nil || old != nil else { return false }
@@ -23,6 +29,20 @@ extension Workspace {
         return false
     }
 
+    func pauseSchedule(_ id: UUID, paused: Bool) {
+        guard let index = data.schedules?.firstIndex(where: { $0.id == id }),
+              let old = data.schedules?[index] else { return }
+        var updated = old
+        updated.paused = paused
+        if !paused, updated.date < .now {
+            updated.date = updated.next(after: .now)?.date ?? Date.now.addingTimeInterval(60)
+        }
+        data.schedules?[index] = updated
+        guard save() else { data.schedules?[index] = old; return }
+        updateReminder(updated)
+        BackgroundPrompts.refresh()
+    }
+
     func cancelSchedule(_ id: UUID) {
         let previous = data.schedules
         data.schedules?.removeAll { $0.id == id }
@@ -35,7 +55,7 @@ extension Workspace {
         // Advance missed repeats without replaying them or sending a burst on launch.
         let now = Date()
         if let index = data.schedules?.firstIndex(where: {
-            (!background || $0.background == true) && !$0.blocked && $0.frequency != nil && $0.frequency != .once && now.timeIntervalSince($0.date) >= $0.window
+            (!background || $0.background == true) && !$0.blocked && $0.paused != true && $0.frequency != nil && $0.frequency != .once && now.timeIntervalSince($0.date) >= $0.window
         }), let expired = data.schedules?[index], let next = expired.next(after: now) {
             data.schedules?[index] = next
             guard save() else { data.schedules?[index] = expired; return }
@@ -52,14 +72,22 @@ extension Workspace {
         let provider = data.provider(for: item.owner)
         guard let owner = data.identity(for: item.owner), owner.isBot == item.bot,
               var agent = owner.resolve(in: data), agent.instructions == item.instructions,
-              data.bot(item.owner)?.paused != true, provider.endpoint == item.endpoint,
+              data.bot(item.owner)?.paused != true,
+              item.skillVersion == skill(for: item.owner, prompt: item.prompt)?.id,
+              SkillDocument.command(item.prompt) == nil || item.skillVersion != nil,
+              item.workspaceReads != true || (item.skillVersion == nil && agent.supportsScheduledReads && provider.selectedModel?.allowsTools == true), provider.endpoint == item.endpoint,
               provider.model == item.model, (try? provider.key().isEmpty) == false else {
             data.schedules?[index].blocked = true
             save()
             return
         }
         guard !data.chats.contains(where: { $0.id == item.id }) else { return }
-        agent.access = .off
+        if item.workspaceReads == true {
+            agent.pluginServers = nil
+            agent.extraGrants = []
+            agent.disabledTools = Set(ToolSpec.available.map(\.id)).subtracting(["list_files", "read_file"])
+                .union(agent.disabledTools ?? [])
+        } else { agent.access = .off }
         let chat = Conversation(id: item.id, bot: item.bot, botID: item.bot ? item.owner : nil, agent: agent)
         // Both paths save the queue removal and the new turn together before the first request.
         let previous = data.schedules
@@ -89,6 +117,14 @@ extension Profiles {
             workspace.data.schedules?.contains { item in
                 !item.blocked && (workspace.profile == current || item.background == true)
             } == true
+        }
+    }
+}
+
+extension Agent {
+    var supportsScheduledReads: Bool {
+        access == .automatic && ["list_files", "read_file"].allSatisfy { operation in
+            !requiresReview(operation) && permittedTools.contains { $0.id == operation }
         }
     }
 }

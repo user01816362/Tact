@@ -8,6 +8,7 @@ struct HostJobs: View {
     @State private var report: WorkerReport?
     @State private var page: String?
     @State private var prompt = ""
+    @State private var minutes = 60
     @State private var runs = 1
     @State private var continuous = false
     @State private var carry = false
@@ -43,7 +44,8 @@ struct HostJobs: View {
                 if let agent = owner.resolve(in: workspace.data), workspace.data.bot(owner.id)?.paused != true {
                     let job = WorkerJob(scope: scope, destination: report.destination, model: report.model,
                                         instructions: agent.instructions, prompt: prompt, runs: runs, page: page, continuous: continuous,
-                                        carry: (continuous || runs > 1) && carry)
+                                        carry: (continuous || runs > 1) && carry,
+                                        intervalMinutes: report.deploymentControls == true ? minutes : nil)
                     Section {
                         if !report.pages.isEmpty {
                             Picker("Watch for changes", selection: $page) {
@@ -53,16 +55,23 @@ struct HostJobs: View {
                                 }
                             }
                             if page != nil {
-                                Text("The Mac reads the approved public URL each hour and sends the first 12 KB to the provider on the first check and when the content changes.")
+                                Text("The Mac reads the approved public URL at each check and sends the first 12 KB to the provider on the first check and when the content changes.")
                             }
                         }
                         TextField("Task", text: $prompt, axis: .vertical).lineLimit(2...8)
-                        Toggle("Repeat hourly until stopped", isOn: $continuous)
+                        Toggle("Repeat until stopped", isOn: $continuous)
+                        if report.deploymentControls == true && (continuous || runs > 1) {
+                            Picker("Interval", selection: $minutes) {
+                                ForEach(WorkerJob.intervals, id: \.self) { value in
+                                    Text(Duration.seconds(value * 60).formatted(.units(allowed: [.hours, .minutes]))).tag(value)
+                                }
+                            }
+                        }
                         if continuous {
                             Text("Ongoing charges may apply. The host retains the latest 24 results.")
                         } else {
                             Stepper(value: $runs, in: 1...24) {
-                                LabeledContent("Hourly runs", value: runs.formatted())
+                                LabeledContent("Runs", value: runs.formatted())
                             }
                         }
                         if continuous || runs > 1 { Toggle("Continue from the previous result", isOn: $carry) }
@@ -79,6 +88,15 @@ struct HostJobs: View {
                     Section {
                         WorkerHistory(job: job, scope: scope, login: login)
                         if !stale && !job.stopped && (job.continuous || (job.last?.run ?? 0) < job.runs) {
+                            if let paused = job.paused {
+                                if let minutes = job.intervalMinutes {
+                                    LabeledContent("Interval", value: Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes])))
+                                }
+                                Button(paused ? String(localized: "Resume deployment") : String(localized: "Pause deployment")) {
+                                    Task { await send(.pause(scope, job.id, !paused)) }
+                                }
+                                .disabled(paused && workspace.data.bot(owner.id)?.paused == true)
+                            }
                             Button("Stop future runs", role: .destructive) {
                                 Task { await send(.stop(scope, job.id)) }
                             }
@@ -107,7 +125,8 @@ struct HostJobs: View {
             }
         } message: { job in
             Text(verbatim: [login.label, job.destination, job.model, job.page ?? "", job.instructions, job.prompt,
-                            job.continuous == true ? String(localized: "Repeat hourly until stopped") : String(localized: "Hourly runs") + " · " + job.runs.formatted(),
+                            job.continuous == true ? String(localized: "Repeat until stopped") : String(localized: "Runs") + " · " + job.runs.formatted(),
+                            Duration.seconds((job.intervalMinutes ?? 60) * 60).formatted(.units(allowed: [.hours, .minutes])),
                             job.carry == true ? String(localized: "Continue from the previous result") : "",
                             String(localized: "The host stores this text and sends it to the provider. No tools or chat history are included. Charges may apply.")].joined(separator: "\n"))
         }

@@ -5,6 +5,8 @@ struct GroupChat: View {
     let id: UUID
     var focus: UUID? = nil
     @State private var spaceRoom: BotRoom?
+    @State private var assigning = false
+    @State private var sharedTools = false
     @State private var exporting = false
     @State private var inbox = false
     @State private var editing = false
@@ -69,7 +71,7 @@ struct GroupChat: View {
                 .openMessage(focus, using: reader)
                 .scrollDismissesKeyboard(.interactively)
                 .chatComposer {
-                    GroupComposer(room: room, draft: Binding(
+                    GroupComposer(room: room, sharedTools: sharedTools, draft: Binding(
                         get: { workspace.groupDrafts[id] ?? GroupDraft() },
                         set: { workspace.groupDrafts[id] = $0 }
                     ))
@@ -99,6 +101,9 @@ struct GroupChat: View {
                     Button("Group inbox", systemImage: pending ? "tray.full.fill" : "tray") { inbox = true }
                 }
                 ToolbarOverflowMenu {
+                    Button("Peer review", systemImage: "checklist") { assigning = true }
+                        .disabled(workspace.running != nil || room.members.count < 2)
+                    Toggle("Shared tools", isOn: $sharedTools)
                     Button("Shared space", systemImage: "square.and.pencil") { spaceRoom = room }
                     Button("Share messages", systemImage: "square.and.arrow.up") { exporting = true }
                     Button("Edit group", systemImage: "person.2") { editing = true }
@@ -114,6 +119,7 @@ struct GroupChat: View {
                 GroupTaskView(roomID: id, taskID: task, showsGroupLink: false)
             }
             .navigationDestination(isPresented: $inbox) { GroupInbox(id: id) }
+            .sheet(isPresented: $assigning) { TeamAssignment(room: room) }
             .sheet(item: $spaceRoom) { SharedSpaceEditor(room: $0) }
             .sheet(isPresented: $exporting) {
                 NavigationStack { GroupExport(room: room) }

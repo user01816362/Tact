@@ -58,10 +58,20 @@ struct IdentityProfile: View {
                     } label: {
                         Label("Scheduled messages", systemImage: "calendar.badge.clock")
                     }
+                    if owner.isBot, let login = workspace.ssh[owner.id], case .host = login.shell {
+                        NavigationLink { HostJobs(owner: owner, login: login).id(login.id) } label: {
+                            Label("Deployments", systemImage: "server.rack")
+                        }
+                    }
                     NavigationLink {
                         SSHConsole(owner: owner)
                     } label: {
                         Label("SSH console", systemImage: "terminal")
+                    }
+                    NavigationLink {
+                        SkillLibraryView(owner: owner.id)
+                    } label: {
+                        LabeledContent("Skills", value: workspace.skills(for: owner.id).filter(\.enabled).count.formatted())
                     }
                     NavigationLink {
                         PluginsView(id: owner.id)

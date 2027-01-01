@@ -13,25 +13,25 @@ extension Provider {
     }
 
     @discardableResult
-    func stream(_ messages: [[String: String]], images: [ImageAttachment] = [], observe: RetryObserver? = nil,
+    func stream(_ messages: [[String: String]], images: [ImageAttachment] = [], observe: RetryObserver? = nil, reasoning: (@Sendable (Bool) async -> Void)? = nil,
                 receive: @Sendable (String) async -> Void) async throws -> TokenUsage? {
         let body = try payload(history: messages, images: images)
-        let result = try await completion(body, observe: observe, receive: receive)
+        let result = try await completion(body, observe: observe, reasoning: reasoning, receive: receive)
         guard result.calls.isEmpty else { throw Failure.incomplete }
         return result.usage
     }
 
     func completion(_ body: Data, observe: RetryObserver?,
-                    preparing: (@Sendable (Int) async -> Void)? = nil,
+                    reasoning: (@Sendable (Bool) async -> Void)? = nil, preparing: (@Sendable (Int) async -> Void)? = nil,
                     receive: @Sendable (String) async -> Void) async throws -> ModelReply {
         let request = try request(body: body)
         let (bytes, response) = try await NetworkClient.open(request, observe: observe)
         defer { bytes.task.cancel() }
-        return try await Self.readReply(bytes.lines, mimeType: response.mimeType, preparing: preparing, receive: receive)
+        return try await Self.readReply(bytes.lines, mimeType: response.mimeType, reasoning: reasoning, preparing: preparing, receive: receive)
     }
 
     static func readReply<Lines: AsyncSequence>(_ lines: Lines, mimeType: String?,
-                                                  preparing: (@Sendable (Int) async -> Void)? = nil,
+                                                  reasoning: (@Sendable (Bool) async -> Void)? = nil, preparing: (@Sendable (Int) async -> Void)? = nil,
                                                   receive: @Sendable (String) async -> Void) async throws -> ModelReply
     where Lines.Element == String {
         var buffer = CompletionBuffer()
@@ -55,8 +55,10 @@ extension Provider {
                 let value = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
                 if value == "[DONE]" { done = true; break }
                 if value.isEmpty { continue }
+                let thinking = buffer.reasoningActive
                 let count = buffer.preparingCount
                 batch += try buffer.consume(Data(value.utf8))
+                if thinking != buffer.reasoningActive { await reasoning?(buffer.reasoningActive) }
                 if buffer.preparingCount != count { await preparing?(buffer.preparingCount) }
                 if !batch.isEmpty && (batch.utf8.count >= 1024 || ContinuousClock.now - lastFlush >= .milliseconds(50)) {
                     await receive(batch)

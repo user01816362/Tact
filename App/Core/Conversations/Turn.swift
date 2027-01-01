@@ -25,6 +25,7 @@ struct Turn: Identifiable, Codable {
     var lastRequest: TokenUsage?
     var imageIDs: [UUID]?
     var guidance: [String]?
+    var skillVersion: UUID?
     var duration: TimeInterval?
 
     var usage: TokenUsage? { TokenUsage.sum(reports ?? []) }

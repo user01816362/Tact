@@ -12,7 +12,7 @@ extension Workspace {
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
         center.removeDeliveredNotifications(withIdentifiers: [identifier])
         guard data.notifications == true, data.scheduleAlerts == true,
-              data.schedules?.contains(where: { $0.id == item.id && !$0.blocked }) == true,
+              data.schedules?.contains(where: { $0.id == item.id && !$0.blocked && $0.paused != true }) == true,
               item.date.timeIntervalSinceNow > 0 else { return }
         let content = UNMutableNotificationContent()
         content.title = data.privateAlerts == true ? "Tact" : noticeName

@@ -5,6 +5,7 @@ struct GroupComposer: View {
     @Environment(Workspace.self) private var workspace
     @Environment(\.dynamicTypeSize) private var typeSize
     let room: BotRoom
+    let sharedTools: Bool
     @Binding var draft: GroupDraft
     @State private var choosing = false
 
@@ -92,7 +93,7 @@ struct GroupComposer: View {
     private func send() {
         guard workspace.running == nil, !text.isEmpty else { return }
         workspace.discuss(roomID: room.id, text: text, targets: draft.targets,
-                          replyingTo: draft.replyingTo, retry: nil, rounds: draft.rounds)
+                          replyingTo: draft.replyingTo, retry: nil, rounds: draft.rounds, tools: sharedTools)
         if workspace.running == room.id {
             draft.text = ""
             draft.replyingTo = nil

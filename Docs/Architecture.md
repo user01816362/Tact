@@ -27,7 +27,7 @@ Figure 1 shows which path can invoke a tool.
 ```mermaid
 flowchart TD
     accTitle: Request paths by conversation type
-    accDescr: Groups use text responses. Direct requests can call tools when the saved policy permits it.
+    accDescr: Groups can use scoped shared reads. Direct requests can call tools when the saved policy permits it.
     A[Workspace] --> B{Conversation}
     B -->|Group| C[Select branch and speaker]
     C --> D[Stream reply]
@@ -48,6 +48,8 @@ flowchart TD
 Direct tasks accept up to eight tool calls per model response and ten rounds. A cancellation prevents subsequent work. Completed writes remain in place. See [AgentRun.swift](../App/Core/Tools/AgentRun.swift) and [Delegation.swift](../App/Core/Tools/Delegation.swift).
 
 ## Trace a group reply
+
+[Team review](../App/Core/Groups/TeamWorkflow.swift) pairs a writer with another bot and records each stage on its message. The [shared tool loop](../App/Core/Groups/GroupTools.swift) handles only discussion search and shared notes. It cannot dispatch private tools. See [skills and team tasks](SkillsAndTeams.md).
 
 **Table 1. Local group record identifiers in [BotRoom.swift](../App/Core/Groups/BotRoom.swift).**
 

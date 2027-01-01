@@ -23,7 +23,7 @@ struct HostSnapshot {
         }
         running = report.jobs.count { $0.last?.phase == .running }
         queued = report.jobs.count {
-            !$0.stopped && $0.last?.phase != .running && ($0.continuous || ($0.last?.run ?? 0) < $0.runs)
+            !$0.stopped && $0.paused != true && $0.last?.phase != .running && ($0.continuous || ($0.last?.run ?? 0) < $0.runs)
         }
         failed = report.jobs.count { $0.last?.phase == .failed || $0.last?.phase == .interrupted }
     }
@@ -34,7 +34,7 @@ extension WorkerReport {
         version == 1 && scope == expected &&
             Set(jobs.map(\.id)).count == jobs.count && Set(pages).count == pages.count &&
             jobs.allSatisfy { job in
-                guard (1...24).contains(job.runs) else { return false }
+                guard WorkerJob.intervals.contains(job.intervalMinutes ?? 60), (1...24).contains(job.runs) else { return false }
                 guard let event = job.last else { return true }
                 return event.run > 0 && (job.continuous || event.run <= job.runs) && event.result == nil
             }

@@ -3,6 +3,21 @@ import Foundation
 enum GroupChecks {
     @discardableResult
     static func verify() throws -> BotRoom {
+        precondition(TeamStage.verdict("APPROVE\nReady") == .approve)
+        precondition(TeamStage.verdict("REVISE\nMissing tests") == .revise)
+        precondition(TeamStage.verdict("Do not APPROVE") == .undecided)
+        let sample = RoomMessage(task: UUID(), author: nil, speaker: "Test", parent: nil,
+                                 retryOf: nil, body: "Shared findings")
+        var incomplete = sample
+        incomplete.state = "Failed"
+        incomplete.body = "Shared secret"
+        let matches = RoomMessage.search("shared", in: [sample, incomplete])
+        precondition(matches.contains("findings") && !matches.contains("secret"))
+        var timer = ScheduledPrompt(owner: UUID(), bot: true, instructions: "", endpoint: "", model: "",
+                                    prompt: "Check", date: Date(timeIntervalSince1970: 0), frequency: .hourly)
+        timer.paused = true
+        precondition(!timer.eligible(at: Date(timeIntervalSince1970: 5)))
+        precondition(timer.next(after: Date(timeIntervalSince1970: 7300))?.date == Date(timeIntervalSince1970: 10800))
         var space = SharedSpace()
         precondition(space.publish("Initial", replacing: nil))
         precondition(!space.publish("Stale", replacing: nil))

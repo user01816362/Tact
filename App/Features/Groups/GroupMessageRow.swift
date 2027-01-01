@@ -58,6 +58,7 @@ struct GroupMessageRow: View {
                 .accessibilityLabel("Actions for message from \(message.displaySpeaker)")
             }
 
+            TeamReceipt(room: roomID, message: message, open: onOpenParent)
             if let parent {
                 Button {
                     onOpenParent(parent.id)
@@ -72,6 +73,8 @@ struct GroupMessageRow: View {
 
             if message.state == "Running", let retry = workspace.retry {
                 RetryStatus(notice: retry)
+            } else if message.state == "Running", let since = workspace.reasoningSince[roomID] {
+                ReasoningProgress(since: since)
             } else if message.state != "Completed" {
                 StatusLabel(
                     title: message.failure ?? message.state,

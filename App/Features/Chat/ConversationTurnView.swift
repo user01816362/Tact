@@ -31,6 +31,10 @@ struct ConversationTurnView: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text(agent.name).font(.subheadline.weight(.semibold))
+                if let version = turn.skillVersion, let name = SkillDocument.command(turn.prompt) {
+                    Label(name + " · " + String(version.uuidString.prefix(8)), systemImage: "book.closed")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 TurnResponse(turn: turn, storeID: agent.id)
                 if turn.status != "Running" {
                     ReplyFooter(turn: turn, details: { details = true }, onEdit: onEdit,

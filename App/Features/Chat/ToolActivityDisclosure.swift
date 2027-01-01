@@ -3,14 +3,27 @@ import SwiftUI
 struct ToolActivityDisclosure: View {
     @Environment(Workspace.self) private var workspace
     let steps: [ToolStep]
+    @State private var expanded = false
 
     var body: some View {
         let routine = steps.filter(\.routine)
         VStack(alignment: .leading, spacing: 8) {
-            if !routine.isEmpty {
+            let running = steps.filter { $0.state == .running }
+            if let active = running.last {
+                DisclosureGroup(isExpanded: $expanded) {
+                    ForEach(steps.filter { $0.routine || $0.state == .running }) { ActionDetail(step: $0) }
+                } label: {
+                    HStack {
+                        ProgressView().controlSize(.small)
+                        Text(DisplayText.label(active.title)).lineLimit(2)
+                        Spacer()
+                        Text(active.started, style: .timer).monospacedDigit()
+                    }.font(.subheadline)
+                }
+            } else if !routine.isEmpty {
                 CompletedActions(steps: routine)
             }
-            ForEach(steps.filter { !$0.routine }) { step in
+            ForEach(steps.filter { !$0.routine && $0.state != .running }) { step in
                 ActionDetail(step: step)
                 if let review = workspace.pendingReviews.first(where: { $0.id == step.id })?.request {
                     Button("Review action") { workspace.presentation = .toolReview(review) }
@@ -82,7 +95,9 @@ private struct ActionDetail: View {
                 Text("\(DisplayText.label(step.permission.rawValue.capitalized)) · \(step.started, style: .time)")
             }
             .font(.caption).foregroundStyle(.secondary)
-            ForEach(step.children ?? []) { child in
+            if let children = step.children, !children.isEmpty {
+                DisclosureGroup("Subtasks") {
+                    ForEach(children) { child in
                 VStack(alignment: .leading, spacing: 4) {
                     StepLine(title: child.title, state: child.state)
                     if let failure = child.failure {
@@ -90,6 +105,8 @@ private struct ActionDetail: View {
                     }
                 }
                 .padding(.leading, 16)
+                    }
+                }
             }
         }
         .padding(.vertical, 4)

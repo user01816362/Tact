@@ -5,6 +5,7 @@ struct ScheduledPromptsView: View {
     let owner: Identity
     @State private var frequency = ScheduledPrompt.Frequency.once
     @State private var background = false
+    @State private var reads = false
     @State private var editing: UUID?
     @State private var text = ""
     @State private var date = Date.now.addingTimeInterval(3600)
@@ -18,12 +19,22 @@ struct ScheduledPromptsView: View {
                 Text(verbatim: provider.displayName + " · " + provider.model)
                 Picker("Repeat", selection: $frequency) {
                     Text("Once").tag(ScheduledPrompt.Frequency.once)
+                    Text("Hourly").tag(ScheduledPrompt.Frequency.hourly)
                     Text("Daily").tag(ScheduledPrompt.Frequency.daily)
                     Text("Weekly").tag(ScheduledPrompt.Frequency.weekly)
                 }
                 Toggle("Allow background refresh", isOn: $background)
+                if owner.resolve(in: workspace.data)?.supportsScheduledReads == true && provider.selectedModel?.allowsTools == true {
+                    Toggle("Allow workspace reads", isOn: $reads)
+                        .disabled(SkillDocument.command(text) != nil)
+                    if reads { Text("The provider may receive file names and contents on each run. No writes or plugins.") }
+                }
+                if let doc = workspace.skill(for: owner.id, prompt: text) {
+                    LabeledContent("Skill", value: doc.name)
+                }
                 Button(editing == nil ? String(localized: "Schedule message") : String(localized: "Reschedule")) {
-                    if workspace.schedule(text, for: owner, at: date, frequency: frequency, background: background, replacing: editing) {
+                    if workspace.schedule(text, for: owner, at: date, frequency: frequency, background: background, reads: reads, replacing: editing) {
+                        reads = false
                         background = false
                         editing = nil
                         frequency = .once
@@ -33,14 +44,14 @@ struct ScheduledPromptsView: View {
                 .disabled(provider.model.isEmpty || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
                           text.utf8.count > 8192 || date <= Date.now || workspace.data.bot(owner.id)?.paused == true)
                 if editing != nil {
-                    Button("Cancel", role: .cancel) { background = false; editing = nil; text = ""; frequency = .once }
+                    Button("Cancel", role: .cancel) { reads = false; background = false; editing = nil; text = ""; frequency = .once }
                 }
             } footer: {
                 if background {
                     Text("Runs even when you switch profiles.")
-                    Text("iOS chooses when to run. Delivery may be up to an hour late and requires an unlocked device. Tools stay off. Provider charges may apply.")
+                    Text("iOS chooses when to run. Delivery may be up to an hour late and requires an unlocked device. Provider charges may apply.")
                 } else {
-                    Text("Each occurrence starts a chat without tools. Keep this profile open and close Settings. Missed occurrences expire after five minutes. Repeats skip missed runs. Provider charges may apply.")
+                    Text("Each occurrence starts a new chat. Keep this profile open and close Settings. Missed occurrences expire after five minutes. Repeats skip missed runs. Provider charges may apply.")
                 }
             }
             Section("Scheduled messages") {
@@ -48,12 +59,21 @@ struct ScheduledPromptsView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(verbatim: item.prompt).textSelection(.enabled)
                         Text(item.date, format: .dateTime).foregroundStyle(.secondary)
+                        if item.paused == true { Text("Paused") }
+                        if item.workspaceReads == true { Text("Allow workspace reads") }
+                        if item.frequency == .hourly { Text("Hourly") }
+                        if !item.blocked {
+                            Button(item.paused == true ? String(localized: "Resume") : String(localized: "Pause")) {
+                                workspace.pauseSchedule(item.id, paused: item.paused != true)
+                            }.buttonStyle(.borderless)
+                        }
                         if item.blocked { Text("Check the model, login and identity before scheduling again.") }
                         else if item.date.timeIntervalSinceNow <= -item.window { Text("Expired") }
                         if item.background == true { Label("Background refresh", systemImage: "clock.arrow.circlepath") }
                         if item.frequency == .daily { Text("Daily") }
                         if item.frequency == .weekly { Text("Weekly") }
                         Button("Reschedule") {
+                            reads = item.workspaceReads == true
                             editing = item.id
                             background = item.background == true
                             text = item.prompt
@@ -70,6 +90,7 @@ struct ScheduledPromptsView: View {
                 }
             }
         }
+        .onChange(of: text) { if SkillDocument.command(text) != nil { reads = false } }
         .navigationTitle("Scheduled messages")
     }
 }

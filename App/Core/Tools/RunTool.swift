@@ -7,7 +7,8 @@ extension Workspace {
         var step = request.step
         let answer: ToolDecision
         let arguments = call.arguments
-        if !savedProposal && !agent.requiresReview(call.operation) {
+        let skillTurn = data.chats.first { $0.id == conversation }?.turns.last
+        if skillTurn?.skillVersion == nil && !savedProposal && !agent.requiresReview(call.operation) {
             answer = .allowOnce
             step.permission = .automatic
         } else {
@@ -27,6 +28,9 @@ extension Workspace {
             }
             // The review may have been open while the user edited the profile.
             let current = effectiveAgent(agent)
+            if let version = skillTurn?.skillVersion, skill(for: agent.id, prompt: skillTurn?.prompt ?? "")?.id != version {
+                throw Provider.Failure.changed
+            }
             guard activeRun(conversation), data.provider(for: agent.id) == provider,
                   data.bot(agent.id)?.paused != true, current.permits(call),
                   step.permission != .automatic || !current.requiresReview(call.operation) else {

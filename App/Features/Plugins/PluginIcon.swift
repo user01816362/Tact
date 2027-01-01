@@ -2,12 +2,17 @@ import SwiftUI
 
 struct PluginIcon: View {
     let address: URL?
+    var publisher: String?
     @State private var icon: UIImage?
 
     var body: some View {
         Group {
             if let icon {
                 Image(uiImage: icon).resizable().scaledToFit()
+            } else if let publisher, let name = publisher.split(separator: "/").last, !name.isEmpty {
+                Text(verbatim: String(name.prefix(2)).uppercased())
+                    .font(.caption.bold()).minimumScaleFactor(0.6).lineLimit(1)
+                    .frame(width: 28, height: 28).background(.quaternary, in: RoundedRectangle(cornerRadius: 7))
             } else {
                 Image(systemName: "puzzlepiece.extension")
             }

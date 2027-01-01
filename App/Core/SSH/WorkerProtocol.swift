@@ -17,9 +17,11 @@ struct WorkerJob: Codable, Identifiable, Sendable {
     var page: String? = nil
     var continuous: Bool? = nil
     var carry: Bool? = nil
+    var intervalMinutes: Int? = nil
+    static let intervals = [15, 30, 60, 360, 1440]
 
     var valid: Bool {
-        (1...24).contains(runs) && (1...256).contains(model.utf8.count) &&
+        Self.intervals.contains(intervalMinutes ?? 60) && (1...24).contains(runs) && (1...256).contains(model.utf8.count) &&
         (1...512).contains(destination.utf8.count) && !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         prompt.utf8.count + instructions.utf8.count <= 2048
     }
@@ -41,6 +43,8 @@ struct WorkerStatus: Codable, Identifiable, Sendable {
     let title: String
     let stopped: Bool
     let last: WorkerEvent?
+    var paused: Bool?
+    var intervalMinutes: Int?
 }
 
 struct WorkerReport: Codable, Sendable {
@@ -51,12 +55,14 @@ struct WorkerReport: Codable, Sendable {
     let pages: [String]
     let checked: Date?
     let jobs: [WorkerStatus]
+    var deploymentControls: Bool?
 }
 
 enum WorkerCommand: Codable, Sendable {
     case list(WorkerScope)
     case submit(WorkerJob)
     case stop(WorkerScope, UUID)
+    case pause(WorkerScope, UUID, Bool)
     case events(WorkerScope, UUID, Int)
 
     func shell() throws -> String {

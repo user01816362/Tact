@@ -45,6 +45,10 @@ struct WorkerStore: Sendable {
         folder(job.scope, job.id).appending(path: "run-\(run).json")
     }
 
+    func paused(_ job: WorkerJob) -> Bool {
+        FileManager.default.fileExists(atPath: folder(job.scope, job.id).appending(path: "pause").path)
+    }
+
     func stopped(_ job: WorkerJob) -> Bool {
         FileManager.default.fileExists(atPath: folder(job.scope, job.id).appending(path: "stop").path)
     }
@@ -76,6 +80,14 @@ struct WorkerStore: Sendable {
             let dir = folder(scope, job.id)
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             try Self.write(job, to: dir.appending(path: "job.json"), exclusive: true)
+        case .pause(let target, let id, let flag):
+            scope = target
+            guard let job = try jobs(scope).first(where: { $0.id == id }), !stopped(job) else {
+                throw CocoaError(.fileNoSuchFile)
+            }
+            let url = folder(scope, id).appending(path: "pause")
+            if flag { try Self.write(true, to: url) }
+            else if paused(job) { try FileManager.default.removeItem(at: url) }
         case .stop(let target, let id):
             scope = target
             guard try jobs(scope).contains(where: { $0.id == id }) else { throw CocoaError(.fileNoSuchFile) }
@@ -92,10 +104,10 @@ struct WorkerStore: Sendable {
             }
             return WorkerStatus(id: job.id, runs: job.runs, continuous: job.continuous == true,
                                 title: String(decoding: job.prompt.utf8.prefix(72), as: UTF8.self),
-                                stopped: stopped(job), last: last)
+                                stopped: stopped(job), last: last, paused: paused(job), intervalMinutes: job.intervalMinutes ?? 60)
         }
         let checked = try? Self.read(Date.self, root.appending(path: "heartbeat"))
         return try JSONEncoder().encode(WorkerReport(version: 1, scope: scope, destination: config.endpoint.absoluteString,
-                                                     model: config.model, pages: config.allowedPages, checked: checked, jobs: status))
+                                                     model: config.model, pages: config.allowedPages, checked: checked, jobs: status, deploymentControls: true))
     }
 }

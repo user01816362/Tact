@@ -20,12 +20,7 @@ struct CodeBlock: View {
                     BarMark(x: .value("Value", values[label] ?? 0), y: .value("Category", label))
                 }.frame(height: max(120, CGFloat(values.count) * 36))
             } else {
-                ScrollView(.horizontal) {
-                    Text(verbatim: code)
-                        .environment(\.layoutDirection, .leftToRight)
-                        .font(.callout.monospaced())
-                        .textSelection(.enabled)
-                }
+                SourcePreview(source: code, diff: ["diff", "patch"].contains(language.lowercased()))
             }
         }.padding().background(.quaternary, in: RoundedRectangle(cornerRadius: 14))
     }

@@ -159,7 +159,7 @@ To download an image, add a direct HTTPS source with its SHA-256 checksum in Ope
 
 **Plan · read only** limits tools to approved reads of files and memory. In **Ask each time** or **YOLO**, enabling **Create bot** allows the identity to create a separate chat-only bot. The new bot inherits no tool grants. Reading browser text, publishing to GitHub and launching hosted workflows always require review, including in YOLO. A tray marks pending deliveries in Bots. Open **Delivery details** in the group inbox or **Message details** on the original message to see both group IDs, the delivery ID, timestamps and reviewer. These local IDs identify records and do not verify a digital signature. Clearing history clears deliveries.
 
-**Group privacy.** Selecting speakers controls who replies. All group members share the discussion. Use a private bot chat for confidential messages. Group responses are text only and have no access to private tool results, files or memory unless you include them in a message.
+**Group privacy.** Selecting speakers controls who replies. All group members share the discussion. Use a private bot chat for confidential messages. [Shared tools and peer review](SkillsAndTeams.md) are optional. Group speakers have no access to private tool results, files or memory unless you include them in a message.
 
 Tap the group title to rename it or change membership. Adding a member to an existing discussion asks for confirmation because its model may receive earlier messages. Use the group’s menu to pin it.
 
@@ -180,7 +180,7 @@ The model must accept one Float32 `audio` tensor shaped [1, N] with 16,000–480
 
 ## Schedule a private message
 
-Open an agent or bot profile and choose **Scheduled messages**. Confirm the provider and model before scheduling. Choose once, daily or weekly. Each delivery starts a fresh chat with tools off. By default, keep that profile active in the foreground with Settings closed. Messages expire after five minutes. Enable **Allow background refresh** on individual schedules to allow delivery within one hour, including from inactive profiles. iOS chooses the wake time. Protected files and credentials require an unlocked device. A missed window expires without replay. An interrupted request can appear in Activity. Check its status before retrying. A changed model, address or instruction set blocks delivery. Review the saved configuration before rescheduling. Tact stores the prompt in the profile until delivery or removal.
+Open an agent or bot profile and choose **Scheduled messages**. Confirm the provider and model before scheduling. Choose once, hourly, daily or weekly. Each delivery starts a fresh chat. [Skills and workspace reads](SkillsAndTeams.md) are opt-in. By default, keep that profile active in the foreground with Settings closed. Messages expire after five minutes. Enable **Allow background refresh** on individual schedules to allow delivery within one hour, including from inactive profiles. iOS chooses the wake time. Protected files and credentials require an unlocked device. A missed window expires without replay. An interrupted request can appear in Activity. Check its status before retrying. A changed model, address or instruction set blocks delivery. Review the saved configuration before rescheduling. Tact stores the prompt in the profile until delivery or removal.
 
 ## Review tools and activity
 
@@ -221,7 +221,7 @@ Use the Groq preset with an API key. Tact requests the [live catalog](https://co
 
 The chart button opens profile-wide usage. **Tokens** groups completed replies by model and day. **Limits** opens per-identity budgets and the optional OpenRouter key report. The provider check runs when requested. Unknown usage stays unknown.
 
-A due prompt can use a parallel reply slot when a different identity is busy. Scheduled prompts always run without tools. Enabling background refresh also permits delivery while a different profile is open. iOS controls when background refresh runs.
+A due prompt can use a parallel reply slot when a different identity is busy. Workspace reads are off by default. Enabling background refresh also permits delivery while a different profile is open. iOS controls when background refresh runs.
 
 In Activity, choose a saved page and **Watch page title**. Tact checks about every 15 minutes while the profile is active, using that identity’s WebKit store. The page can run scripts. No page text goes to the model. An open session takes precedence. Stop checking before changing site access. See [Host jobs](HostJobs.md) for independent hourly public-page checks.
 

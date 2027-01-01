@@ -37,6 +37,8 @@ extension Workspace {
             if case .stop(_, let id) = command, !value.jobs.contains(where: { $0.id == id && $0.stopped }) {
                 throw SSHFailure.invalid
             }
+            if case .pause(_, let id, let flag) = command,
+               !value.jobs.contains(where: { $0.id == id && $0.paused == flag }) { throw SSHFailure.invalid }
             guard hostRequests[owner] == request else { throw CancellationError() }
             try Task.checkCancellation()
             if let watch, watchedHosts[owner] != watch { throw CancellationError() }

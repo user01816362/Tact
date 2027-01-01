@@ -6,16 +6,17 @@ extension Workspace {
         let chat = data.chats[index]
         let owner = chat.agent.id
         let id = chat.id
-        guard running != id, parallelReplies[id] == nil, parallelCapacity.available,
+        guard validateSkill(chat, prompt: prompt), running != id, parallelReplies[id] == nil, parallelCapacity.available,
               !activeSpeakers.contains(owner), !data.chats.contains(where: { $0.agent.id == owner && activeRun($0.id) }),
               !scheduled || images.isEmpty, storeImages(images, provider: provider) else { return false }
         let agent = sessionAgent(chat.agent, in: chat)
-        let chatOnly = scheduled || agent.permittedTools.isEmpty || provider.selectedModel?.allowsTools == false
+        let chatOnly = (scheduled && chat.agent.access != .automatic) || agent.permittedTools.isEmpty || provider.selectedModel?.allowsTools == false
         let initial = RunRecovery(endpoint: provider.endpoint, chatOnly: chatOnly)
         let turn = Turn(prompt: prompt, model: provider.model,
                         recovery: initial,
                         endpoint: provider.endpoint, effort: provider.effort, contextLimit: provider.contextLimit,
-                        imageIDs: images.isEmpty ? nil : images.map(\.id))
+                        imageIDs: images.isEmpty ? nil : images.map(\.id),
+                        skillVersion: skill(for: owner, prompt: prompt)?.id)
         let previousUse = data.providerUsed
         data.recordUse(provider.endpoint)
         data.chats[index].turns.append(turn)
@@ -41,7 +42,7 @@ extension Workspace {
                 try Task.checkCancellation()
                 guard data.provider(for: owner) == provider else { throw Provider.Failure.changed }
                 if chatOnly {
-                    let usage = try await provider.stream(history, images: images, observe: retryObserver(for: id)) { fragment in
+                    let usage = try await provider.stream(history, images: images, observe: retryObserver(for: id), reasoning: reasoningObserver(id)) { fragment in
                         await self.append(fragment, to: id)
                     }
                     recordUsage(usage, in: id)
@@ -55,6 +56,7 @@ extension Workspace {
                 recoverable = Self.canResume(error)
             }
             recordDuration(start, in: id)
+            reasoningSince[id] = nil
             preparingTools[id] = nil
             parallelRetries[id] = nil
             parallelReplies[id] = nil

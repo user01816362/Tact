@@ -40,10 +40,13 @@ struct PluginSearch: View {
                                  listing: saved == nil ? entry : nil)
                 } label: {
                     HStack(alignment: .top, spacing: 12) {
-                        PluginIcon(address: entry.icon)
+                        PluginIcon(address: entry.icon, publisher: entry.publisher)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(verbatim: entry.name).font(.headline)
                             Text(verbatim: entry.publisher).font(.caption).foregroundStyle(.secondary)
+                            if let domain = URL(string: entry.id)?.host {
+                                Text(verbatim: domain).font(.caption.monospaced()).foregroundStyle(.secondary)
+                            }
                             if !entry.summary.isEmpty {
                                 Text(verbatim: entry.summary).font(.subheadline).lineLimit(3)
                             }

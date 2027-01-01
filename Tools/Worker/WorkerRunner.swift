@@ -90,24 +90,24 @@ extension WorkerStore {
                 try Self.write(interrupted, to: eventFile(job, last.run))
                 return
             }
-            guard last.phase == .completed, age >= 3600 else { return }
+            guard last.phase == .completed, age >= Double(job.intervalMinutes ?? 60) * 60 else { return }
         }
         let run = (prior.last?.run ?? 0) + 1
-        guard run <= job.runs || job.continuous == true else { return }
+        guard !paused(job), job.valid, run <= job.runs || job.continuous == true else { return }
         let event = WorkerEvent(id: UUID(), run: run, date: Date(), phase: .running, result: nil)
         let url = eventFile(job, run)
         try Self.write(event, to: url, exclusive: true)
         let previous = prior.last(where: { $0.phase == .completed && $0.result != "No change." })?.result
         let reply: String?
         do {
-            if stopped(job) { throw CancellationError() }
+            if stopped(job) || paused(job) { throw CancellationError() }
             if let address = job.page {
                 let fetched = try await config.page(address)
                 let file = folder(job.scope, job.id).appending(path: "digest")
                 if (try? Data(contentsOf: file)) == fetched.digest {
                     reply = "No change."
                 } else {
-                    guard !stopped(job) else { throw CancellationError() }
+                    guard !stopped(job), !paused(job) else { throw CancellationError() }
                     reply = try await config.reply(job, page: fetched, previous: previous)
                     try? fetched.digest.write(to: file, options: .atomic)
                 }

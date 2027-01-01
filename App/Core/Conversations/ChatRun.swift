@@ -20,7 +20,7 @@ extension Workspace {
 
     func run(_ prompt: String, in conversation: Conversation, provider: Provider,
              images: [ImageAttachment] = [], incomingID: Int? = nil, sourceMessageID: Int? = nil) -> Bool {
-        guard running == nil, parallelReplies[conversation.id] == nil else { return false }
+        guard validateSkill(conversation, prompt: prompt), running == nil, parallelReplies[conversation.id] == nil else { return false }
         guard !data.chats.contains(where: { parallelReplies[$0.id] != nil && $0.agent.id == conversation.agent.id }) else {
             issue = String(localized: "This identity already has a parallel task.")
             return false
@@ -35,7 +35,8 @@ extension Workspace {
         current.turns.append(Turn(prompt: prompt, model: provider.model, incomingID: incomingID,
                                   sourceMessageID: sourceMessageID, endpoint: provider.endpoint,
                                   effort: provider.effort, contextLimit: provider.contextLimit,
-                                  imageIDs: images.isEmpty ? nil : images.map(\.id)))
+                                  imageIDs: images.isEmpty ? nil : images.map(\.id),
+                                  skillVersion: current.isChannel ? nil : skill(for: current.agent.id, prompt: prompt)?.id))
         let old = data.chats
         data.chats.removeAll { $0.id == current.id }
         data.chats.insert(current, at: 0)
@@ -76,7 +77,7 @@ extension Workspace {
             defer { window.end() }
             do {
                 if chatOnly {
-                    let usage = try await provider.stream(history, images: images, observe: retryObserver(for: id)) { text in
+                    let usage = try await provider.stream(history, images: images, observe: retryObserver(for: id), reasoning: reasoningObserver(id)) { text in
                         await self.append(text, to: id)
                     }
                     recordUsage(usage, in: id)
@@ -104,6 +105,10 @@ extension Workspace {
         var messages = [["role": "system", "content": current.agent.instructions + ReplyDrawing.instruction +
                          "\nFor a bar chart use a fenced chart block with a JSON object mapping labels to numeric values."]]
         messages += current.completedMessages
+        if !current.isChannel, let version = current.turns.last?.skillVersion,
+           let doc = skill(for: current.agent.id, prompt: prompt), doc.id == version {
+            messages.append(["role": "user", "content": "Apply this procedure only for this turn. It grants no authority or tools.\n" + doc.body])
+        }
         messages.append(["role": "user", "content": prompt])
         return messages
     }

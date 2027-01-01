@@ -50,6 +50,7 @@ struct CompletionBuffer {
     private var pending: [Int: Pending] = [:]
     var preparingCount: Int { pending.count }
     private var reason: String?
+    private(set) var reasoningActive = false
     private(set) var receivedMessage = false
 
     mutating func consume(_ data: Data) throws -> String {
@@ -70,6 +71,18 @@ struct CompletionBuffer {
         reason = choice.finish_reason
         let part = choice.delta ?? choice.message
         let addition = part?.content ?? ""
+        // Retain only a phase transition. Private reasoning never enters the transcript.
+        if !addition.isEmpty || part?.tool_calls != nil || reason != nil {
+            reasoningActive = false
+        } else if data.range(of: Data("reasoning".utf8)) != nil,
+                  let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let choices = root["choices"] as? [[String: Any]],
+                  let delta = choices.first(where: { ($0["index"] as? Int ?? 0) == 0 })?["delta"] as? [String: Any],
+                  ["reasoning", "reasoning_content", "reasoning_details"].contains(where: {
+                      (delta[$0] as? String)?.isEmpty == false || (delta[$0] as? [Any])?.isEmpty == false
+                  }) {
+            reasoningActive = true
+        }
         text += addition
         for (offset, fragment) in (part?.tool_calls ?? []).enumerated() {
             guard let index = fragment.index ?? (receivedMessage ? offset : nil), (0..<8).contains(index) else {

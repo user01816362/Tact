@@ -30,6 +30,9 @@ struct RoomMessage: Identifiable, Codable {
     var usage: TokenUsage?
     var spaceRevision: UUID?
     var delivery: UUID?
+    var stage: TeamStage?
+    var groupActions: [String]?
+    var acceptedDraft: UUID?
 }
 
 extension RoomMessage {

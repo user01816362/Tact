@@ -17,6 +17,9 @@ struct PluginsView: View {
                     Spacer()
                     Text(DisplayText.label((owner.access ?? .off).rawValue)).font(.caption).foregroundStyle(.secondary)
                 }
+                NavigationLink { SkillLibraryView(owner: id) } label: {
+                    Label("Skills", systemImage: "book.closed")
+                }
                 Picker("Plugins", selection: $page) {
                     Text("Browse").tag(Page.browse)
                     Text("Installed").tag(Page.installed)

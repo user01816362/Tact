@@ -9,11 +9,21 @@ struct ScheduledPrompt: Identifiable, Codable {
     let model: String
     let prompt: String
     var date: Date
-    enum Frequency: String, Codable { case once, daily, weekly }
+    enum Frequency: String, Codable { case once, hourly, daily, weekly }
     var frequency: Frequency?
+    var skillVersion: UUID?
+    var workspaceReads: Bool?
+    var paused: Bool?
 
     func next(after now: Date, calendar: Calendar = .current) -> Self? {
         guard let frequency, frequency != .once else { return nil }
+        if frequency == .hourly {
+            var copy = self
+            copy.id = UUID()
+            let elapsed = max(0, now.timeIntervalSince(date))
+            copy.date = date.addingTimeInterval(((elapsed / 3600).rounded(.down) + 1) * 3600)
+            return copy
+        }
         var components = calendar.dateComponents([.hour, .minute, .second], from: date)
         if frequency == .weekly { components.weekday = calendar.component(.weekday, from: date) }
         guard let nextDate = calendar.nextDate(after: max(date, now), matching: components,
@@ -28,6 +38,6 @@ struct ScheduledPrompt: Identifiable, Codable {
     var window: TimeInterval { background == true ? 3600 : 300 }
 
     func eligible(at now: Date) -> Bool {
-        !blocked && date <= now && now.timeIntervalSince(date) < window
+        !blocked && paused != true && date <= now && now.timeIntervalSince(date) < window
     }
 }

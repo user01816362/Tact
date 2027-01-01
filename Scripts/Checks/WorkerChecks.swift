@@ -25,6 +25,18 @@ enum WorkerChecks {
         precondition((try? store.handle(submit, config: config)) == nil)
         let other = WorkerScope(profile: scope.profile, owner: UUID())
         precondition((try? store.handle(.stop(other, job.id), config: config)) == nil)
+        precondition(report.deploymentControls == true)
+        precondition((try? store.handle(.pause(other, job.id, true), config: config)) == nil)
+        _ = try store.handle(.pause(scope, job.id, true), config: config)
+        precondition(store.paused(job))
+        try await store.tick(config)
+        let skipped = try store.events(job)
+        precondition(skipped.isEmpty)
+        _ = try store.handle(.pause(scope, job.id, false), config: config)
+        precondition(!store.paused(job))
+        var invalid = job
+        invalid.intervalMinutes = 0
+        precondition(!invalid.valid)
         let event = WorkerEvent(id: UUID(), run: 1, date: Date(timeIntervalSince1970: 1), phase: .running, result: nil)
         try WorkerStore.write(event, to: store.eventFile(job, 1), exclusive: true)
         try await store.tick(config)

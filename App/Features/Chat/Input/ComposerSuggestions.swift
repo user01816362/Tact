@@ -84,11 +84,19 @@ struct ComposerSuggestions: View {
     var body: some View {
         let commands = ChatCommand.allCases.filter { text.hasPrefix("/") && $0.rawValue.hasPrefix(text.lowercased()) }
         let bots = actions.matches(text)
-        if !commands.isEmpty || !bots.isEmpty {
+        let skills = text.hasPrefix("/") ? actions.workspace.skills(for: actions.agent.id).filter {
+            $0.enabled && ("/skill " + $0.current.name).hasPrefix(text.lowercased())
+        } : []
+        if !commands.isEmpty || !bots.isEmpty || !skills.isEmpty {
             ScrollView(.horizontal) {
                 HStack {
                     ForEach(commands, id: \.self) { command in
                         Button(command.rawValue, systemImage: command.symbol) { actions.run(command) }
+                    }
+                    ForEach(skills) { item in
+                        Button("/skill " + item.current.name, systemImage: "book.closed") {
+                            text = "/skill " + item.current.name + " "
+                        }.accessibilityHint(item.current.summary)
                     }
                     ForEach(bots) { bot in
                         Button { actions.open(bot, text: text) } label: {

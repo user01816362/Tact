@@ -18,6 +18,10 @@ extension Workspace {
         guard state.exchanges.count < budget.roundLimit else { throw Provider.Failure.limit }
         for _ in state.exchanges.count..<budget.roundLimit {
             try Task.checkCancellation()
+            guard chat.turns.last?.skillVersion == nil ||
+                    skill(for: agent.id, prompt: chat.turns.last?.prompt ?? "")?.id == chat.turns.last?.skillVersion else {
+                throw Provider.Failure.changed
+            }
             guard provider == data.provider(for: agent.id), data.bot(agent.id)?.paused != true else {
                 throw Provider.Failure.changed
             }
@@ -39,7 +43,7 @@ extension Workspace {
                 let body = try provider.payload(history: history, images: images, recovery: state, tools: permitted,
                                                 stream: provider.streamTools ?? true)
                 try checkpoint(allowCheckpoint ? state : nil, conversation: conversation)
-                response = try await provider.completion(body, observe: observe, preparing: { count in
+                response = try await provider.completion(body, observe: observe, reasoning: reasoningObserver(conversation), preparing: { count in
                     await self.updatePreparation(count, in: conversation)
                 }) { fragment in
                     await self.append(fragment, to: conversation)
@@ -58,7 +62,7 @@ extension Workspace {
 
             // A crash partway through a batch must not replay an action with unknown outcome.
             let singleReview = allowCheckpoint && !chat.isChannel && response.calls.count == 1 &&
-                (restored || effectiveAgent(agent).requiresReview(response.calls[0].operation))
+                (restored || chat.turns.last?.skillVersion != nil || effectiveAgent(agent).requiresReview(response.calls[0].operation))
             if singleReview {
                 let call = response.calls[0]
                 var waiting = state

@@ -11,7 +11,7 @@ enum BackgroundPrompts {
         let scheduler = BGTaskScheduler.shared
         let now = Date()
         let dates = profiles.workspaces.flatMap { $0.data.schedules ?? [] }.compactMap { item -> Date? in
-            guard item.background == true, !item.blocked else { return nil }
+            guard item.background == true, item.paused != true, !item.blocked else { return nil }
             if now.timeIntervalSince(item.date) < item.window { return item.date }
             return item.next(after: now)?.date
         }
