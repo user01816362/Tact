@@ -6,6 +6,7 @@ struct TactApp: App {
     @State private var profiles: Profiles
 
     init() {
+        _ = PerformanceReports.shared
         TaskIndicator.finish(status: "Interrupted")
         let profiles = Profiles()
         IdentityQuery.profiles = profiles

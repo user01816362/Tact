@@ -10,6 +10,24 @@ enum ExecutionChecks {
             precondition(ParallelCapacity(preference: limit, running: limit - 1).available)
             precondition(!ParallelCapacity(preference: limit, running: limit).available)
         }
+        var history: [PerformanceSample] = []
+        for day in (0..<9).reversed() {
+            let interval = DateInterval(start: Date(timeIntervalSince1970: Double(day * 86400)), duration: 86400)
+            history = PerformanceSample(interval: interval, build: String(day), multipleVersions: false)
+                .replacing(in: history)
+        }
+        precondition(history.map(\.build) == ["8", "7", "6", "5", "4", "3", "2"])
+        var corrected = history[0]
+        corrected.hitchSeconds = 0.25
+        corrected.animationSeconds = 0
+        precondition(corrected.hitchMillisecondsPerSecond == nil)
+        corrected.animationSeconds = 10
+        precondition(corrected.hitchMillisecondsPerSecond == 25)
+        history = corrected.replacing(in: history)
+        precondition(history.count == 7 && history.first == corrected && corrected.cpuSeconds == nil)
+        let decoded = try JSONDecoder().decode([PerformanceSample].self, from: JSONEncoder().encode(history))
+        precondition(decoded == history)
+
         let photo = UUID()
         let turn = Turn(prompt: "", model: "fixture", imageIDs: [photo])
         let stored = try JSONDecoder().decode(Turn.self, from: JSONEncoder().encode(turn))

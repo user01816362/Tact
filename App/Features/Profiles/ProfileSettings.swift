@@ -77,6 +77,9 @@ struct ProfileSettings: View {
                 } label: {
                     Label("Storage and usage", systemImage: "internaldrive")
                 }
+                NavigationLink { PerformanceSettings() } label: {
+                    Label("Performance", systemImage: "gauge.with.dots.needle.50percent")
+                }
             }
         }
         .navigationTitle("Settings")

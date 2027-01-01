@@ -1,7 +1,7 @@
 ---
 title: "Interface design"
 date: 2026-12-26
-last_updated: 2027-01-01
+last_updated: 2027-01-02
 version: 1.0.0
 status: development
 audience: [design, engineering]
@@ -175,6 +175,8 @@ In Tact, retain the five native tabs. Group outstanding reviews, resumable tasks
 
 
 ## Compact navigation and task review
+
+**Settings → Performance** is off by default. Enabling it subscribes once per app to [MetricManager](https://developer.apple.com/documentation/metrickit/metricmanager). Expand a day to see the available totals across profiles. CPU and GPU times are cumulative durations. Hitch time measures milliseconds lost per second of animation. Missing metrics and ratios without animation time stay hidden. Tact stores only the seven most recent summaries locally, uploads nothing and clears them when disabled.
 
 **Settings → Chat layout** saves a choice per profile. Existing profiles open in Tabs. A native [segmented control](https://developer.apple.com/design/human-interface-guidelines/segmented-controls) selects one of two layouts. The illustration previews the control positions and the footer explains the change for VoiceOver users.
 
